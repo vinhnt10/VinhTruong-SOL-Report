@@ -83,6 +83,12 @@
   table.grid th .hn { font-weight:700; white-space:nowrap; }
   table.grid th .hs { font-weight:400; font-size:11px; color:var(--muted); white-space:normal; min-width:130px; max-width:210px; line-height:1.35; margin-top:2px; }
   table.grid th { vertical-align:top; position:sticky; top:0; background:#f1f3f7; z-index:2; }
+  /* Cố định 2 cột đầu (1. Mã vật tư, 2. Tên vật tư) khi cuộn ngang; tiêu đề vẫn cố định khi cuộn dọc */
+  table.grid th:nth-child(1), table.grid td:nth-child(1) { position:sticky; left:0; width:110px; min-width:110px; max-width:110px; }
+  table.grid th:nth-child(2), table.grid td:nth-child(2) { position:sticky; left:110px; width:240px; min-width:240px; max-width:240px; white-space:normal; box-shadow:inset -1px 0 0 var(--line), 3px 0 4px -2px rgba(0,0,0,.12); }
+  table.grid td:nth-child(1), table.grid td:nth-child(2) { background:var(--card); z-index:1; }
+  table.grid th:nth-child(1), table.grid th:nth-child(2) { z-index:4; }
+  table.grid th:nth-child(1) .hs, table.grid th:nth-child(2) .hs { min-width:0; max-width:none; }
   table.grid td.num { text-align:right; font-variant-numeric: tabular-nums; }
   dialog.big { width:min(1250px, calc(100% - 24px)); max-height:92vh; padding:16px 18px; }
   .mafilters { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 10px; }
