@@ -243,7 +243,7 @@ const routesOf = name => Object.keys(GROUPS).filter(k => GROUPS[k].includes(SCHE
 const brandSel = $('brand'), branchSel = $('branch');
 const fillBrands = () => { brandSel.replaceChildren(new Option('-- Chọn brand --', '')); BRANDS.forEach(b => brandSel.appendChild(new Option(b.name, b.name))); };
 fillBrands();
-// Lấy brand và nhà hàng từ DB (GET /api/brands). Lỗi thì giữ danh sách dự phòng ở trên và báo ở dòng gợi ý.
+// Brand lấy từ DB (GET /api/brands). Lỗi thì giữ danh sách dự phòng ở trên và báo ở dòng gợi ý.
 let brandNote = '';
 (async () => {
   brandSel.disabled = true; branchSel.disabled = true;
@@ -252,9 +252,10 @@ let brandNote = '';
     const r = await fetch(`${API}/api/brands`);
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
-    const list = (j.brands || []).filter(b => b && typeof b.name === 'string' && Array.isArray(b.branches) && b.branches.length);
+    const list = (j.brands || []).filter(b => b && typeof b.name === 'string');
     if (!list.length) throw new Error('empty');
-    BRANDS = list;                                    // toàn bộ lấy từ DB, không thêm mục nào khác
+    BRANDS = list.map(b => ({ name: b.name, branches: null }));        // nhà hàng của từng brand được tải khi chọn brand
+    brandNote = '';
   } catch (e) {
     brandNote = 'Không tải được brand từ hệ thống, đang dùng danh sách dự phòng';
   }
@@ -269,14 +270,31 @@ function updateControls() {
   $('hint').textContent = ok ? brandNote : (brandSel.value ? 'Hãy chọn Nhà hàng để bấm Tìm' : 'Hãy chọn đủ Brand và Nhà hàng để bấm Tìm') + (brandNote ? ' · ' + brandNote : '');
 }
 
-brandSel.addEventListener('change', () => {
-  const b = BRANDS.find(x => x.name === brandSel.value);
-  branchSel.replaceChildren(new Option(b ? '-- Chọn nhà hàng --' : '-- Chọn brand trước --', ''));
-  if (b) b.branches.forEach(n => branchSel.appendChild(new Option(n, n)));      // chỉ nạp nhà hàng của brand đã chọn
-  branchSel.disabled = !b;
+let brandSeq = 0;
+brandSel.addEventListener('change', async () => {
+  const my = ++brandSeq, name = brandSel.value;
   clearResult();
   renderSchedule(null);
+  branchSel.disabled = true;
+  if (!name) { branchSel.replaceChildren(new Option('-- Chọn brand trước --', '')); updateControls(); return; }
+  branchSel.replaceChildren(new Option('Đang tải nhà hàng...', ''));
   updateControls();
+  let list = null, err = '';
+  try {                                                                  // nhà hàng của brand đã chọn: GET /api/branches?brand=
+    const r = await fetch(`${API}/api/branches?brand=${encodeURIComponent(name)}`);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    list = (await r.json()).branches;
+    if (!Array.isArray(list)) throw new Error('bad');
+  } catch (e) {
+    const fb = BRANDS.find(x => x.name === name);                        // dự phòng: chỉ có khi đang dùng danh sách cũ hardcode
+    if (fb && Array.isArray(fb.branches)) list = fb.branches; else err = 'Không tải được danh sách nhà hàng, hãy chọn lại brand';
+  }
+  if (my !== brandSeq) return;                                           // người dùng đã đổi brand trong lúc chờ
+  branchSel.replaceChildren(new Option(list && list.length ? '-- Chọn nhà hàng --' : '-- Không có nhà hàng --', ''));
+  (list || []).forEach(n => branchSel.appendChild(new Option(n, n)));
+  branchSel.disabled = !(list && list.length);
+  updateControls();
+  if (err) $('hint').textContent = err;
 });
 branchSel.addEventListener('change', () => { clearResult(); renderSchedule(branchSel.value || null); updateControls(); });
 
