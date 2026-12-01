@@ -5,9 +5,9 @@
 const USERS = [
   { code: '271209', name: 'Vinh Trương', depts: ['*'] },
   { code: '4887',   name: '',            depts: ['mkt'] },
-  { code: '1234',   name: '',            depts: ['mkt'] },
-  { code: '1562',   name: '',            depts: ['ke-toan'] }
-  // Vận hành: chưa có user riêng (chỉ 271209 vào được). Thêm dòng mới để cấp quyền.
+  { code: '1562',   name: '',            depts: ['ke-toan'] },
+  { code: 'VH123',  name: '',            depts: ['van-hanh'] }
+  // Thêm dòng mới để cấp quyền cho user khác.
 ];
 
 const SOLAuth = (() => {
