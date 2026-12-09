@@ -57,7 +57,7 @@ if (!dept) {
   for (const p of dept.pages) {
     const el = document.createElement(p.href ? 'a' : 'div');
     el.className = 'btn' + (p.href ? '' : ' off');
-    if (p.href) el.href = p.href;
+    if (p.href) { el.href = p.href; el.addEventListener('click', e => { e.preventDefault(); SOLAuth.openPage(dept.id, p.href, p.href); }); }   // hỏi mã riêng của báo cáo nếu chưa có quyền
     for (const [cls, txt] of [['name', p.name], ['desc', p.desc], ['tag', p.href ? 'Mở báo cáo →' : 'Sắp có']]) {
       if (!txt) continue;
       const s = document.createElement('span'); s.className = cls; s.textContent = txt; el.appendChild(s);
