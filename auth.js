@@ -94,7 +94,7 @@ const SOLAuth = (() => {
     const pg = dept.pages.find(p => p.href === file);
     log(pg ? 'Mở báo cáo' : 'Mở trang', deptName(dept.id) + (pg ? ' / ' + pg.name : ''));
     document.addEventListener('click', e => {          // ghi log mọi lần bấm Download
-      const b = e.target.closest && e.target.closest('#dl');
+      const b = e.target.closest && e.target.closest('#dl, .dl');
       if (b && !b.disabled) log('Download', deptName(dept.id) + ' / ' + (pg ? pg.name : file));
     }, true);
   }

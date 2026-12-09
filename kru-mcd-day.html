@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KRU / MCD Day</title>
+<style>
+  :root { --bg:#f7f8fa; --card:#fff; --line:#e3e6eb; --fg:#1b1f29; --muted:#6a7285; --accent:#2f5bea; }
+  * { box-sizing: border-box; }
+  html, body { height:100%; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--fg); }
+  main { height:100vh; display:flex; flex-direction:column; padding:16px 20px; }
+  .top { display:flex; align-items:baseline; gap:16px; margin:0 0 12px; }
+  h1 { font-size:20px; margin:0; }
+  .back { font-size:13px; color:var(--accent); text-decoration:none; white-space:nowrap; }
+  .back:hover { text-decoration:underline; }
+  .tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); margin-bottom:12px; }
+  .tab { border:0; background:none; padding:9px 18px; font:inherit; font-weight:600; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; }
+  .tab.on { color:var(--accent); border-bottom-color:var(--accent); }
+  .panel { flex:1; min-height:0; display:none; flex-direction:column; }
+  .panel.on { display:flex; }
+  .bar { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; }
+  label.f, .f { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted); }
+  input, select, button { font:inherit; padding:8px 12px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--fg); }
+  select { min-width:140px; }
+  button { cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .checks { display:flex; flex-wrap:wrap; gap:4px 14px; max-width:560px; max-height:130px; overflow:auto; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--fg); font-size:13px; }
+  .checks label { flex-direction:row; align-items:center; gap:6px; color:var(--fg); font-size:13px; white-space:nowrap; }
+  .checks input { padding:0; }
+  .checks.off { opacity:.55; pointer-events:none; }
+  .checks .all { font-weight:600; flex-basis:100%; }
+  .msg { margin:10px 2px; font-size:13px; color:var(--muted); min-height:18px; }
+  .msg.warn { color:#b45309; }
+  .wrap { background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:auto; margin-bottom:12px; }
+  .wrap.grow { flex:1; min-height:0; }
+  h2 { font-size:14px; margin:6px 2px 8px; }
+  table { border-collapse:separate; border-spacing:0; width:100%; }
+  th, td { padding:8px 12px; font-size:13px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
+  th { position:sticky; top:0; background:#f1f3f7; z-index:2; }
+  td.num, th.num { text-align:right; font-variant-numeric: tabular-nums; }
+  tfoot td { position:sticky; bottom:0; z-index:2; background:#e8eefc; font-weight:700; border-top:2px solid var(--accent); border-bottom:0; }
+  .scroll { flex:1; min-height:0; overflow:auto; }
+  .note { font-size:12px; color:var(--muted); margin:0 2px 10px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a class="back" href="phong-ban.html?d=mkt">&larr; MKT</a><h1>KRU / MCD Day</h1></div>
+  <div class="tabs">
+    <button class="tab on" data-t="0">Tổng quát</button>
+    <button class="tab" data-t="1">Chi tiết</button>
+  </div>
+
+  <!-- TAB 1: tong quat -->
+  <section class="panel on" id="p0">
+    <div class="bar" id="bar0"></div>
+    <div id="msg0" class="msg"></div>
+    <div class="scroll" id="sum" hidden>
+      <h2>Theo nhà hàng</h2>
+      <div class="wrap"><table id="tRest"></table></div>
+      <h2>Theo sản phẩm</h2>
+      <div class="wrap"><table id="tItem"></table></div>
+      <p class="note">Ngày tính theo ngày hoàn tất bill (ngày doanh thu). Chỉ tính bill chưa huỷ, đã đóng và đã thanh toán đủ; bill huỷ hết món bị loại. Số bill chứa món đã chọn là số bill khác nhau có ít nhất một món đã chọn, không quan tâm trong bill bán bao nhiêu món; một bill có nhiều món đã chọn chỉ đếm một lần ở bảng nhà hàng và dòng TỔNG. SL bán ra là tổng số lượng của các món đã chọn.</p>
+    </div>
+  </section>
+
+  <!-- TAB 2: chi tiet tung bill -->
+  <section class="panel" id="p1">
+    <div class="bar" id="bar1"></div>
+    <div id="msg1" class="msg"></div>
+    <div class="wrap grow" id="wrap1" hidden><table id="tDet"></table></div>
+  </section>
+</main>
+
+<script src="depts.js"></script>
+<script src="auth.js"></script>
+<script>
+const API = 'https://report-api.orderpermillion.trade';
+const MAX_DAYS = 31;   // phai khop MAX_DAYS_KMD cua API
+// San pham theo brand (phai khop ITEMS_BY trong api/kmdday.js)
+const ITEMS_BY = {
+  KRU: ['12077', '12078', '12096', '13100', '13137', '13138', '13139', '13140'],
+  MCD: ['13020-M', '13022-M', '13122-M', '13124-M']
+};
+const $ = id => document.getElementById(id);
+const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); e.append(...kids); return e; };
+const fmt = v => (typeof v === 'number') ? v.toLocaleString('vi-VN', { maximumFractionDigits: 3 }) : (v ?? '');
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+// ----- Tab -----
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('on', i === Number(b.dataset.t)));
+});
+
+// ----- Hop checkbox "Tat ca" + tung muc (mac dinh tich het) -----
+function buildChecks(box, list) {
+  box.replaceChildren();
+  const ca = el('input', { type: 'checkbox', checked: true });
+  box.appendChild(el('label', { className: 'all' }, ca, 'Tất cả'));
+  const cbs = list.map(it => {
+    const c = el('input', { type: 'checkbox', value: it.value, checked: true });
+    box.appendChild(el('label', {}, c, it.text)); return c;
+  });
+  ca.onchange = () => cbs.forEach(c => c.checked = ca.checked);
+  cbs.forEach(c => c.onchange = () => { ca.checked = cbs.every(x => x.checked); });
+  return { all: () => ca.checked, values: () => cbs.filter(c => c.checked).map(c => c.value) };
+}
+
+// ----- Bo loc dung chung cho 2 tab: moi tab co mot bo rieng, cung quy tac -----
+// Tra ve { query(): {brand,org,from,to,items} | null (da hien loi), btn, dl }
+function makeFilter(bar, setMsg, onSearch) {
+  const brand = el('select', {}, el('option', { value: '', textContent: '-- Chọn brand --' }), el('option', { textContent: 'KRU' }), el('option', { textContent: 'MCD' }));
+  const rests = el('div', { className: 'checks off' }, el('span', { textContent: 'Chọn brand để tải danh sách nhà hàng' }));
+  const items = el('div', { className: 'checks off' }, el('span', { textContent: 'Chọn brand để hiện danh sách sản phẩm' }));
+  const from = el('input', { type: 'date', value: ymd(new Date()) });
+  const to = el('input', { type: 'date', value: ymd(new Date()) });
+  const btn = el('button', { className: 'primary', textContent: 'Tìm' });
+  const dl = el('button', { className: 'dl', textContent: 'Download CSV', disabled: true });
+  let itemsBox = null;   // dung lai moi lan doi brand
+  bar.append(
+    el('label', { className: 'f' }, 'Brand', brand),
+    el('div', { className: 'f' }, 'Nhà hàng (mặc định tất cả, tích chọn 1 hoặc nhiều)', rests),
+    el('div', { className: 'f' }, 'Sản phẩm (theo brand, mặc định tất cả)', items),
+    el('label', { className: 'f' }, 'Từ ngày', from),
+    el('label', { className: 'f' }, 'Đến ngày', to),
+    el('div', { className: 'f' }, ' ', btn),
+    el('div', { className: 'f' }, ' ', dl));
+
+  let restBox = null, seq = 0;
+  const note = t => rests.replaceChildren(el('span', { textContent: t }));
+  brand.onchange = async () => {
+    const b = brand.value, my = ++seq;
+    restBox = null; rests.className = 'checks off';
+    if (b) { itemsBox = buildChecks(items, ITEMS_BY[b].map(x => ({ value: x, text: x }))); items.className = 'checks'; }   // KRU: 8 ma, MCD: 4 ma, mac dinh tich het
+    else { itemsBox = null; items.className = 'checks off'; items.replaceChildren(el('span', { textContent: 'Chọn brand để hiện danh sách sản phẩm' })); }
+    if (!b) return note('Chọn brand để tải danh sách nhà hàng');
+    note('Đang tải...');
+    try {
+      const r = await fetch(`${API}/api/kmd-restaurants?brand=${encodeURIComponent(b)}`);
+      if (!r.ok) throw new Error(r.status);
+      const list = await r.json();
+      if (my !== seq) return;
+      if (!list.length) return note('Không có nhà hàng');
+      restBox = buildChecks(rests, list.map(x => ({ value: String(x.id), text: x.ten })));
+      rests.className = 'checks';
+    } catch { if (my === seq) { note('Không tải được danh sách nhà hàng'); setMsg('Không tải được danh sách nhà hàng', true); } }
+  };
+
+  function query() {
+    if (!brand.value) return setMsg('Hãy chọn brand', true), null;
+    if (!restBox) return setMsg('Danh sách nhà hàng chưa tải xong', true), null;
+    const orgs = restBox.values(); if (!orgs.length) return setMsg('Hãy chọn ít nhất một nhà hàng', true), null;
+    const its = itemsBox ? itemsBox.values() : []; if (!its.length) return setMsg('Hãy chọn ít nhất một sản phẩm', true), null;
+    if (!from.value || !to.value) return setMsg('Hãy chọn từ ngày và đến ngày', true), null;
+    const days = (Date.parse(to.value) - Date.parse(from.value)) / 864e5 + 1;
+    if (days < 1) return setMsg('Từ ngày phải nhỏ hơn hoặc bằng Đến ngày', true), null;
+    if (days > MAX_DAYS) return setMsg(`Chỉ được tìm tối đa ${MAX_DAYS} ngày mỗi lần`, true), null;
+    return { brand: brand.value, org: restBox.all() ? 'ALL' : orgs.join(','), from: from.value, to: to.value, items: its.join(',') };
+  }
+  btn.onclick = async () => {
+    const q = query(); if (!q) return;
+    setMsg('Đang tìm...'); btn.disabled = true; dl.disabled = true;
+    try {
+      const r = await fetch(`${API}/api/${onSearch.endpoint}?brand=${q.brand}&org=${encodeURIComponent(q.org)}&from=${q.from}&to=${q.to}&items=${q.items}`);
+      if (r.status === 429) throw new Error('Bạn thao tác quá nhanh, thử lại sau ít phút');
+      if (r.status === 400) throw new Error((await r.json()).error || 'Tham số không hợp lệ');
+      if (!r.ok) throw new Error('Lỗi khi truy vấn, thử lại sau');
+      onSearch.done(await r.json(), q, dl);
+    } catch (e) { setMsg(e.message, true); }
+    btn.disabled = false;
+  };
+  return { dl };
+}
+
+// ----- Bang -----
+function table(tbl, heads, body, foot) {   // heads: [[text, isNum]]
+  tbl.replaceChildren();
+  const hr = tbl.createTHead().insertRow();
+  heads.forEach(h => hr.appendChild(el('th', { textContent: h[0], className: h[1] ? 'num' : '' })));
+  const put = (tr, r) => r.forEach((v, i) => { const c = tr.insertCell(); c.textContent = fmt(v); if (heads[i][1]) c.className = 'num'; });
+  const tb = tbl.createTBody(); body.forEach(r => put(tb.insertRow(), r));
+  if (foot) put(tbl.createTFoot().insertRow(), foot);
+}
+const sumBy = (arr, key, cols) => {
+  const m = new Map();
+  for (const r of arr) { const a = m.get(r[key]) || Object.fromEntries(cols.map(c => [c, 0])); cols.forEach(c => a[c] += Math.round((Number(r[c]) || 0) * 1000)); m.set(r[key], a); }
+  return m;
+};
+const csvEsc = v => { let s = String(v ?? ''); if (typeof v === 'string' && /^[=+\-@]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
+function downloadCsv(name, heads, keys, rows) {
+  const csv = [heads.map(csvEsc).join(','), ...rows.map(r => keys.map(k => csvEsc(r[k])).join(','))].join('\r\n');
+  const a = el('a', { href: URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' })), download: name });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+const msgSetter = id => (t, warn) => { $(id).textContent = t; $(id).className = 'msg' + (warn ? ' warn' : ''); };
+
+// ================= TAB 1: Tong quat =================
+const msg0 = msgSetter('msg0');
+let rows0 = [], meta0 = {};
+const f0 = makeFilter($('bar0'), msg0, { endpoint: 'kmd-day', done(data, q, dl) {
+  rows0 = data.rows; meta0 = q;
+  $('sum').hidden = !rows0.length;
+  if (!rows0.length) return msg0('Không có bill nào khớp điều kiện đã chọn');
+  // Theo nha hang: so bill KHAC NHAU chua it nhat 1 mon da chon (API tinh DISTINCT), SL ban = tong SL cac mon da chon
+  const nameR = Object.fromEntries(rows0.map(r => [r.ma_nha_hang, r.nha_hang]));
+  const brs = (data.by_restaurant || []).slice().sort((a, b) => String(nameR[a.ma_nha_hang]).localeCompare(String(nameR[b.ma_nha_hang]), 'en', { numeric: true }));
+  const sumRest = rows0.reduce((m, r) => { const a = m.get(r.ma_nha_hang) || { t: 0, g: 0 }; a.t += Math.round(r.thanh_tien * 1000); a.g += Math.round(r.giam_gia * 1000); return m.set(r.ma_nha_hang, a); }, new Map());
+  let rB = 0, rQ = 0, rT = 0, rG = 0;
+  const bodyR = brs.map(b => { const a = sumRest.get(b.ma_nha_hang) || { t: 0, g: 0 }; rB += b.so_bill_chua_mon; rQ += Math.round(b.sl_ban * 1000); rT += a.t; rG += a.g; return [nameR[b.ma_nha_hang], b.so_bill_chua_mon, b.sl_ban, a.t / 1000, a.g / 1000]; });
+  table($('tRest'), [['Nhà hàng'], ['Số bill chứa món đã chọn', 1], ['SL món đã chọn bán ra', 1], ['Thành tiền', 1], ['Giảm giá', 1]], bodyR, [`TỔNG (${bodyR.length} nhà hàng)`, rB, rQ / 1000, rT / 1000, rG / 1000]);
+  // Theo san pham; dong TONG lay so bill khong dem lap
+  const byI = sumBy(rows0, 'ma_mon', ['so_luong_bill', 'sl_ban', 'thanh_tien', 'giam_gia']);
+  const nameOf = Object.fromEntries(rows0.map(r => [r.ma_mon, r.ten_mon]));
+  let sQ = 0, sT = 0, sG = 0;
+  const bodyI = [...byI.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, a]) => { sQ += a.sl_ban; sT += a.thanh_tien; sG += a.giam_gia; return [k, nameOf[k], a.so_luong_bill / 1000, a.sl_ban / 1000, a.thanh_tien / 1000, a.giam_gia / 1000]; });
+  table($('tItem'), [['Mã món'], ['Tên món'], ['Số bill chứa món', 1], ['SL bán ra', 1], ['Thành tiền', 1], ['Giảm giá', 1]], bodyI, ['TỔNG (bill không đếm lặp)', '', rB, sQ / 1000, sT / 1000, sG / 1000]);
+  msg0(`${q.brand} từ ${q.from} đến ${q.to}: ${bodyR.length.toLocaleString('vi-VN')} nhà hàng, ${rB.toLocaleString('vi-VN')} bill chứa món đã chọn, ${(rQ / 1000).toLocaleString('vi-VN')} món bán ra, thành tiền ${(rT / 1000).toLocaleString('vi-VN')}`);
+  dl.disabled = false;
+} });
+f0.dl.onclick = () => downloadCsv(`${meta0.brand}_tong_quat_${meta0.from}_${meta0.to}.csv`,
+  ['Mã nhà hàng', 'Nhà hàng', 'Mã món', 'Tên món', 'Số bill chứa món', 'SL bán ra', 'Đơn giá min', 'Đơn giá max', 'Thành tiền', 'Giảm giá'],
+  ['ma_nha_hang', 'nha_hang', 'ma_mon', 'ten_mon', 'so_luong_bill', 'sl_ban', 'don_gia_min', 'don_gia_max', 'thanh_tien', 'giam_gia'], rows0);
+
+// ================= TAB 2: Chi tiet tung bill =================
+const msg1 = msgSetter('msg1');
+let rows1 = [], meta1 = {};
+const H1 = ['Mã nhà hàng', 'Nhà hàng', 'Mã món', 'Tên món', 'Mã bill', 'Ngày đóng bill', 'Tổng tiền bill', 'Số lượng món', 'Thành tiền món'];
+const K1 = ['ma_nha_hang', 'nha_hang', 'ma_mon', 'ten_mon', 'ma_bill', 'ngay_dong_bill', 'tong_tien_bill', 'so_luong_mon', 'thanh_tien_mon'];
+const f1 = makeFilter($('bar1'), msg1, { endpoint: 'kmd-bill', done(data, q, dl) {
+  rows1 = data.rows; meta1 = q;
+  $('wrap1').hidden = !rows1.length;
+  if (!rows1.length) return msg1('Không có bill nào khớp điều kiện đã chọn');
+  let sq = 0, st = 0;
+  rows1.forEach(r => { sq += Math.round(r.so_luong_mon * 1000); st += Math.round(r.thanh_tien_mon * 1000); });
+  table($('tDet'), H1.map((h, i) => [h, i >= 6]), rows1.map(r => K1.map(k => r[k])), ['TỔNG', '', '', '', '', '', '', sq / 1000, st / 1000]);
+  msg1(`${q.brand} từ ${q.from} đến ${q.to}: ${rows1.length.toLocaleString('vi-VN')} dòng` + (data.truncated ? ` (chỉ hiển thị ${data.max_rows.toLocaleString('vi-VN')} dòng đầu, hãy thu hẹp nhà hàng hoặc khoảng ngày; dòng TỔNG chỉ cộng các dòng đang hiển thị)` : ''), data.truncated);
+  dl.disabled = false;
+} });
+f1.dl.onclick = () => downloadCsv(`${meta1.brand}_chi_tiet_bill_${meta1.from}_${meta1.to}.csv`, H1, K1, rows1);
+</script>
+</body>
+</html>
