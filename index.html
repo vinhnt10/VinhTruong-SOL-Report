@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Trang báo cáo support cho nhà SOL của Vinh Trương 2027</title>
+<title>Trang web Vinh Trương support đồng bào - 2027</title>
 <style>
   :root { --bg:#f7f8fa; --card:#fff; --line:#e3e6eb; --fg:#1b1f29; --muted:#6a7285; --accent:#2f5bea; }
   * { box-sizing: border-box; }
@@ -22,13 +22,16 @@
   .btn .name { font-size:18px; font-weight:600; }
   .btn .count { font-size:12px; color:var(--accent); font-weight:600; }
   .btn.empty .count { color:var(--muted); font-weight:500; }
+  /* Banner dưới hàng nút: rộng đúng bằng khung nội dung (cùng lề trái/phải với lưới nút) */
+  .banner { display:block; width:100%; height:auto; margin-top:28px; border-radius:12px; border:1px solid var(--line); }
 </style>
 </head>
 <body>
 <main>
-  <h1>Trang báo cáo support cho nhà SOL của Vinh Trương 2027</h1>
+  <h1>Trang web Vinh Trương support đồng bào - 2027</h1>
   <p class="sub">Chọn phòng ban để xem các báo cáo.</p>
   <div class="grid" id="grid"></div>
+  <img class="banner" src="banner-sol.png" width="1920" height="590" alt="SOL - Sense of Life: Miwaku, S79, Machida Shoten, Texas Roadhouse, Kohaku" loading="lazy">
 </main>
 
 <script src="depts.js"></script>
