@@ -19,18 +19,33 @@
   .tab.on { color:var(--accent); border-bottom-color:var(--accent); }
   .panel { flex:1; min-height:0; display:none; flex-direction:column; }
   .panel.on { display:flex; }
-  .bar { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; }
-  label.f, .f { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted); }
-  input, select, button { font:inherit; padding:8px 12px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--fg); }
-  select { min-width:140px; }
-  button { cursor:pointer; }
-  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .bar { display:flex; gap:16px; flex-wrap:wrap; align-items:flex-end; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; box-shadow:0 1px 2px rgba(20,30,60,.04); }
+  .f { display:flex; flex-direction:column; gap:6px; font-size:12px; font-weight:600; color:var(--muted); letter-spacing:.2px; }
+  input, select, button { font:inherit; font-weight:400; height:38px; padding:0 12px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--fg); }
+  input:focus, select:focus, button:focus-visible { outline:2px solid rgba(47,91,234,.35); outline-offset:1px; border-color:var(--accent); }
+  select { min-width:130px; }
+  input[type=date] { min-width:150px; }
+  button { cursor:pointer; font-weight:600; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; padding:0 22px; }
+  button.primary:hover:not(:disabled) { filter:brightness(1.08); }
   button:disabled { opacity:.5; cursor:not-allowed; }
-  .checks { display:flex; flex-wrap:wrap; gap:4px 14px; max-width:560px; max-height:130px; overflow:auto; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--fg); font-size:13px; }
-  .checks label { flex-direction:row; align-items:center; gap:6px; color:var(--fg); font-size:13px; white-space:nowrap; }
-  .checks input { padding:0; }
-  .checks.off { opacity:.55; pointer-events:none; }
-  .checks .all { font-weight:600; flex-basis:100%; }
+  .actions { display:flex; gap:10px; margin-left:auto; }
+  /* dropdown nhieu lua chon, moi dong co checkbox */
+  .dd { position:relative; width:270px; }
+  .dd.wide { width:300px; }
+  .dd-btn { width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; text-align:left; font-weight:400; }
+  .dd-btn span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .dd-btn::after { content:''; flex:none; width:7px; height:7px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(45deg) translateY(-2px); }
+  .dd.open .dd-btn { border-color:var(--accent); }
+  .dd.off .dd-btn { color:var(--muted); background:#f4f5f8; cursor:not-allowed; }
+  .dd-panel { position:absolute; z-index:30; top:calc(100% + 4px); left:0; min-width:100%; max-height:330px; overflow:auto; background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:0 10px 28px rgba(20,30,60,.16); padding:6px; }
+  .dd-panel[hidden] { display:none; }
+  .dd-search { width:100%; margin:2px 0 6px; height:34px; }
+  .dd-row { display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:6px; font-size:13px; font-weight:400; color:var(--fg); cursor:pointer; user-select:none; white-space:nowrap; }
+  .dd-row:hover { background:#f1f4fe; }
+  .dd-row input { height:auto; width:16px; margin:0; accent-color:var(--accent); cursor:pointer; }
+  .dd-row.all { font-weight:600; border-bottom:1px solid var(--line); border-radius:6px 6px 0 0; margin-bottom:4px; }
+  .dd-empty { padding:10px; font-size:13px; color:var(--muted); }
   .msg { margin:10px 2px; font-size:13px; color:var(--muted); min-height:18px; }
   .msg.warn { color:#b45309; }
   .wrap { background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:auto; margin-bottom:12px; }
@@ -95,73 +110,102 @@ document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
   document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('on', i === Number(b.dataset.t)));
 });
 
-// ----- Hop checkbox "Tat ca" + tung muc (mac dinh tich het) -----
-function buildChecks(box, list) {
-  box.replaceChildren();
-  const ca = el('input', { type: 'checkbox', checked: true });
-  box.appendChild(el('label', { className: 'all' }, ca, 'Tất cả'));
-  const cbs = list.map(it => {
-    const c = el('input', { type: 'checkbox', value: it.value, checked: true });
-    box.appendChild(el('label', {}, c, it.text)); return c;
-  });
-  ca.onchange = () => cbs.forEach(c => c.checked = ca.checked);
-  cbs.forEach(c => c.onchange = () => { ca.checked = cbs.every(x => x.checked); });
-  return { all: () => ca.checked, values: () => cbs.filter(c => c.checked).map(c => c.value) };
+// ----- Dropdown nhieu lua chon: moi dong co checkbox, mac dinh tich het -----
+const allDropdowns = [];
+document.addEventListener('click', e => allDropdowns.forEach(d => { if (!d.root.contains(e.target)) d.close(); }));
+function dropdown(unit, wide) {   // unit: 'nhà hàng' | 'sản phẩm'
+  const root = el('div', { className: 'dd off' + (wide ? ' wide' : '') });
+  const label = el('span');
+  const btn = el('button', { type: 'button', className: 'dd-btn' }, label);
+  const panel = el('div', { className: 'dd-panel', hidden: true });
+  root.append(btn, panel);
+  let rows = [], cbs = [], ca = null, enabled = false;
+  const refresh = () => {
+    const n = cbs.length, k = cbs.filter(c => c.checked).length;
+    label.textContent = !enabled ? label.textContent : k === n ? `Tất cả (${n} ${unit})` : k === 0 ? `Chưa chọn ${unit}` : k <= 2 ? cbs.filter(c => c.checked).map(c => c.dataset.text).join(', ') : `${k}/${n} ${unit} đã chọn`;
+    label.title = label.textContent;
+    if (ca) ca.checked = n > 0 && k === n;
+  };
+  const d = {
+    root,
+    close() { panel.hidden = true; root.classList.remove('open'); },
+    setOff(text) { enabled = false; rows = []; cbs = []; ca = null; root.className = 'dd off' + (wide ? ' wide' : ''); label.textContent = text; label.title = ''; panel.replaceChildren(); d.close(); },
+    setItems(list) {   // list: [{value, text}]
+      enabled = true; root.classList.remove('off'); panel.replaceChildren(); rows = []; cbs = [];
+      if (!list.length) return d.setOff(`Không có ${unit}`);
+      if (list.length > 8) {
+        const q = el('input', { type: 'search', className: 'dd-search', placeholder: 'Tìm nhanh...' });
+        q.oninput = () => { const t = q.value.trim().toLowerCase(); rows.forEach(r => r.hidden = !!t && !r.dataset.text.toLowerCase().includes(t)); };
+        panel.appendChild(q);
+      }
+      ca = el('input', { type: 'checkbox', checked: true });
+      ca.onchange = () => { cbs.forEach(c => c.checked = ca.checked); refresh(); };
+      panel.appendChild(el('label', { className: 'dd-row all' }, ca, 'Tất cả'));
+      list.forEach(it => {
+        const c = el('input', { type: 'checkbox', value: it.value, checked: true }); c.dataset.text = it.text;
+        c.onchange = refresh;
+        const r = el('label', { className: 'dd-row' }, c, it.text); r.dataset.text = it.text;
+        panel.appendChild(r); rows.push(r); cbs.push(c);
+      });
+      refresh();
+    },
+    values: () => cbs.filter(c => c.checked).map(c => c.value),
+    all: () => cbs.length > 0 && cbs.every(c => c.checked),
+    ready: () => enabled
+  };
+  btn.onclick = () => {
+    if (!enabled) return;
+    const open = panel.hidden;
+    allDropdowns.forEach(x => x.close());
+    if (open) { panel.hidden = false; root.classList.add('open'); }
+  };
+  allDropdowns.push(d);
+  return d;
 }
 
 // ----- Bo loc dung chung cho 2 tab: moi tab co mot bo rieng, cung quy tac -----
-// Tra ve { query(): {brand,org,from,to,items} | null (da hien loi), btn, dl }
 function makeFilter(bar, setMsg, onSearch) {
   const brand = el('select', {}, el('option', { value: '', textContent: '-- Chọn brand --' }), el('option', { textContent: 'KRU' }), el('option', { textContent: 'MCD' }));
-  const rests = el('div', { className: 'checks off' }, el('span', { textContent: 'Chọn brand để tải danh sách nhà hàng' }));
-  const items = el('div', { className: 'checks off' }, el('span', { textContent: 'Chọn brand để hiện danh sách sản phẩm' }));
+  const rests = dropdown('nhà hàng', true);
+  const items = dropdown('sản phẩm');
+  rests.setOff('Chọn brand trước');
+  items.setOff('Chọn brand trước');
   const from = el('input', { type: 'date', value: ymd(new Date()) });
   const to = el('input', { type: 'date', value: ymd(new Date()) });
   const btn = el('button', { className: 'primary', textContent: 'Tìm' });
   const dl = el('button', { className: 'dl', textContent: 'Download CSV', disabled: true });
-  let itemsBox = null;   // dung lai moi lan doi brand
-  bar.append(
-    el('label', { className: 'f' }, 'Brand', brand),
-    el('div', { className: 'f' }, 'Nhà hàng (mặc định tất cả, tích chọn 1 hoặc nhiều)', rests),
-    el('div', { className: 'f' }, 'Sản phẩm (theo brand, mặc định tất cả)', items),
-    el('label', { className: 'f' }, 'Từ ngày', from),
-    el('label', { className: 'f' }, 'Đến ngày', to),
-    el('div', { className: 'f' }, ' ', btn),
-    el('div', { className: 'f' }, ' ', dl));
+  const field = (t, child) => el('div', { className: 'f' }, t, child);
+  bar.append(field('Brand', brand), field('Nhà hàng', rests.root), field('Sản phẩm', items.root),
+             field('Từ ngày', from), field('Đến ngày', to), el('div', { className: 'actions' }, btn, dl));
 
-  let restBox = null, seq = 0;
-  const note = t => rests.replaceChildren(el('span', { textContent: t }));
+  let seq = 0;
   brand.onchange = async () => {
     const b = brand.value, my = ++seq;
-    restBox = null; rests.className = 'checks off';
-    if (b) { itemsBox = buildChecks(items, ITEMS_BY[b].map(x => ({ value: x, text: x }))); items.className = 'checks'; }   // KRU: 8 ma, MCD: 4 ma, mac dinh tich het
-    else { itemsBox = null; items.className = 'checks off'; items.replaceChildren(el('span', { textContent: 'Chọn brand để hiện danh sách sản phẩm' })); }
-    if (!b) return note('Chọn brand để tải danh sách nhà hàng');
-    note('Đang tải...');
+    if (!b) { rests.setOff('Chọn brand trước'); items.setOff('Chọn brand trước'); return; }
+    items.setItems(ITEMS_BY[b].map(x => ({ value: x, text: x })));   // KRU: 8 ma, MCD: 4 ma
+    rests.setOff('Đang tải nhà hàng...');
     try {
       const r = await fetch(`${API}/api/kmd-restaurants?brand=${encodeURIComponent(b)}`);
       if (!r.ok) throw new Error(r.status);
       const list = await r.json();
-      if (my !== seq) return;
-      if (!list.length) return note('Không có nhà hàng');
-      restBox = buildChecks(rests, list.map(x => ({ value: String(x.id), text: x.ten })));
-      rests.className = 'checks';
-    } catch { if (my === seq) { note('Không tải được danh sách nhà hàng'); setMsg('Không tải được danh sách nhà hàng', true); } }
+      if (my === seq) rests.setItems(list.map(x => ({ value: String(x.id), text: x.ten })));
+    } catch { if (my === seq) { rests.setOff('Không tải được nhà hàng'); setMsg('Không tải được danh sách nhà hàng', true); } }
   };
 
   function query() {
     if (!brand.value) return setMsg('Hãy chọn brand', true), null;
-    if (!restBox) return setMsg('Danh sách nhà hàng chưa tải xong', true), null;
-    const orgs = restBox.values(); if (!orgs.length) return setMsg('Hãy chọn ít nhất một nhà hàng', true), null;
-    const its = itemsBox ? itemsBox.values() : []; if (!its.length) return setMsg('Hãy chọn ít nhất một sản phẩm', true), null;
+    if (!rests.ready()) return setMsg('Danh sách nhà hàng chưa tải xong', true), null;
+    const orgs = rests.values(); if (!orgs.length) return setMsg('Hãy chọn ít nhất một nhà hàng', true), null;
+    const its = items.values(); if (!its.length) return setMsg('Hãy chọn ít nhất một sản phẩm', true), null;
     if (!from.value || !to.value) return setMsg('Hãy chọn từ ngày và đến ngày', true), null;
     const days = (Date.parse(to.value) - Date.parse(from.value)) / 864e5 + 1;
     if (days < 1) return setMsg('Từ ngày phải nhỏ hơn hoặc bằng Đến ngày', true), null;
     if (days > MAX_DAYS) return setMsg(`Chỉ được tìm tối đa ${MAX_DAYS} ngày mỗi lần`, true), null;
-    return { brand: brand.value, org: restBox.all() ? 'ALL' : orgs.join(','), from: from.value, to: to.value, items: its.join(',') };
+    return { brand: brand.value, org: rests.all() ? 'ALL' : orgs.join(','), from: from.value, to: to.value, items: its.join(',') };
   }
   btn.onclick = async () => {
     const q = query(); if (!q) return;
+    allDropdowns.forEach(x => x.close());
     setMsg('Đang tìm...'); btn.disabled = true; dl.disabled = true;
     try {
       const r = await fetch(`${API}/api/${onSearch.endpoint}?brand=${q.brand}&org=${encodeURIComponent(q.org)}&from=${q.from}&to=${q.to}&items=${q.items}`);
