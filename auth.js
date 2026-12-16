@@ -1,6 +1,6 @@
 // ===== Phân quyền theo mã user (hardcode) + ghi log thao tác — dùng chung cho mọi trang =====
 // Cần nạp depts.js trước file này.
-// depts: ['*'] = vào tất cả; hoặc liệt kê id phòng ban: 'van-hanh','mkt','hr','ke-toan','ck','pb6'..'pb9','vinh-truong'
+// depts: ['*'] = vào tất cả; hoặc liệt kê id phòng ban: 'van-hanh','mkt','hr','ke-toan','ck','pb6'..'pb8','waiting-list','vinh-truong'
 // LƯU Ý: toàn bộ danh sách nằm trong file này nên ai mở source đều thấy. Đây là chặn thao tác thường, không phải bảo mật thật.
 // depts: vào phòng ban VÀ mở mọi báo cáo của phòng ban đó.
 // enter: chỉ được vào danh sách báo cáo của phòng ban (không mở được báo cáo nào).
