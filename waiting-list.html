@@ -329,7 +329,7 @@ const L={
   wl:'Waiting list',newBtn:'+ New',wlSub:(n,g)=>`${n} lượt chờ · ${g} khách · sắp xếp theo thời gian còn lại`,wlEmpty:'Chưa có khách nào trong danh sách chờ.',
   cNo:'STT',cName:'Họ tên',cPhone:'SĐT',cG:'SL khách',cMin:'Hẹn quay lại',cCreated:'Thời gian tạo',cRmAt:'Thời gian remove',cCall:'Giờ gọi khách',cLeft:'Còn lại',cAct:'Thao tác',mins:m=>m+' phút',
   seated:'Đã xếp bàn',cancelW:'Huỷ',overdue:'Quá giờ',
-  memLoad:'Đang kiểm tra hội viên…',memYes:t=>'Thành viên nhà SOL',memNo:'Không phải hội viên · nhập tên khách',memErr:'Không kiểm tra được · nhập tên khách',
+  memLoad:'Đang kiểm tra hội viên…',memYes:t=>'Thành viên của SOL',memNo:'Không phải hội viên · nhập tên khách',memErr:'Không kiểm tra được · nhập tên khách',
   kBk:'Quay lại',kNx:'Tiếp',kSp:'Cách',kDl:'Xóa',nMinS:'Quay lại sau (phút)',
   nTitle:'Thêm khách vào waiting list',nPhone:'Số điện thoại',nName:'Họ tên',nG:'Số lượng khách',nMin:'Hẹn khách quay lại sau (phút)',nMinHint:'Ví dụ hẹn khách quay lại sau 30 phút thì nhập 30',
   nPrev:'Giờ gọi khách dự kiến',nPrevNote:'Đếm ngược chỉ bắt đầu khi bấm Xác nhận.',confirmBtn:'Xác nhận',
@@ -819,7 +819,7 @@ function renderSheet(){
     syncKeys();memPaint();
   }
 }
-const MEMBER_API=window.MEMBER_API||'';
+const MEMBER_API=window.MEMBER_API||'https://report-api.orderpermillion.trade/api/member-check';
 const memCache={};let memSeq=0,memCtl=null;
 const phone10=v=>{let x=String(v).replace(/[\s.()-]/g,'');if(x.startsWith('+84'))x='0'+x.slice(3);else if(/^84\d{9}$/.test(x))x='0'+x.slice(2);return /^0\d{9}$/.test(x)?x:null};
 function memPaint(){
