@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap&subset=vietnamese">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eef0f3,#0e1014);--paper:light-dark(#fff,#171a20);--ink:light-dark(#14161c,#eceef2);--mut:light-dark(#596070,#9aa1ae);--line:light-dark(#d3d7de,#2c313b);--boh:light-dark(#e6e8ec,#1f232a);--bench:light-dark(#c4c9d2,#3b414d);--floor:light-dark(#fff,#191c22);--chair:light-dark(#aab0bb,#4a515e);--g:#1e9b54;--y:#f2b705;--r:#d93a33;--b:#2a6bd4;--strip:#14161c;--hd:"Space Grotesk",Inter,system-ui,sans-serif}
+:root{color-scheme:light dark;--bg:light-dark(#eef0f3,#0e1014);--paper:light-dark(#fff,#171a20);--ink:light-dark(#14161c,#eceef2);--mut:light-dark(#596070,#9aa1ae);--line:light-dark(#d3d7de,#2c313b);--boh:light-dark(#e6e8ec,#1f232a);--bench:light-dark(#c4c9d2,#3b414d);--floor:light-dark(#fff,#191c22);--chair:light-dark(#aab0bb,#4a515e);--g:#1e9b54;--y:#f2b705;--r:#d93a33;--b:#2a6bd4;--x:#6b7280;--strip:#14161c;--hd:"Space Grotesk",Inter,system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -18,7 +18,7 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="depts.js"></script>
-<script src="auth.js"></script>   <!-- chặn vào thẳng URL khi chưa nhập mã (Phòng ban 6) -->
+<script src="auth.js"></script>
 </head>
 <body>
 
@@ -75,6 +75,7 @@ header p{margin:0;color:#b8bfcc;font-size:13px}
     <input id="q" type="search" inputmode="numeric" data-ip="search" placeholder="Tìm bàn…">
     <button class="tg" id="quick" aria-pressed="false" data-i="quick" data-it="quickT">Chạm nhanh</button>
     <button class="pb" id="actb" data-i="log">Log</button>
+    <button class="pb" id="rsb" data-i="rsBtn">Reset</button>
     <button class="ib" id="undo" disabled data-it="undo" data-ia="undo">↶</button>
     <span class="sp"></span>
     <button class="pb" id="wlb">Waiting list <b>(0)</b></button>
@@ -200,7 +201,9 @@ main{padding:14px 20px 32px;max-width:1560px;margin:0 auto;display:grid;gap:14px
 .cur{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:12px;font-size:14px;color:var(--mut)}
 .cur i{width:12px;height:12px;border-radius:3px}
 .cur b{color:var(--ink)}
-.sts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.sts{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:14px}
+.sts button{grid-column:span 2}.sts button:nth-child(n+4){grid-column:span 3}
+@media(max-width:420px){.sts{gap:6px}.sts button{font-size:16px!important}.sts button small{font-size:11px}}
 .sts button{min-height:84px;border-radius:14px;border:3px solid transparent;font:700 20px/1.15 var(--hd);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative}
 .sts button small{font:500 13px Inter,sans-serif;opacity:.92}
 .sts button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--paper) inset}
@@ -320,7 +323,7 @@ const L={
   note:'Bấm nhãn “Khu” trên mặt bằng để chỉ xem khu đó. Vị trí bàn vẽ lại theo bản vẽ, không đúng tỉ lệ kiến trúc. Trạng thái lưu trên trình duyệt này, không đồng bộ sang máy khác.',
   occ:'Tỉ lệ bàn dùng',guests:'Khách đang ngồi',guestUnit:'khách',tableUnit:'bàn',filterT:n=>`Bấm để làm nổi các bàn ${n}`,
   seats:n=>n+' chỗ',
-  log:'Log',noLog:'Chưa có thao tác nào.',table:'Bàn',shift:'Ca làm việc',newShift:'Bắt đầu ca mới (đặt lại tất cả)',confirmQ:'Bắt đầu ca mới?',confirmTxt:'Tất cả 35 bàn sẽ về Sẵn sàng và nhật ký được xoá.',cancel:'Huỷ',reset:'Đặt lại',
+  log:'Log',noLog:'Chưa có thao tác nào.',rsBtn:'Reset',rsQ:'Reset tất cả bàn về Clean?',rsTxt:n=>n?`${n} bàn sẽ chuyển về trạng thái CLEAN.`:'Tất cả bàn đang ở trạng thái CLEAN.',rsDone:'Đã reset tất cả bàn về Clean',rsUndone:'Đã hoàn tác Reset',rsLog:n=>`Reset tất cả bàn về Clean (${n} bàn)`,table:'Bàn',shift:'Ca làm việc',newShift:'Bắt đầu ca mới (đặt lại tất cả)',confirmQ:'Bắt đầu ca mới?',confirmTxt:'Tất cả 35 bàn sẽ về Sẵn sàng và nhật ký được xoá.',cancel:'Huỷ',reset:'Đặt lại',
   sample:'Đang hiển thị trạng thái mẫu.',
   booth:'Booth',bench:'Ghế dài',loose:'Bàn rời',now:'Hiện tại',since:(a,b)=>`từ ${a} · ${b}`,key:'phím',close:'Đóng',
   gLbl:'Số lượng khách',gReq:'Bắt buộc khi Đang dùng / Đặt trước',gOff:'Không cần nhập khi Sẵn sàng / Bàn dơ',gErr:'Nhập số lượng khách (ít nhất 1) để lưu',gOver:n=>`Nhiều hơn số chỗ của bàn (${n})`,
@@ -329,7 +332,7 @@ const L={
   wl:'Waiting list',newBtn:'+ New',wlSub:(n,g)=>`${n} lượt chờ · ${g} khách · sắp xếp theo thời gian còn lại`,wlEmpty:'Chưa có khách nào trong danh sách chờ.',
   cNo:'STT',cName:'Họ tên',cPhone:'SĐT',cG:'SL khách',cMin:'Hẹn quay lại',cCreated:'Thời gian tạo',cRmAt:'Thời gian remove',cCall:'Giờ gọi khách',cLeft:'Còn lại',cAct:'Thao tác',mins:m=>m+' phút',
   seated:'Đã xếp bàn',cancelW:'Huỷ',overdue:'Quá giờ',
-  memLoad:'Đang kiểm tra hội viên…',memYes:t=>'Thành viên của SOL',memNo:'Không phải hội viên · nhập tên khách',memErr:'Không kiểm tra được · nhập tên khách',
+  memLoad:'Đang kiểm tra hội viên…',memYes:t=>'Thành viên nhà SOL',memNo:'Không phải hội viên · nhập tên khách',memErr:'Không kiểm tra được · nhập tên khách',
   kBk:'Quay lại',kNx:'Tiếp',kSp:'Cách',kDl:'Xóa',nMinS:'Quay lại sau (phút)',
   nTitle:'Thêm khách vào waiting list',nPhone:'Số điện thoại',nName:'Họ tên',nG:'Số lượng khách',nMin:'Hẹn khách quay lại sau (phút)',nMinHint:'Ví dụ hẹn khách quay lại sau 30 phút thì nhập 30',
   nPrev:'Giờ gọi khách dự kiến',nPrevNote:'Đếm ngược chỉ bắt đầu khi bấm Xác nhận.',confirmBtn:'Xác nhận',
@@ -339,12 +342,12 @@ const L={
   tabSv:n=>`Đã phục vụ (${n})`,svEmpty:'Chưa có khách nào được xếp bàn.',cSvAt:'Xếp bàn lúc',cTbl:'Bàn',
   tabWait:n=>`Đang chờ (${n})`,tabRm:n=>`Đã remove (${n})`,rmEmpty:'Chưa có khách nào bị remove.',remove:'Remove',send:'Send',
   rmQ:'Remove khách khỏi waiting list?',rmTxt:'Khách sẽ được chuyển sang tab “Đã remove”.',rmOk:'Xác nhận remove',
-  tblBtn:'Bàn',tblNone:'Không có bàn trống',tblHead:g=>`Chọn bàn trống cho khách (${g} khách)`,tblBadge:id=>`Bàn ${id}`,tblSeat:'chỗ',tblDone:(id,n)=>`Đã giữ bàn ${id} cho ${n}`,
+  tblBtn:'Bàn',tblNone:'Không có bàn trống',tblHead:g=>`Chọn bàn trống cho khách (${g} khách)`,tblBadge:id=>`Bàn ${id}`,tblSeat:'chỗ',tblDone:(id,n)=>`Đã xếp bàn ${id} cho ${n}`,
   sendTitle:'Gửi tin cho khách',sendPick:'Chọn 1 nội dung',sendBtn:'Gửi',sendNote:'Bản mẫu: chưa kết nối kênh SMS/Zalo, hệ thống chỉ ghi nhận nội dung đã chọn và thời điểm bấm Gửi.',
   sentLbl:(m,x)=>`Đã gửi: ${m} · ${x}`,wSent:n=>`Đã ghi nhận gửi tin cho ${n}`,wRemoved:n=>`Đã remove ${n}`,
   actQ:'Tìm trong log: bàn, tên khách, trạng thái, giờ…',actSort:'Mới nhất ở trên cùng · tìm gần đúng, không cần gõ dấu',actNone:'Không tìm thấy kết quả phù hợp.',
   msgs:{ready:['Có bàn trống','Đã có bàn trống, xin mời Quý khách đến nhà hàng Texas Roadhouse để dùng bữa ạ.'],wait:['Chưa có bàn trống','Hiện tại vẫn chưa có bàn trống, nhà hàng Texas Roadhouse xin Quý khách thông cảm, nhà hàng sẽ báo có bàn trống ngay khi có.']},
-  st:{clean:['Sẵn sàng','Clean'],start:['Đang dùng','Start'],dirty:['Bàn dơ','Dirty'],reserved:['Đặt trước','Reserved']}},
+  st:{clean:['Sẵn sàng','Clean'],start:['Đang dùng','Start'],dirty:['Bàn dơ','Dirty'],reserved:['Đặt trước','Reserved'],closed:['Đóng bàn','Closed']}},
  en:{title:'LM81 · Table board',sub:(n,c,on)=>on?`${n} tables · ${c} seats · per drawing Vietnam Seating Counts 8-6-26`:`${n} tables · ${c} seats in use · Zone 400 switched off`,
   z4On:'On',z4Off:'Off',z4Sw:'Switch zone 400 on/off',z4Note:'Zone 400 is not in use yet',z4Note2:'Switch it on once the zone is handed over',
   z4QOn:'Switch on zone 400?',z4TOn:n=>`${n} tables in zone 400 will count in the board (totals, occupancy, CLEAN/START/DIRTY/RESERVED).`,z4QOff:'Switch off zone 400?',z4TOff:n=>`${n} tables in zone 400 will no longer count in the board.`,z4Reset:n=>`${n} tables not in CLEAN will be set back to CLEAN.`,
@@ -353,7 +356,7 @@ const L={
   note:'Tap a “Zone” label on the plan to show only that zone. Table positions redrawn from the drawing, not to architectural scale. Status is saved in this browser only and does not sync to other devices.',
   occ:'Tables in use',guests:'Guests seated',guestUnit:'guests',tableUnit:'tables',filterT:n=>`Tap to highlight ${n} tables`,
   seats:n=>n+' seats',
-  log:'Log',noLog:'No changes yet.',table:'Table',shift:'Shift',newShift:'Start new shift (reset all)',confirmQ:'Start a new shift?',confirmTxt:'All 35 tables go back to Clean and the activity log is cleared.',cancel:'Cancel',reset:'Reset',
+  log:'Log',noLog:'No changes yet.',rsBtn:'Reset',rsQ:'Reset all tables to Clean?',rsTxt:n=>n?`${n} tables will be set to CLEAN.`:'All tables are already CLEAN.',rsDone:'All tables reset to Clean',rsUndone:'Reset undone',rsLog:n=>`Reset all tables to Clean (${n} tables)`,table:'Table',shift:'Shift',newShift:'Start new shift (reset all)',confirmQ:'Start a new shift?',confirmTxt:'All 35 tables go back to Clean and the activity log is cleared.',cancel:'Cancel',reset:'Reset',
   sample:'Showing sample statuses.',
   booth:'Booth',bench:'Bench seat',loose:'Table',now:'Now',since:(a,b)=>`since ${a} · ${b}`,key:'key',close:'Close',
   gLbl:'Number of guests',gReq:'Required for Start / Reserved',gOff:'Not needed for Clean / Dirty',gErr:'Enter the number of guests (at least 1) to save',gOver:n=>`More than the table's seats (${n})`,
@@ -372,32 +375,32 @@ const L={
   tabSv:n=>`Served (${n})`,svEmpty:'No guests have been seated yet.',cSvAt:'Seated at',cTbl:'Table',
   tabWait:n=>`Waiting (${n})`,tabRm:n=>`Removed (${n})`,rmEmpty:'No removed guests yet.',remove:'Remove',send:'Send',
   rmQ:'Remove guest from the waiting list?',rmTxt:'The guest moves to the “Removed” tab.',rmOk:'Confirm remove',
-  tblBtn:'Table',tblNone:'No clean tables',tblHead:g=>`Pick a clean table for this guest (${g} guests)`,tblBadge:id=>`Table ${id}`,tblSeat:'seats',tblDone:(id,n)=>`Table ${id} held for ${n}`,
+  tblBtn:'Table',tblNone:'No clean tables',tblHead:g=>`Pick a clean table for this guest (${g} guests)`,tblBadge:id=>`Table ${id}`,tblSeat:'seats',tblDone:(id,n)=>`${n} seated at table ${id}`,
   sendTitle:'Send message to guest',sendPick:'Choose one message',sendBtn:'Send',sendNote:'Prototype: no SMS/Zalo channel is connected; the board only records the chosen message and when Send was tapped.',
   sentLbl:(m,x)=>`Sent: ${m} · ${x}`,wSent:n=>`Recorded message to ${n}`,wRemoved:n=>`Removed ${n}`,
   actQ:'Search log: table, guest, status, time…',actSort:'Newest first · fuzzy search, accents ignored',actNone:'No matching results.',
   msgs:{ready:['Table ready','Đã có bàn trống, xin mời Quý khách đến nhà hàng Texas Roadhouse để dùng bữa ạ.'],wait:['No table yet','Hiện tại vẫn chưa có bàn trống, nhà hàng Texas Roadhouse xin Quý khách thông cảm, nhà hàng sẽ báo có bàn trống ngay khi có.']},
-  st:{clean:['Clean','Available'],start:['Start','In use'],dirty:['Dirty','Needs bussing'],reserved:['Reserved','Booked']}}
+  st:{clean:['Clean','Available'],start:['Start','In use'],dirty:['Dirty','Needs bussing'],reserved:['Reserved','Booked'],closed:['Closed','Unavailable']}}
 };
-const ST={clean:{c:'var(--g)',k:'1',dark:true,code:'CLEAN'},start:{c:'var(--y)',k:'2',dark:false,code:'START'},dirty:{c:'var(--r)',k:'3',dark:true,code:'DIRTY'},reserved:{c:'var(--b)',k:'4',dark:true,code:'RESERVED'}};
-const ORD=['clean','start','dirty','reserved'];
+const ST={clean:{c:'var(--g)',k:'1',dark:true,code:'CLEAN'},dirty:{c:'var(--r)',k:'2',dark:true,code:'DIRTY'},start:{c:'var(--y)',k:'3',dark:false,code:'START'},reserved:{c:'var(--b)',k:'4',dark:true,code:'RESERVED'},closed:{c:'var(--x)',k:'5',dark:true,code:'CLOSED'}};
+const ORD=['clean','dirty','start','reserved','closed'];
 const NEEDG={start:true,reserved:true};
 const NEXT={clean:'start',start:'dirty',dirty:'clean',reserved:'start'};
 
 const B=(id,s,x,y,w,h,b)=>({id,s,k:'booth',x,y,w,h,b,cx:x+w/2,cy:y+h/2});
 const F=(id,s,cx,cy,w,h,r,ch)=>({id,s,k:'table',cx,cy,w,h,r,ch});
 const TB=[
-  B('116',4,30,140,100,120,'v'),B('115',4,30,260,100,120,'v'),B('114',4,30,380,100,120,'v'),B('113',4,30,500,100,120,'v'),
+  B('116',6,30,140,100,120,'v'),B('115',6,30,260,100,120,'v'),B('114',6,30,380,100,120,'v'),B('113',6,30,500,100,120,'v'),
   B('124',2,190,140,80,120,'v'),B('123',2,190,260,80,120,'v'),B('122',2,190,380,80,120,'v'),B('121',2,190,500,80,120,'v'),
-  F('112',4,175,670,84,52,-40,'tb'),F('111',4,255,745,84,52,-40,'tb'),
+  F('112',4,175,670,92,70,-40,'tb'),F('111',4,255,745,92,70,-40,'tb'),
   B('321',6,460,300,140,120,'h'),B('322',6,600,300,140,120,'h'),B('323',6,740,300,140,120,'h'),
   B('311',4,580,470,140,96,'h'),B('312',4,720,470,140,96,'h'),B('313',4,860,470,140,96,'h'),
   B('221',4,580,566,140,96,'h'),B('222',4,720,566,140,96,'h'),B('223',4,860,566,140,96,'h'),
   B('211',4,330,740,130,90,'h'),B('212',4,460,740,130,90,'h'),B('213',4,590,740,130,90,'h'),
-  F('214',4,790,785,64,76,0,'lr'),F('215',4,898,785,64,76,0,'lr'),F('216',4,1006,785,64,76,0,'lr'),F('217',4,1114,785,64,76,0,'lr'),
+  F('214',4,790,785,78,96,0,'lr'),F('215',4,898,785,78,96,0,'lr'),F('216',4,1006,785,78,96,0,'lr'),F('217',4,1114,785,78,96,0,'lr'),
   B('218',6,1176,737,104,96,'h'),
-  F('411',4,330,985,64,76,0,'lr'),F('412',4,460,985,64,76,0,'lr'),F('413',4,640,985,64,76,0,'lr'),F('414',4,770,985,64,76,0,'lr'),
-  F('421',4,390,1075,64,76,0,'lr'),F('422',4,510,1075,64,76,0,'lr'),F('423',4,630,1075,64,76,0,'lr'),F('425',4,750,1075,64,76,0,'lr')
+  F('411',4,330,985,78,80,0,'lr'),F('412',4,460,985,78,80,0,'lr'),F('413',4,640,985,78,80,0,'lr'),F('414',4,770,985,78,80,0,'lr'),
+  F('421',4,390,1075,78,80,0,'lr'),F('422',4,510,1075,78,80,0,'lr'),F('423',4,630,1075,78,80,0,'lr'),F('425',4,750,1075,78,80,0,'lr')
 ];
 TB.forEach(t=>{t.o={x:t.x,w:t.w,cx:t.cx,y:t.y,cy:t.cy}});
 const byId=Object.fromEntries(TB.map(t=>[t.id,t]));
@@ -492,23 +495,25 @@ function drawZones(){
 }
 
 function chairs(t){
-  const out=[],cw=13,chh=18,g=7;
+  const out=[],cw=10,chh=18,g=3;
   if(t.ch==='lr'){[-1,1].forEach(sx=>[-1,1].forEach(sy=>out.push(`<rect class="chair" x="${sx*(t.w/2+g)-(sx<0?cw:0)}" y="${sy*t.h/4-chh/2}" width="${cw}" height="${chh}" rx="4"/>`)))}
   if(t.ch==='tb'){[-1,1].forEach(sy=>[-1,1].forEach(sx=>out.push(`<rect class="chair" x="${sx*t.w/4-chh/2}" y="${sy*(t.h/2+g)-(sy<0?cw:0)}" width="${chh}" height="${cw}" rx="4"/>`)))}
   if(t.ch==='l'){[-1,0,1].forEach(sy=>out.push(`<rect class="chair" x="${t.w/2+g}" y="${sy*t.h/3-chh/2}" width="${cw}" height="${chh}" rx="4"/>`))}
   return out.join('');
 }
 function subTxt(x){
-  if(x.s==='start')return (x.g?x.g+T().gk+' · ':'')+dur(x.t);
-  if(x.s==='dirty')return dur(x.t);
-  if(x.s==='reserved')return (x.rt||T().rsv)+(x.g?' · '+x.g+T().gk:'');
-  return '';
+  const g=x.g?x.g+' '+T().guestUnit:'';
+  if(x.s==='start')return [g,dur(x.t)].filter(Boolean);
+  if(x.s==='dirty')return [dur(x.t)];
+  if(x.s==='reserved')return [x.rt||T().rsv,g].filter(Boolean);
+  if(x.s==='closed')return ['Closed'];
+  return [];
 }
 function drawTables(){
   $('tables').innerHTML=TB.map(t=>{
     if(!isAct(t))return '';
     const x=D.st[t.id],S=ST[x.s],tc=S.dark?'on-dark':'on-light';
-    let shape,iw,sub=subTxt(x);
+    let shape,iw;const sub=subTxt(x);
     if(t.k==='booth'){
       const ix=t.b==='v'?7:16,iy=t.b==='v'?16:7;iw=t.w-2*ix;
       shape=`<rect class="cell" x="${t.x+2}" y="${t.y+2}" width="${t.w-4}" height="${t.h-4}" rx="6"/><rect class="top" x="${t.x+ix}" y="${t.y+iy}" width="${t.w-2*ix}" height="${t.h-2*iy}" rx="6" fill="${S.c}"/>`;
@@ -516,20 +521,20 @@ function drawTables(){
       iw=Math.min(t.w,t.h)*0.95;
       shape=`<g transform="translate(${t.cx} ${t.cy}) rotate(${t.r})">${chairs(t)}<rect class="top" x="${-t.w/2}" y="${-t.h/2}" width="${t.w}" height="${t.h}" rx="7" fill="${S.c}"/></g>`;
     }
-    if(sub&&iw<75)sub=x.s==='reserved'?(x.rt||T().rsv):dur(x.t);
-    const fs=Math.min(34,Math.max(22,iw/1.85)),dy=sub?-10:0,ss=iw<75?14:15;
+    const two=sub.length>1,fs=Math.min(two?28:34,Math.max(22,iw/1.85)),dy=two?-20:sub.length?-10:0,ss=iw<75?14:15;
+    const lines=sub.map((s,i)=>`<text class="sub ${tc}" x="${t.cx}" y="${t.cy+(two?4+i*18:15)}" style="font-size:${ss}px">${esc(s)}</text>`).join('');
     const off=fZone&&t.id[0]!==fZone,dim=!off&&fStatus&&x.s!==fStatus;
     const cls='t'+(sel===t.id?' sel':'')+(off?' off':'')+(dim?' dim':'')+(justId===t.id?' just':'');
-    return `<g class="${cls}" data-id="${t.id}" tabindex="${off?-1:0}" role="button" aria-haspopup="dialog" aria-label="${T().table} ${t.id}, ${kindTxt(t)}, ${sn(x.s)[0]}">${shape}<text class="num ${tc}" x="${t.cx}" y="${t.cy+dy}" style="font-size:${fs}px">${t.id}</text>${sub?`<text class="sub ${tc}" x="${t.cx}" y="${t.cy+15}" style="font-size:${ss}px">${esc(sub)}</text>`:''}</g>`;
+    return `<g class="${cls}" data-id="${t.id}" tabindex="${off?-1:0}" role="button" aria-haspopup="dialog" aria-label="${T().table} ${t.id}, ${kindTxt(t)}, ${sn(x.s)[0]}">${shape}<text class="num ${tc}" x="${t.cx}" y="${t.cy+dy}" style="font-size:${fs}px">${t.id}</text>${lines}</g>`;
   }).join('');
   justId=null;
 }
-function counts(){const c={clean:0,start:0,dirty:0,reserved:0};ACT().forEach(t=>c[D.st[t.id].s]++);return c}
+function counts(){const c={clean:0,start:0,dirty:0,reserved:0,closed:0};ACT().forEach(t=>c[D.st[t.id].s]++);return c}
 function drawOv(){
   const t=T(),c=counts();
   const A=ACT(),guests=A.filter(x=>D.st[x.id].s==='start').reduce((a,x)=>a+(+D.st[x.id].g||0),0);
-  const occ=Math.round(c.start/A.length*100);
-  $('ov').innerHTML=`<div><span>${t.occ}</span><b>${occ}%<small>${c.start}/${A.length}</small></b></div>
+  const open=A.length-c.closed,occ=open?Math.round(c.start/open*100):0;
+  $('ov').innerHTML=`<div><span>${t.occ}</span><b>${occ}%<small>${c.start}/${open}</small></b></div>
   <div><span>${t.guests}</span><b>${guests}<small>${t.guestUnit}</small></b></div>
   ${ORD.map(k=>`<button data-st="${k}" aria-pressed="${fStatus===k}" title="${esc(t.filterT(sn(k)[0]))}"><span><i style="background:${ST[k].c}"></i>${ST[k].code}</span><b>${c[k]}<small>${t.tableUnit}</small></b></button>`).join('')}`;
 }
@@ -544,7 +549,7 @@ function drawDlg(focus){
   <div class="sts">${ORD.map(k=>`<button data-set="${k}" aria-pressed="${dp.s===k}" style="background:${ST[k].c};${ST[k].dark?'':'color:#14161c'}"><em>${ST[k].k}</em>${ST[k].code}<small>${sn(k)[0]}</small></button>`).join('')}</div>
   <div class="gbox${need?'':' dis'}">
     <label for="gin"><span>${L0.gLbl}${need?' <span class="req">*</span>':''}</span><small>${need?L0.gReq:L0.gOff}</small></label>
-    <div class="gline"><div class="step"><button class="ib" data-g="-1" aria-label="${L0.less}" ${need?'':'disabled'}>−</button><input id="gin" type="number" inputmode="numeric" min="1" max="99" value="${need?esc(dp.g):''}" ${need?'required':'disabled'} aria-required="${need}"><button class="ib" data-g="1" aria-label="${L0.more}" ${need?'':'disabled'}>+</button></div>
+    <div class="gline"><div class="step"><button class="ib" data-g="-1" aria-label="${L0.less}" ${need?'':'disabled'}>−</button><input id="gin" type="text" inputmode="none" readonly autocomplete="off" value="${need?esc(dp.g):''}" ${need?'required':'disabled'} aria-required="${need}"><button class="ib" data-g="1" aria-label="${L0.more}" ${need?'':'disabled'}>+</button></div>
     <div class="picks">${picks.map(p=>`<button data-pick="${p}" aria-pressed="${need&&g===p}" ${need?'':'disabled'}>${p}</button>`).join('')}</div></div>
     <p class="err" id="gerr">${need&&dp.touched&&g<1?L0.gErr:(need&&g>t.s?L0.gOver(t.s):'')}</p>
     ${dp.s==='reserved'?`<div class="row2"><label class="fld">${L0.name} <small style="font-weight:500;color:var(--mut)">(${L0.opt})</small><input id="rn" value="${esc(dp.n)}" autocomplete="off"></label><label class="fld">${L0.time} <small style="font-weight:500;color:var(--mut)">(${L0.opt})</small><input id="rt" type="time" value="${esc(dp.rt)}"></label></div>`:''}
@@ -603,6 +608,7 @@ function setStatus(id,s,ex){
 }
 function undo(){
   const u=undoS.pop();if(!u)return;
+  if(u.all){Object.assign(D.st,u.all);const i=D.log.findIndex(l=>l.k==='rs'&&l.at===u.at);if(i>-1)D.log.splice(i,1);save();drawAll();toast(T().rsUndone,true);return}
   const cur=D.st[u.id];
   D.st[u.id]=u.prev;
   if(cur.s!==u.prev.s){const i=D.log.findIndex(l=>l.k!=='wl'&&l.id===u.id);if(i>-1)D.log.splice(i,1)}
@@ -616,7 +622,7 @@ function toast(m,noUndo){
 }
 function tapTable(id){
   if(!isAct(byId[id])){toast(T().z4Closed,true);return}
-  if(quick){const n=NEXT[D.st[id].s];if(NEEDG[n])openDlg(id,n);else setStatus(id,n,{});return}
+  if(quick&&D.st[id].s!=='closed'){const n=NEXT[D.st[id].s];if(NEEDG[n])openDlg(id,n);else setStatus(id,n,{});return}
   openDlg(id);
 }
 function setZone(z){if(z==='4'&&!D.z4){toast(T().z4Closed,true);return}fZone=fZone===z?null:z;drawZones();drawTables()}
@@ -671,7 +677,7 @@ document.addEventListener('keydown',e=>{
     if(e.key==='Escape'){e.preventDefault();closeDlg();return}
     if(e.key==='Enter'&&typing&&document.activeElement.id!=='rt'){e.preventDefault();commit();return}
     if(e.key==='Tab'){const f=[...$('dlg').querySelectorAll('button:not(:disabled),input:not(:disabled)')];if(f.length){const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}return}
-    if(!typing&&/^[1-4]$/.test(e.key)){e.preventDefault();pickStatus(ORD[+e.key-1])}
+    if(!typing&&/^[1-5]$/.test(e.key)){e.preventDefault();pickStatus(ORD[+e.key-1])}
     return;
   }
   if(e.key==='Escape'&&fZone){fZone=null;drawZones();drawTables();return}
@@ -694,8 +700,8 @@ function pickTable(wid,tid){
   const w=D.wl.find(x=>x.id===wid),st=D.st[tid];if(!w||!st||st.s!=='clean'||!isAct(byId[tid]))return;
   const old=w.tb;
   tpOpen=null;closeSheet();
-  if(old&&old!==tid&&D.st[old]&&D.st[old].s==='reserved'&&D.st[old].wl===w.id)setStatus(old,'clean',{});
-  setStatus(tid,'reserved',{g:w.g,n:w.name,rt:hm(now())});
+  if(old&&old!==tid&&D.st[old]&&D.st[old].s==='start'&&D.st[old].wl===w.id)setStatus(old,'clean',{});
+  setStatus(tid,'start',{g:w.g,n:w.name});
   D.st[tid].wl=w.id;w.tb=tid;w.tbAt=now();
   const i=D.wl.findIndex(x=>x.id===w.id);if(i>-1){D.wl.splice(i,1);D.wlSv.push(w)}
   save();drawAll();
@@ -737,9 +743,10 @@ function fuzzyHit(hay,words,tk){
 }
 function logMatch(l,html,q){
   const L0=[];
-  if(!l.k){L0.push(l.id,String(l.id)[0]+'00','zone khu');['clean','start','dirty','reserved'].forEach(k=>{if(k===l.f||k===l.to){L.vi.st[k]&&L0.push(L.vi.st[k][0]);L.en.st[k]&&L0.push(L.en.st[k][0]);L0.push(ST[k].code)}})}
+  if(!l.k){L0.push(l.id,String(l.id)[0]+'00','zone khu');ORD.forEach(k=>{if(k===l.f||k===l.to){L.vi.st[k]&&L0.push(L.vi.st[k][0]);L.en.st[k]&&L0.push(L.en.st[k][0]);L0.push(ST[k].code)}})}
   if(l.k==='wl')L0.push('waiting list','phone');
   if(l.k==='z4')L0.push('khu 400 zone 400');
+  if(l.k==='rs')L0.push('reset clean');
   const hay=nrm(html.replace(/<[^>]*>/g,' ')+' '+L0.join(' ')),words=hay.split(/[^a-z0-9]+/).filter(Boolean);
   return nrm(q).split(/\s+/).filter(Boolean).every(tk=>fuzzyHit(hay,words,tk));
 }
@@ -747,7 +754,8 @@ function logLines(){
   const t=T(),q=actQ.trim();
   const rows=[...D.log].sort((a,b)=>b.at-a.at).map(l=>{
     let h;
-    if(l.k==='z4')h=`<li><time>${hm(l.at)}</time><span><b>${t.lZ4(l.on)}</b></span></li>`;
+    if(l.k==='rs')h=`<li><time>${hm(l.at)}</time><span><b>${t.rsLog(l.n)}</b></span></li>`;
+    else if(l.k==='z4')h=`<li><time>${hm(l.at)}</time><span><b>${t.lZ4(l.on)}</b></span></li>`;
     else if(l.k==='wl'){
       const what=l.a==='add'?t.lAdd:l.a==='seat'?t.lSeat:l.a==='send'?t.lSend(t.msgs[l.m]?.[0]||''):l.a==='remove'?t.lRemove:t.lCancel;
       h=`<li><time>${hm(l.at)}</time><span><b>${esc(l.name)}</b> (${l.g} ${t.guestUnit}) — ${what}</span></li>`;
@@ -794,11 +802,11 @@ function renderSheet(){
     el.innerHTML=`<div class="shd"><h2 id="sTitle">${t.nTitle}</h2><span class="sp"></span><button class="ib" data-back aria-label="${t.close}">✕</button></div>
     <div class="nwrap">
       <div class="lf frm">
-        <label class="fld w"><span>${t.nPhone} <span class="req">*</span></span><input id="nPhone" type="text" inputmode="none" autocomplete="off" value="${esc(nf.phone)}"><span class="err">${e.phone?t.ePhone:''}</span><span class="mem" id="nMem" aria-live="polite"></span></label>
-        <label class="fld w"><span>${t.nName} <span class="req">*</span></span><input id="nName" inputmode="none" autocomplete="off" value="${esc(nf.name)}"><span class="err">${e.name?t.eName:''}</span></label>
+        <label class="fld w"><span>${t.nPhone} <span class="req">*</span></span><input id="nPhone" type="text" inputmode="none" readonly autocomplete="off" value="${esc(nf.phone)}"><span class="err">${e.phone?t.ePhone:''}</span><span class="mem" id="nMem" aria-live="polite"></span></label>
+        <label class="fld w"><span>${t.nName} <span class="req">*</span></span><input id="nName" inputmode="none" readonly autocomplete="off" value="${esc(nf.name)}"><span class="err">${e.name?t.eName:''}</span></label>
         <div class="w two">
-          <label class="fld"><span>${t.nG} <span class="req">*</span></span><input id="nG" type="text" inputmode="none" autocomplete="off" value="${esc(nf.g)}"><span class="err">${e.g?t.eG:''}</span></label>
-          <label class="fld"><span>${t.nMinS} <span class="req">*</span></span><input id="nMin" type="text" inputmode="none" autocomplete="off" value="${esc(nf.min)}"><span class="err">${e.min?t.eMin:''}</span></label>
+          <label class="fld"><span>${t.nG} <span class="req">*</span></span><input id="nG" type="text" inputmode="none" readonly autocomplete="off" value="${esc(nf.g)}"><span class="err">${e.g?t.eG:''}</span></label>
+          <label class="fld"><span>${t.nMinS} <span class="req">*</span></span><input id="nMin" type="text" inputmode="none" readonly autocomplete="off" value="${esc(nf.min)}"><span class="err">${e.min?t.eMin:''}</span></label>
         </div>
         <div class="prev w">${t.nPrev}: <b id="nPrev">${callAt?hm(callAt):'--:--'}</b><br><span class="empty" style="font-size:12px">${t.nPrevNote}</span></div>
       </div>
@@ -819,7 +827,7 @@ function renderSheet(){
     syncKeys();memPaint();
   }
 }
-const MEMBER_API=window.MEMBER_API||'https://report-api.orderpermillion.trade/api/member-check';
+const MEMBER_API=window.MEMBER_API||'';
 const memCache={};let memSeq=0,memCtl=null;
 const phone10=v=>{let x=String(v).replace(/[\s.()-]/g,'');if(x.startsWith('+84'))x='0'+x.slice(3);else if(/^84\d{9}$/.test(x))x='0'+x.slice(2);return /^0\d{9}$/.test(x)?x:null};
 function memPaint(){
@@ -903,10 +911,26 @@ function openZ4(){
 }
 function doZ4(){
   const on=!D.z4;D.z4=on;
-  if(!on){TB.forEach(t=>{if(t.id[0]==='4')D.st[t.id]={s:'clean',t:now(),g:0,n:'',rt:''}});undoS=undoS.filter(u=>u.id[0]!=='4')}
+  if(!on){TB.forEach(t=>{if(t.id[0]==='4')D.st[t.id]={s:'clean',t:now(),g:0,n:'',rt:''}});undoS.forEach(u=>u.all&&Object.keys(u.all).forEach(k=>{if(k[0]==='4')delete u.all[k]}));undoS=undoS.filter(u=>u.all||u.id[0]!=='4')}
   D.log.unshift({k:'z4',on,at:now()});if(!on&&fZone==='4')fZone=null;save();closeMini();relayout(true);toast(T().z4Done(on),true);
 }
+function openReset(){
+  mini={kind:'rs',focus:document.activeElement};renderMini();
+  $('scrim3').classList.add('open');$('scrim3').setAttribute('aria-hidden','false');
+  setTimeout(()=>$('mini').querySelector('[data-mno]')?.focus(),40);
+}
+function doReset(){
+  const L1=ACT().filter(t=>D.st[t.id].s!=='clean'),at=now(),all={};
+  L1.forEach(t=>{all[t.id]={...D.st[t.id]};D.st[t.id]={s:'clean',t:at,g:0,n:'',rt:''}});
+  if(L1.length){undoS.push({all,at});undoS=undoS.slice(-30);D.log.unshift({k:'rs',n:L1.length,at});D.log=D.log.slice(0,200);D.sample=false;save();drawAll()}
+  closeMini();toast(T().rsDone,!L1.length);
+}
 function renderMini(){
+  if(mini.kind==='rs'){
+    const t=T(),n=ACT().filter(x=>D.st[x.id].s!=='clean').length;
+    $('mini').innerHTML=`<h3 id="mTitle">${t.rsQ}</h3><p class="empty" style="font-size:15px;color:var(--ink)">${t.rsTxt(n)}</p><div class="foot"><button data-mno>No</button><button class="danger2" data-mrs>Yes</button></div>`;
+    return;
+  }
   if(mini.kind==='z4'){
     const t=T(),on=D.z4,z=TB.filter(x=>x.id[0]==='4'),busy=z.filter(x=>D.st[x.id].s!=='clean').length;
     $('mini').innerHTML=`<h3 id="mTitle">${on?t.z4QOff:t.z4QOn}</h3><p class="empty" style="font-size:15px;color:var(--ink)">${on?t.z4TOff(z.length):t.z4TOn(z.length)}</p>${on&&busy?`<p class="empty" style="margin-top:8px;color:var(--r);font-weight:600">${t.z4Reset(busy)}</p>`:''}<div class="foot"><button data-mno>${t.cancel}</button><button class="${on?'danger2':'pri2'}" data-mz4>${on?t.z4BtnOff:t.z4BtnOn}</button></div>`;
@@ -937,12 +961,14 @@ function doSend(){
 $('scrim3').addEventListener('click',e=>{
   if(e.target===$('scrim3')||e.target.closest('[data-mno]')){closeMini();return}
   if(e.target.closest('[data-mz4]')){doZ4();return}
+  if(e.target.closest('[data-mrs]')){doReset();return}
   if(e.target.closest('[data-mrm]')){doRemove();return}
   if(e.target.closest('[data-msend]')){doSend();return}
 });
 $('scrim3').addEventListener('change',e=>{if(e.target.name==='msg'&&mini){mini.m=e.target.value;$('mini').querySelectorAll('.msg').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));$('msend').disabled=false}});
 
 $('actb').addEventListener('click',()=>openSheet('act'));
+$('rsb').addEventListener('click',openReset);
 $('wlb').addEventListener('click',()=>openSheet('wl'));
 $('newb').addEventListener('click',()=>openSheet('new'));
 $('scrim2').addEventListener('click',e=>{
