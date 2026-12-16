@@ -41,11 +41,11 @@ const grid = document.getElementById('grid');
 for (const d of DEPTS) {
   const a = document.createElement('a');
   const n = d.pages.filter(p => p.href).length;     // chỉ đếm báo cáo đã mở được
-  a.className = 'btn' + (n ? '' : ' empty');
+  a.className = 'btn' + (n || d.tag ? '' : ' empty');
   const url = d.href || 'phong-ban.html?d=' + encodeURIComponent(d.id);
   a.href = url;
   a.addEventListener('click', e => { e.preventDefault(); SOLAuth.enter(d.id, url); });   // kiểm tra mã user trước khi vào
-  for (const [cls, txt] of [['name', d.name], ['count', n ? n + ' báo cáo' : 'Chưa có báo cáo']]) {
+  for (const [cls, txt] of [['name', d.name], ['count', d.tag || (n ? n + ' báo cáo' : 'Chưa có báo cáo')]]) {
     const s = document.createElement('span'); s.className = cls; s.textContent = txt; a.appendChild(s);
   }
   grid.appendChild(a);

@@ -2,6 +2,7 @@
 // Thêm báo cáo mới vào phòng ban = thêm một dòng vào mảng pages của phòng ban đó.
 //   href: tên file trang con (cùng thư mục). Để null thì nút hiện "Sắp có" và không bấm được.
 //   href ở cấp phòng ban (tuỳ chọn): bấm nút phòng ban sẽ mở thẳng trang đó thay vì danh sách báo cáo.
+//   tag (tuỳ chọn): chữ nhỏ hiện dưới tên phòng ban ở trang chủ (mặc định là số báo cáo).
 // Đổi tên phòng ban 6 đến 9: sửa trường name bên dưới (giữ nguyên id).
 const DEPTS = [
   { id: 'van-hanh', name: 'Vận hành', pages: [
@@ -24,7 +25,7 @@ const DEPTS = [
   { id: 'hr', name: 'HR', pages: [] },
   { id: 'ke-toan', name: 'Kế toán', pages: [] },
   { id: 'ck', name: 'CK', pages: [] },
-  { id: 'pb6', name: 'Phòng ban 6', pages: [] },
+  { id: 'pb6', name: 'Phòng ban 6', href: 'waiting-list.html', tag: 'Waiting list', pages: [] },
   { id: 'pb7', name: 'Phòng ban 7', pages: [] },
   { id: 'pb8', name: 'Phòng ban 8', pages: [] },
   { id: 'pb9', name: 'Phòng ban 9', pages: [] },
