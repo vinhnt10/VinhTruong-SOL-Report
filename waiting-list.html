@@ -17,9 +17,6 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--b);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="depts.js"></script>
-<script src="auth.js"></script>
-<script>window.MEMBER_API='https://report-api.orderpermillion.trade/api/member-check'</script>  <!-- check SDT hội viên qua F2 -->
 </head>
 <body>
 
@@ -72,11 +69,11 @@ header p{margin:0;color:#b8bfcc;font-size:13px}
       <div id="clock"></div>
     </div>
   </div>
-  <div class="tools" role="toolbar">
+  <div class="mtabs" role="tablist" id="mtabs"><button role="tab" data-mt="1" data-i="mt1" aria-selected="true">Sơ đồ bàn</button><button role="tab" data-mt="2" data-i="mt2" aria-selected="false">Phân công</button><button role="tab" data-mt="3" data-i="mt3" aria-selected="false">Báo cáo</button><button role="tab" data-mt="4" data-i="mt4" aria-selected="false">Cài đặt</button><button type="button" class="tipb" id="tipb" aria-label="Hướng dẫn" aria-expanded="false" aria-controls="tipp">i</button><div class="tipp" id="tipp" role="tooltip" hidden></div></div>
+  <div class="tools" id="tools" role="toolbar">
     <input id="q" type="search" inputmode="numeric" data-ip="search" placeholder="Tìm bàn…">
-    <button class="tg" id="quick" aria-pressed="false" data-i="quick" data-it="quickT">Chạm nhanh</button>
-    <button class="pb" id="actb" data-i="log">Log</button>
-    <button class="pb" id="rsb" data-i="rsBtn">Reset</button>
+    <button class="pb" id="bkb" data-i="bkBtn">20/12</button>
+    <button class="pb" id="bkb2">21/12</button>
     <button class="ib" id="undo" disabled data-it="undo" data-ia="undo">↶</button>
     <span class="sp"></span>
     <button class="pb" id="wlb">Waiting list <b>(0)</b></button>
@@ -86,9 +83,9 @@ header p{margin:0;color:#b8bfcc;font-size:13px}
 
 <style>
 main{padding:14px 20px 32px;max-width:1560px;margin:0 auto;display:grid;gap:14px}
-.plan{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:auto;height:max(480px,min(calc(100vh - 200px),1150px));touch-action:pan-x pan-y pinch-zoom}
+.plan{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:auto;height:max(576px,min(calc((100vh - 255px)*1.2),1380px));touch-action:pan-x pan-y pinch-zoom}
 #svg{display:block;width:100%;height:100%;font-family:Inter,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
-.legend{position:absolute;bottom:14px;left:14px;background:color-mix(in srgb,var(--paper) 92%,transparent);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;display:grid;gap:4px;pointer-events:none}
+.legend{display:none;position:absolute;bottom:14px;left:14px;background:color-mix(in srgb,var(--paper) 92%,transparent);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;display:grid;gap:4px;pointer-events:none}
 .legend div{display:flex;align-items:center;gap:8px}
 .legend i{width:12px;height:12px;border-radius:3px}
 .legend small{color:var(--mut)}
@@ -100,6 +97,18 @@ main{padding:14px 20px 32px;max-width:1560px;margin:0 auto;display:grid;gap:14px
 .t.sel .top{stroke:var(--ink);stroke-width:5}
 .t:focus-visible .top{stroke:var(--b);stroke-width:5}
 .t.dim{opacity:.18}
+.t.long{animation:lgb 1s steps(1) infinite!important}
+.lsr{display:flex;align-items:center;gap:14px;margin-top:20px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--paper);max-width:680px}
+.tsw{position:relative;flex:none;width:64px;height:36px;border-radius:18px;border:0;background:#aeb4c0;cursor:pointer;padding:0}
+.tsw::after{content:'';position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:transform .15s}
+.tsw[aria-checked=true]{background:#16a34a}.tsw[aria-checked=true]::after{transform:translateX(28px)}
+.lsn{font-size:13px;color:var(--mut);margin-top:2px}
+.lsc{max-width:680px;margin-top:20px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+.lsc .pb{min-height:56px;padding:0 24px;font-size:17px}
+.lsc .lsr{margin-top:16px;padding:0;border:0;max-width:none;background:none}
+@keyframes lgb{0%{opacity:1}50%{opacity:.2}}
+.setg{display:flex;gap:12px;flex-wrap:wrap;padding-top:6px}.setg .pb{min-height:56px;padding:0 24px;font-size:17px}
+.svtag{cursor:pointer;outline:none}.svtag:focus-visible rect{stroke:var(--b);stroke-width:4}
 .t.off{opacity:.12;pointer-events:none}
 .num{font:700 26px var(--hd);text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .sub{font:600 15px Inter,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
@@ -127,11 +136,20 @@ main{padding:14px 20px 32px;max-width:1560px;margin:0 auto;display:grid;gap:14px
 .t.just .top{animation:flash .5s}
 @media(max-width:600px){.legend{display:none}main{padding:12px}.plan{height:auto}#svg{height:auto}}
 .host rect{fill:var(--ink);stroke:var(--paper);stroke-width:3}
+.scc{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.scc button{min-width:54px;min-height:48px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font:700 17px Inter,system-ui,sans-serif;color:var(--ink);cursor:pointer}
+.scc button small{display:block;font:600 11px Inter,system-ui,sans-serif;opacity:.7}
+.scc button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.scc button.oth{border-style:solid;font-weight:800}.scc button.oth small{opacity:1;font-weight:700}
+.scard{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.scard .nm{font:700 17px Inter,system-ui,sans-serif}.scard .tb{flex:1 1 200px;color:var(--mut);font-size:14px}
+.spill{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;font:700 13px Inter,system-ui,sans-serif}
 .host text{fill:var(--paper);font:700 17px var(--hd);letter-spacing:.14em;text-anchor:middle;dominant-baseline:middle}
 .wlt .act .tbl{background:var(--paper)}
 .wlt .act .tbl[aria-expanded=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .tbb{margin-top:4px;font-size:12px;font-weight:700;color:var(--b);text-align:end}
 .wlt tr.pick td{background:var(--bg);padding:12px 10px}
+.nte{display:flex;gap:8px;align-items:center}.bkn{flex:1;min-width:150px;padding:10px;font:500 15px Inter,system-ui,sans-serif;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}.bns{min-height:40px;padding:0 14px}.bns.dirty{background:var(--ink);color:var(--paper)}
 .zg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .zbx{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:8px}
 .zbx.dis{opacity:.55}
@@ -141,6 +159,9 @@ main{padding:14px 20px 32px;max-width:1560px;margin:0 auto;display:grid;gap:14px
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-width:54px;min-height:48px;border-radius:10px;border:2px solid var(--g);background:color-mix(in srgb,var(--g) 12%,var(--paper));font:700 18px var(--hd);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
 .chips button small{font:500 10px Inter,sans-serif;color:var(--mut)}
+.chips button[aria-pressed=true]{background:var(--g);color:#fff;outline:3px solid var(--ink);outline-offset:1px}.chips button[aria-pressed=true] small{color:#fff}
+.mvk{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:700;font-size:16px;cursor:pointer}.mvk input{width:22px;height:22px;accent-color:var(--ink)}
+.mvz{grid-template-columns:repeat(2,1fr)}
 .chips button:hover{background:var(--g);color:#fff}.chips button:hover small{color:#fff}
 @media(max-width:700px){.zg{grid-template-columns:1fr 1fr}}
 .sheet.nw{width:min(940px,100%)}
@@ -153,7 +174,8 @@ main{padding:14px 20px 32px;max-width:1560px;margin:0 auto;display:grid;gap:14px
 .lf .fld input.cur{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 .lf .two .fld span:first-child{line-height:1.2;min-height:2.4em}
 .rf{display:grid;gap:8px}
-.kl{display:grid;grid-template-columns:repeat(9,1fr);gap:6px}
+.kl{display:grid;gap:6px}
+.kq{display:flex;gap:6px}.kq .k{flex:1 1 0;min-width:0;padding:0}.kq.r2{padding:0 5%}.kq.r3{padding:0 15%}
 .kbot{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;align-items:stretch}
 .kn{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .kcol{display:grid;grid-template-rows:repeat(4,1fr);gap:6px}
@@ -169,33 +191,51 @@ main{padding:14px 20px 32px;max-width:1560px;margin:0 auto;display:grid;gap:14px
 .mem.found{color:var(--r);font-weight:600}.mem.error{color:var(--r)}
 .mb{display:inline-block;font-size:11px;font-weight:700;color:#8a5a00;background:#fff3cd;border-radius:99px;padding:1px 7px;margin-inline-start:4px}
 </style>
-<main>
+<main id="pane1">
   <div class="plan" id="plan">
     <svg id="svg" viewBox="14 8 1282 1132" role="img">
       <g id="stat">
-<path d="M30,130 L290,130 L290,560 L400,670 L560,670 L560,460 L440,460 L440,290 L1020,290 L1020,680 L1280,680 L1280,860 L330,860 Q285,860 255,830 L40,610 Q30,598 30,575 Z" fill="var(--floor)" stroke="var(--ink)" stroke-width="3" vector-effect="non-scaling-stroke"/>
-      <path d="M30,20 L440,20 L440,460 L560,460 L560,670 L400,670 L290,560 L290,130 L30,130 Z" fill="var(--boh)" stroke="var(--ink)" stroke-width="3" vector-effect="non-scaling-stroke"/>
-      <line x1="30" y1="130" x2="290" y2="130" stroke="var(--ink)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+<path d="M30,130 L290,130 L290,540 L350,600 L520,600 L520,440 L400,440 L400,290 L1020,290 L1020,680 L1280,680 L1280,860 L330,860 Q285,860 255,830 L40,610 Q30,598 30,575 Z" fill="var(--floor)" stroke="var(--ink)" stroke-width="3" vector-effect="non-scaling-stroke"/>
+      <path d="M290,130 L400,130 L400,440 L520,440 L520,600 L350,600 L290,540 Z" fill="var(--boh)" stroke="var(--ink)" stroke-width="3" vector-effect="non-scaling-stroke"/>
       <rect id="z4box" x="250" y="930" width="600" height="200" rx="4" fill="var(--floor)" stroke="var(--ink)" stroke-width="3" vector-effect="non-scaling-stroke"/>
       </g>
-      <text class="al" data-x="160" data-y="76" x="160" y="76" data-i="walk">Kho lạnh</text>
-      <text class="al" data-x="365" data-y="300" x="365" y="300" data-i="kit">Bếp</text>
-      <text class="al" data-x="500" data-y="565" x="500" y="565" data-i="bar">Quầy bar</text>
+      <text class="al" data-x="345" data-y="285" x="345" y="285" data-i="kit">Bếp</text>
+      <text class="al" data-x="460" data-y="520" x="460" y="520" data-i="bar">Quầy bar</text>
 <g id="tables"></g>
       <g id="zbtns"></g>
+      <g id="legendG" pointer-events="none"></g>
     </svg>
     <div class="legend" aria-hidden="true" id="legend"></div>
     <button id="allz" hidden data-i="allz">← Toàn bộ mặt bằng</button>
   </div>
 
 </main>
+<section class="pane" id="pane2" hidden></section>
+<section class="pane" id="pane3" hidden><div class="tabs" id="rtabs" role="tablist"><button role="tab" data-rt="1" data-i="rp1" aria-selected="true">Log Bàn</button><button role="tab" data-rt="2" data-i="rp2" aria-selected="false">Log Phân công</button><button role="tab" data-rt="3" data-i="rp3" aria-selected="false">Mục 3</button></div><div id="rbody"></div></section>
+<section class="pane" id="pane4" hidden><div class="setg"><button class="pb" id="rsb" data-i="rsBtn">Reset</button><button class="pb" id="lgb"><span data-i="lgBtn">Ngồi lâu</span>: <b id="lgv">—</b></button></div><div class="lsc"><button type="button" class="pb" id="dvb"><span data-i="dvT">Tên thiết bị</span>: <b id="dvv">—</b></button><div class="lsr"><button type="button" class="tsw" id="lsw" role="switch" aria-checked="false" aria-labelledby="lsl"></button><div><b id="lsl"><span data-i="lsT">Ghi log lên Google Sheet</span>: <span id="lsv">—</span></b><div class="lsn" id="lsn"></div></div></div></div></section>
 
 <style>
 .scrim{position:fixed;inset:0;z-index:40;background:rgba(10,12,16,.58);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px;opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s}
 .scrim.open{opacity:1;visibility:visible}
+.mtabs{position:relative}
+.mtabs .tipb{margin-left:auto;align-self:center;min-height:0;width:38px;height:38px;padding:0;border:2px solid var(--mut);border-radius:50%;background:var(--paper);color:var(--mut);font:italic 700 20px Georgia,'Times New Roman',serif;cursor:pointer}
+.mtabs .tipb[aria-expanded=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tipp{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:min(440px,92vw);box-sizing:border-box;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.18);font:500 15px/1.5 Inter,system-ui,sans-serif;color:var(--ink)}
+.tipp b{font-size:16px}.tipp ul{margin:8px 0 0;padding-left:20px}.tipp li{margin-bottom:6px}
+.mtabs{display:flex;gap:6px;border-bottom:1px solid var(--line)}
+.mtabs button{min-height:50px;padding:0 24px;border:0;border-bottom:4px solid transparent;background:none;font:700 18px var(--hd);color:var(--mut);cursor:pointer}
+.mtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+[hidden]{display:none!important}
+.pane{padding:14px 20px 32px;max-width:1560px;margin:0 auto}
+.scrim.inl{position:static;inset:auto;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;display:block;z-index:auto}
+.scrim.inl .sheet{width:100%;max-height:none;box-shadow:none;transform:none;border:1px solid var(--line)}
+.scrim.inl .shd{display:none}
 .dlg{width:min(480px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--paper);border-radius:18px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.4);transform:scale(.96);transition:transform .15s}
 .scrim.open .dlg{transform:none}
-.dh{display:flex;align-items:flex-start;gap:12px}
+.dh{display:flex;align-items:flex-start;gap:14px}
+.dinf{display:flex;flex-direction:column;justify-content:space-between;height:38px;font-size:12px;line-height:12.6px;color:var(--mut);white-space:nowrap;padding-top:0}
+.dinf b{color:var(--ink)}
+.dinf i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-inline-end:5px}
 .dh h2{font:700 38px/1 var(--hd);margin:0}
 .dh p{margin:6px 0 0;color:var(--mut);font-size:14px}
 .dh .ib{margin-inline-start:auto}
@@ -319,12 +359,12 @@ const L={
  vi:{title:'LM81 · Sơ đồ bàn',sub:(n,c,on)=>on?`${n} bàn · ${c} chỗ · theo bản vẽ Vietnam Seating Counts 8-6-26`:`${n} bàn · ${c} chỗ đang tính vào hệ thống · Khu 400 tạm tắt`,
   z4On:'Đang bật',z4Off:'Đang tắt',z4Sw:'Bật/tắt Khu 400',z4Note:'Khu 400 chưa đưa vào sử dụng',z4Note2:'Bật công tắc khi khu này được bàn giao',
   z4QOn:'Bật Khu 400?',z4TOn:n=>`${n} bàn của Khu 400 sẽ được tính vào hệ thống (tổng bàn, tỉ lệ bàn dùng, CLEAN/START/DIRTY/RESERVED).`,z4QOff:'Tắt Khu 400?',z4TOff:n=>`${n} bàn của Khu 400 sẽ không còn được tính vào hệ thống.`,z4Reset:n=>`${n} bàn đang có trạng thái khác CLEAN sẽ được đưa về CLEAN.`,
-  z4BtnOn:'Bật Khu 400',z4BtnOff:'Tắt Khu 400',z4Done:on=>on?'Đã bật Khu 400':'Đã tắt Khu 400',z4Closed:'Khu 400 đang tắt',lZ4:on=>on?'Bật Khu 400 — tính vào hệ thống':'Tắt Khu 400 — không tính vào hệ thống',search:'Tìm bàn…',quick:'Chạm nhanh',quickT:'Chạm bàn để chuyển nhanh: Sẵn sàng → Đang dùng (mở popup nhập khách) → Bàn dơ → Sẵn sàng',undo:'Hoàn tác',zoomIn:'Phóng to',zoomOut:'Thu nhỏ',fit:'Vừa',
+  z4BtnOn:'Bật Khu 400',z4BtnOff:'Tắt Khu 400',z4Done:on=>on?'Đã bật Khu 400':'Đã tắt Khu 400',z4Closed:'Khu 400 đang tắt',lZ4:on=>on?'Bật Khu 400 — tính vào hệ thống':'Tắt Khu 400 — không tính vào hệ thống',search:'Tìm bàn…',mvLbl:'Đổi bàn',mvHint:'Chọn một bàn đang Clean để chuyển khách sang. Giờ ngồi, số khách và tên được giữ nguyên.',mvNone:'Không còn bàn Clean.',mvOk:'Xác nhận đổi bàn',mvDone:(a,b)=>`Đã đổi bàn ${a} → ${b}`,lMv:'Đổi bàn',mvSel:'Đã chọn',quick:'Chạm nhanh',quickT:'Chạm bàn để chuyển nhanh: Sẵn sàng → Đang dùng (mở popup nhập khách) → Bàn dơ → Sẵn sàng',undo:'Hoàn tác',zoomIn:'Phóng to',zoomOut:'Thu nhỏ',fit:'Vừa',
   walk:'Kho lạnh',kit:'Bếp',bar:'Quầy bar',zone:'Khu',plan:'Mặt bằng nhà hàng với vị trí các bàn',allz:'← Toàn bộ mặt bằng',zoneT:z=>`Bấm để chỉ xem khu ${z}00`,
   note:'Bấm nhãn “Khu” trên mặt bằng để chỉ xem khu đó. Vị trí bàn vẽ lại theo bản vẽ, không đúng tỉ lệ kiến trúc. Trạng thái lưu trên trình duyệt này, không đồng bộ sang máy khác.',
   occ:'Tỉ lệ bàn dùng',guests:'Khách đang ngồi',guestUnit:'khách',tableUnit:'bàn',filterT:n=>`Bấm để làm nổi các bàn ${n}`,
   seats:n=>n+' chỗ',
-  log:'Log',noLog:'Chưa có thao tác nào.',rsBtn:'Reset',rsQ:'Reset tất cả bàn về Clean?',rsTxt:n=>n?`${n} bàn sẽ chuyển về trạng thái CLEAN.`:'Tất cả bàn đang ở trạng thái CLEAN.',rsDone:'Đã reset tất cả bàn về Clean',rsUndone:'Đã hoàn tác Reset',rsLog:n=>`Reset tất cả bàn về Clean (${n} bàn)`,table:'Bàn',shift:'Ca làm việc',newShift:'Bắt đầu ca mới (đặt lại tất cả)',confirmQ:'Bắt đầu ca mới?',confirmTxt:'Tất cả 35 bàn sẽ về Sẵn sàng và nhật ký được xoá.',cancel:'Huỷ',reset:'Đặt lại',
+  log:'Log',noLog:'Chưa có thao tác nào.',lcCust:'Khách hàng',bkBtn:'20/12',bkTitle:'Đặt trước · Day 1 (20/12)',bkSv:n=>`Served (${n})`,bkSvSub:(n,g)=>`${n} lượt đã xếp bàn · ${g} khách thực tế`,bkTimeB:'Thời gian booking',bkSearch:'Tìm theo tên người đặt bàn…',secBtn:'Section',srvLbl:'Nhân viên phục vụ',secTitle:'Section · Nhân viên phục vụ',secName:'Tên nhân viên',secSec:'Section',secZone:'Khu',secTbl:'Bàn của khu',secSave:'Lưu',secUpd:'Cập nhật',secCan:'Huỷ sửa',secList:'Nhân viên đã gán',secNone:'Chưa có nhân viên nào.',secNoTb:'Chưa gán bàn',secEdit:'Sửa',secDel:'Xoá',secDel2:'Bấm lại để xoá',secErr:'Nhập tên nhân viên.',secSel:'Đã chọn',secT1:'Tạo mới',secLTb:'Danh sách bàn',secLCnt:'Số bàn',dSince:'Từ',rsSec:n=>`Phân công: xoá ${n} nhân viên và số liệu Start.`,mt1:'Sơ đồ bàn',mt2:'Phân công',mt3:'Báo cáo',mt4:'Cài đặt',tipT:'Hướng dẫn',lsT:'Ghi log lên Google Sheet',dvT:'Tên thiết bị',dvNote:'Tên này được ghi vào cột Thiết bị của log trên Google Sheet. Đặt tên khác nhau cho từng thiết bị, ví dụ D001, D002, D003. Lưu riêng trên từng thiết bị.',dvPh:'VD: D001',dvPwT:'Nhập mật khẩu',dvPwL:'Mật khẩu',dvPwErr:'Sai mật khẩu.',dvOk:'Xác nhận',dvNew:'Mật khẩu mới (để trống nếu không đổi)',dvNewErr:'Mật khẩu mới phải gồm 4–12 chữ số.',dvSaved:n=>`Đã đặt tên thiết bị: ${n}`,lsOn:'Bật',lsNote:'Chỉ thiết bị đang bật công tắc này mới gửi log, tính từ lúc bật. Cài đặt này lưu riêng trên từng thiết bị.',lsNoUrl:'Chưa cấu hình địa chỉ Google Sheet nên bật cũng chưa gửi được.',lsTOn:'Đã bật ghi log của thiết bị này',lsTOff:'Đã tắt ghi log của thiết bị này',tip1:['Bấm vào bàn để đổi trạng thái: Sẵn sàng, Bàn dơ, Đang dùng, Đặt trước, Đóng bàn.','Bấm các ô thống kê phía trên để lọc bàn theo trạng thái. Bấm tên khu để lọc theo khu.','Bấm tag tên nhân viên (cùng hàng với nút Khu 400) để sáng các bàn của người đó, bấm lần nữa để bỏ lọc.','Thanh công cụ: Tìm bàn, 20/12 và 21/12 (danh sách booking), ↶ hoàn tác, Waiting list, + New.'],tip2:['Tạo mới: nhập tên nhân viên, chọn bàn theo khu (có nút Chọn cả khu) rồi bấm Lưu. Mỗi nhân viên có một màu riêng.','Bàn đã phân công hiện màu của nhân viên đó. Bấm vào bàn đó sẽ chuyển sang nhân viên đang nhập.','Danh sách: sửa hoặc xoá phân công (xoá bấm 2 lần để xác nhận).','Thống kê: số lần bàn của nhân viên được bấm Start.'],tip3:['Log Bàn: ghi lại các thao tác trên bàn và Waiting list.','Log Phân công: ghi lại việc tạo, sửa, xoá, reset phân công kèm thời gian.','Mục 3: chưa có nội dung.'],tip4:['Reset: đưa bàn về trạng thái ban đầu, xoá Waiting list và Phân công. Có hộp xác nhận, bấm ↶ để khôi phục.','Ngồi lâu: nhập số phút. Bàn đang Start có thời gian đếm đạt số phút này sẽ chớp liên tục để báo ngồi lâu.','Ghi log lên Google Sheet: bật công tắc thì thiết bị này mới gửi log, tính từ lúc bật.','Tên thiết bị: bấm nút, nhập mật khẩu rồi đặt tên. Tên này được ghi vào cột Thiết bị của log.'],lgBtn:'Ngồi lâu',lgOff:'Tắt',lgUnit:'phút',lgQ:'Cảnh báo ngồi lâu',lgTxt:'Nhập số phút. Bàn đang Start đếm đến số phút này sẽ tự chớp liên tục để báo ngồi lâu.',lgLbl:'Số phút',lgClr:'Tắt cảnh báo',lgErr:'Nhập số phút từ 1 đến 999.',lgSaved:m=>`Đã đặt cảnh báo ngồi lâu: ${m} phút`,lgCleared:'Đã tắt cảnh báo ngồi lâu',rp1:'Log Bàn',rp2:'Log Phân công',rp3:'Mục 3',slCol1:'Tên nhân viên',slCol2:'Bàn',slCol3:'Thời gian chọn',slCol4:'Thời gian thay đổi',slCol5:'Hành động',slAdd:'Tạo mới',slEdit:'Sửa bàn',slDel:'Xoá',slRs:'Reset',slPrev:'trước',slNone:'Chưa có thao tác phân công nào.',rpEmpty:'Chưa có nội dung.',noteSave:'Lưu',noteDone:'Đã lưu ghi chú',secT2:'Danh sách',secT3:'Thống kê',secStHd:'Nhân viên',secStCnt:'Số lần Start',secStTb:'Bàn đã Start',secStLast:'Lần gần nhất',secStTot:'Tổng',secStSub:'Mỗi lần một bàn của nhân viên chuyển sang Start được tính 1 lần.',secDeleted:'đã xoá',secSaved:n=>`Đã lưu ${n}`,bkT1:'Tổng số khách',bkT2:'Đã phục vụ',bkT3:'Còn lại',bkU:n=>`${n} lượt đặt`,bkTimeSel:'Thời gian bấm chọn bàn',bkActual:'Số khách thực tế',bkNone:'Không còn booking chờ xếp bàn.',bgTitle:'Xác nhận số khách thực tế',bgBooked:'Booking',bgLbl:'Số khách thực tế',bkAll:'Tất cả',bkSub:(n,g)=>`${n} lượt đặt · ${g} khách`,bkTime:'Giờ',bkRep:'Người đại diện',bkG:'Số khách',bkNote:'Ghi chú (khách đi cùng)',lcPhone:'SĐT',lcTbl:'Bàn',lcAct:'Hành động',lcTime:'Thời gian',lcNote:'Ghi chú',rsBtn:'Reset',rsQ:'Reset tất cả bàn về Clean?',rsTxt:n=>n?`${n} bàn sẽ chuyển về trạng thái CLEAN.`:'Tất cả bàn đang ở trạng thái CLEAN.',rsDone:'Đã reset tất cả bàn về Clean',rsUndone:'Đã hoàn tác Reset',rsLog:(n,m=0)=>`Reset tất cả bàn về Clean (${n} bàn), xoá ${m} khách trong Waiting list`,rsWl:(a,b,c,d)=>`Xoá toàn bộ Waiting list: Đang chờ ${a}, Đã phục vụ ${b}, Đã remove ${c}. Booking đã xếp bàn (Served): ${d}.`,table:'Bàn',shift:'Ca làm việc',newShift:'Bắt đầu ca mới (đặt lại tất cả)',confirmQ:'Bắt đầu ca mới?',confirmTxt:'Tất cả 35 bàn sẽ về Sẵn sàng và nhật ký được xoá.',cancel:'Huỷ',reset:'Đặt lại',
   sample:'Đang hiển thị trạng thái mẫu.',
   booth:'Booth',bench:'Ghế dài',loose:'Bàn rời',now:'Hiện tại',since:(a,b)=>`từ ${a} · ${b}`,key:'phím',close:'Đóng',
   gLbl:'Số lượng khách',gReq:'Bắt buộc khi Đang dùng / Đặt trước',gOff:'Không cần nhập khi Sẵn sàng / Bàn dơ',gErr:'Nhập số lượng khách (ít nhất 1) để lưu',gOver:n=>`Nhiều hơn số chỗ của bàn (${n})`,
@@ -342,8 +382,8 @@ const L={
   lAdd:'thêm vào waiting list',lSeat:'đã xếp bàn',lCancel:'huỷ khỏi waiting list',lRemove:'remove khỏi waiting list',lSend:m=>`gửi tin “${m}”`,
   tabSv:n=>`Đã phục vụ (${n})`,svEmpty:'Chưa có khách nào được xếp bàn.',cSvAt:'Xếp bàn lúc',cTbl:'Bàn',
   tabWait:n=>`Đang chờ (${n})`,tabRm:n=>`Đã remove (${n})`,rmEmpty:'Chưa có khách nào bị remove.',remove:'Remove',send:'Send',
-  rmQ:'Remove khách khỏi waiting list?',rmTxt:'Khách sẽ được chuyển sang tab “Đã remove”.',rmOk:'Xác nhận remove',
-  tblBtn:'Bàn',tblNone:'Không có bàn trống',tblHead:g=>`Chọn bàn trống cho khách (${g} khách)`,tblBadge:id=>`Bàn ${id}`,tblSeat:'chỗ',tblDone:(id,n)=>`Đã xếp bàn ${id} cho ${n}`,
+  rmQ:'Remove khách khỏi waiting list?',rmTxt:'Khách sẽ được chuyển sang tab “Đã remove”.',rmOk:'Xác nhận remove',rmFree:id=>`Bàn ${id} đang giữ sẽ về Clean.`,
+  tblBtn:'Bàn',tblNone:'Không có bàn trống',tblHead:g=>`Chọn bàn trống cho khách (${g} khách)`,tblBadge:id=>`Bàn ${id}`,tblSeat:'chỗ',tblDone:(id,n)=>`Đã giữ bàn ${id} cho ${n}`,
   sendTitle:'Gửi tin cho khách',sendPick:'Chọn 1 nội dung',sendBtn:'Gửi',sendNote:'Bản mẫu: chưa kết nối kênh SMS/Zalo, hệ thống chỉ ghi nhận nội dung đã chọn và thời điểm bấm Gửi.',
   sentLbl:(m,x)=>`Đã gửi: ${m} · ${x}`,wSent:n=>`Đã ghi nhận gửi tin cho ${n}`,wRemoved:n=>`Đã remove ${n}`,
   actQ:'Tìm trong log: bàn, tên khách, trạng thái, giờ…',actSort:'Mới nhất ở trên cùng · tìm gần đúng, không cần gõ dấu',actNone:'Không tìm thấy kết quả phù hợp.',
@@ -352,12 +392,12 @@ const L={
  en:{title:'LM81 · Table board',sub:(n,c,on)=>on?`${n} tables · ${c} seats · per drawing Vietnam Seating Counts 8-6-26`:`${n} tables · ${c} seats in use · Zone 400 switched off`,
   z4On:'On',z4Off:'Off',z4Sw:'Switch zone 400 on/off',z4Note:'Zone 400 is not in use yet',z4Note2:'Switch it on once the zone is handed over',
   z4QOn:'Switch on zone 400?',z4TOn:n=>`${n} tables in zone 400 will count in the board (totals, occupancy, CLEAN/START/DIRTY/RESERVED).`,z4QOff:'Switch off zone 400?',z4TOff:n=>`${n} tables in zone 400 will no longer count in the board.`,z4Reset:n=>`${n} tables not in CLEAN will be set back to CLEAN.`,
-  z4BtnOn:'Switch on',z4BtnOff:'Switch off',z4Done:on=>on?'Zone 400 switched on':'Zone 400 switched off',z4Closed:'Zone 400 is switched off',lZ4:on=>on?'Zone 400 switched on — counted':'Zone 400 switched off — not counted',search:'Find table…',quick:'Quick tap',quickT:'Tap a table to cycle: Clean → Start (opens guest entry) → Dirty → Clean',undo:'Undo',zoomIn:'Zoom in',zoomOut:'Zoom out',fit:'Fit',
+  z4BtnOn:'Switch on',z4BtnOff:'Switch off',z4Done:on=>on?'Zone 400 switched on':'Zone 400 switched off',z4Closed:'Zone 400 is switched off',lZ4:on=>on?'Zone 400 switched on — counted':'Zone 400 switched off — not counted',search:'Find table…',mvLbl:'Move table',mvHint:'Pick a Clean table to move the party to. Seated time, guests and name are kept.',mvNone:'No Clean tables left.',mvOk:'Confirm move',mvDone:(a,b)=>`Moved table ${a} → ${b}`,lMv:'Move table',mvSel:'Selected',quick:'Quick tap',quickT:'Tap a table to cycle: Clean → Start (opens guest entry) → Dirty → Clean',undo:'Undo',zoomIn:'Zoom in',zoomOut:'Zoom out',fit:'Fit',
   walk:'Walk-in',kit:'Kitchen',bar:'Bar',zone:'Zone',plan:'Restaurant floor plan with table positions',allz:'← Full floor plan',zoneT:z=>`Tap to show only zone ${z}00`,
   note:'Tap a “Zone” label on the plan to show only that zone. Table positions redrawn from the drawing, not to architectural scale. Status is saved in this browser only and does not sync to other devices.',
   occ:'Tables in use',guests:'Guests seated',guestUnit:'guests',tableUnit:'tables',filterT:n=>`Tap to highlight ${n} tables`,
   seats:n=>n+' seats',
-  log:'Log',noLog:'No changes yet.',rsBtn:'Reset',rsQ:'Reset all tables to Clean?',rsTxt:n=>n?`${n} tables will be set to CLEAN.`:'All tables are already CLEAN.',rsDone:'All tables reset to Clean',rsUndone:'Reset undone',rsLog:n=>`Reset all tables to Clean (${n} tables)`,table:'Table',shift:'Shift',newShift:'Start new shift (reset all)',confirmQ:'Start a new shift?',confirmTxt:'All 35 tables go back to Clean and the activity log is cleared.',cancel:'Cancel',reset:'Reset',
+  log:'Log',noLog:'No changes yet.',lcCust:'Guest',bkBtn:'20/12',bkTitle:'Bookings · Day 1 (20/12)',bkSv:n=>`Served (${n})`,bkSvSub:(n,g)=>`${n} parties seated · ${g} actual guests`,bkTimeB:'Booking time',bkSearch:'Search by booker name…',secBtn:'Section',srvLbl:'Server',secTitle:'Section · Servers',secName:'Server name',secSec:'Section',secZone:'Zone',secTbl:'Tables in zone',secSave:'Save',secUpd:'Update',secCan:'Cancel edit',secList:'Assigned servers',secNone:'No servers yet.',secNoTb:'No tables assigned',secEdit:'Edit',secDel:'Delete',secDel2:'Tap again to delete',secErr:'Enter a server name.',secSel:'Selected',secT1:'New',secLTb:'Assigned tables',secLCnt:'Count',dSince:'Since',rsSec:n=>`Assignments: ${n} server(s) and Start counts will be cleared.`,mt1:'Floor plan',mt2:'Assignments',mt3:'Reports',mt4:'Settings',tipT:'Help',lsT:'Log to Google Sheet',dvT:'Device name',dvNote:'This name is written to the Device column of the Google Sheet logs. Give each device a different name, e.g. D001, D002, D003. Stored per device.',dvPh:'e.g. D001',dvPwT:'Enter password',dvPwL:'Password',dvPwErr:'Wrong password.',dvOk:'Confirm',dvNew:'New password (leave empty to keep)',dvNewErr:'The new password must be 4–12 digits.',dvSaved:n=>`Device name set: ${n}`,lsOn:'On',lsNote:'Only a device with this switch on sends logs, from the moment it is turned on. The setting is stored per device.',lsNoUrl:'No Google Sheet address is configured yet, so turning it on cannot send anything.',lsTOn:'Logging is on for this device',lsTOff:'Logging is off for this device',tip1:['Tap a table to change its status: Clean, Dirty, Start, Reserved, Closed.','Tap the summary tiles above to filter tables by status. Tap a zone name to filter by zone.','Tap a staff tag (same row as the Zone 400 switch) to highlight that person\'s tables. Tap again to clear.','Toolbar: Find table, 20/12 and 21/12 (bookings), ↶ undo, Waiting list, + New.'],tip2:['Create: enter a staff name, pick tables by zone (Select whole zone is available) and tap Save. Each staff member gets their own colour.','Assigned tables show that staff member\'s colour. Tapping one moves it to the staff member being entered.','List: edit or delete an assignment (tap delete twice to confirm).','Stats: how many times the staff member\'s tables were set to Start.'],tip3:['Table log: records table and Waiting list actions.','Assignment log: records creating, editing, deleting and resetting assignments with times.','Item 3: no content yet.'],tip4:['Reset: returns tables to their initial state and clears the Waiting list and assignments. It asks for confirmation; ↶ restores.','Long stay: enter minutes. A Start table whose timer reaches this value blinks continuously.','Log to Google Sheet: this device sends logs only while the switch is on, from the moment it is turned on.','Device name: tap the button, enter the password, then set the name. It is written to the Device column of the logs.'],lgBtn:'Long stay',lgOff:'Off',lgUnit:'min',lgQ:'Long-stay alert',lgTxt:'Enter minutes. A Start table whose timer reaches this value will blink continuously.',lgLbl:'Minutes',lgClr:'Turn off',lgErr:'Enter minutes from 1 to 999.',lgSaved:m=>`Long-stay alert set: ${m} min`,lgCleared:'Long-stay alert off',rp1:'Table log',rp2:'Assignment log',rp3:'Item 3',slCol1:'Server',slCol2:'Tables',slCol3:'Selected at',slCol4:'Changed at',slCol5:'Action',slAdd:'Created',slEdit:'Tables edited',slDel:'Deleted',slRs:'Reset',slPrev:'before',slNone:'No assignment actions yet.',rpEmpty:'No content yet.',noteSave:'Save',noteDone:'Note saved',secT2:'List',secT3:'Stats',secStHd:'Server',secStCnt:'Starts',secStTb:'Tables started',secStLast:'Last start',secStTot:'Total',secStSub:'Each time one of a server\'s tables changes to Start counts as 1.',secDeleted:'deleted',secSaved:n=>`Saved ${n}`,bkT1:'Total guests',bkT2:'Served',bkT3:'Remaining',bkU:n=>`${n} bookings`,bkTimeSel:'Table picked at',bkActual:'Actual guests',bkNone:'No bookings waiting for a table.',bgTitle:'Confirm actual guests',bgBooked:'Booking',bgLbl:'Actual guests',bkAll:'All',bkSub:(n,g)=>`${n} bookings · ${g} guests`,bkTime:'Time',bkRep:'Representative',bkG:'Guests',bkNote:'Note (companions)',lcPhone:'Phone',lcTbl:'Table',lcAct:'Action',lcTime:'Time',lcNote:'Note',rsBtn:'Reset',rsQ:'Reset all tables to Clean?',rsTxt:n=>n?`${n} tables will be set to CLEAN.`:'All tables are already CLEAN.',rsDone:'All tables reset to Clean',rsUndone:'Reset undone',rsLog:(n,m=0)=>`Reset all tables to Clean (${n} tables), cleared ${m} waiting list entries`,rsWl:(a,b,c,d)=>`Clears the whole waiting list: Waiting ${a}, Served ${b}, Removed ${c}. Seated bookings: ${d}.`,table:'Table',shift:'Shift',newShift:'Start new shift (reset all)',confirmQ:'Start a new shift?',confirmTxt:'All 35 tables go back to Clean and the activity log is cleared.',cancel:'Cancel',reset:'Reset',
   sample:'Showing sample statuses.',
   booth:'Booth',bench:'Bench seat',loose:'Table',now:'Now',since:(a,b)=>`since ${a} · ${b}`,key:'key',close:'Close',
   gLbl:'Number of guests',gReq:'Required for Start / Reserved',gOff:'Not needed for Clean / Dirty',gErr:'Enter the number of guests (at least 1) to save',gOver:n=>`More than the table's seats (${n})`,
@@ -375,8 +415,8 @@ const L={
   lAdd:'added to waiting list',lSeat:'seated',lCancel:'removed from waiting list',lRemove:'removed from waiting list',lSend:m=>`sent “${m}”`,
   tabSv:n=>`Served (${n})`,svEmpty:'No guests have been seated yet.',cSvAt:'Seated at',cTbl:'Table',
   tabWait:n=>`Waiting (${n})`,tabRm:n=>`Removed (${n})`,rmEmpty:'No removed guests yet.',remove:'Remove',send:'Send',
-  rmQ:'Remove guest from the waiting list?',rmTxt:'The guest moves to the “Removed” tab.',rmOk:'Confirm remove',
-  tblBtn:'Table',tblNone:'No clean tables',tblHead:g=>`Pick a clean table for this guest (${g} guests)`,tblBadge:id=>`Table ${id}`,tblSeat:'seats',tblDone:(id,n)=>`${n} seated at table ${id}`,
+  rmQ:'Remove guest from the waiting list?',rmTxt:'The guest moves to the “Removed” tab.',rmOk:'Confirm remove',rmFree:id=>`Held table ${id} goes back to Clean.`,
+  tblBtn:'Table',tblNone:'No clean tables',tblHead:g=>`Pick a clean table for this guest (${g} guests)`,tblBadge:id=>`Table ${id}`,tblSeat:'seats',tblDone:(id,n)=>`Table ${id} held for ${n}`,
   sendTitle:'Send message to guest',sendPick:'Choose one message',sendBtn:'Send',sendNote:'Prototype: no SMS/Zalo channel is connected; the board only records the chosen message and when Send was tapped.',
   sentLbl:(m,x)=>`Sent: ${m} · ${x}`,wSent:n=>`Recorded message to ${n}`,wRemoved:n=>`Removed ${n}`,
   actQ:'Search log: table, guest, status, time…',actSort:'Newest first · fuzzy search, accents ignored',actNone:'No matching results.',
@@ -391,37 +431,38 @@ const NEXT={clean:'start',start:'dirty',dirty:'clean',reserved:'start'};
 const B=(id,s,x,y,w,h,b)=>({id,s,k:'booth',x,y,w,h,b,cx:x+w/2,cy:y+h/2});
 const F=(id,s,cx,cy,w,h,r,ch)=>({id,s,k:'table',cx,cy,w,h,r,ch});
 const TB=[
-  B('116',6,30,140,100,120,'v'),B('115',6,30,260,100,120,'v'),B('114',6,30,380,100,120,'v'),B('113',6,30,500,100,120,'v'),
-  B('124',2,190,140,80,120,'v'),B('123',2,190,260,80,120,'v'),B('122',2,190,380,80,120,'v'),B('121',2,190,500,80,120,'v'),
+  B('116',6,30,140,100,108,'v'),B('115',6,30,264,100,108,'v'),B('114',6,30,388,100,108,'v'),B('113',6,30,512,100,108,'v'),
+  B('124',2,190,140,80,108,'v'),B('123',2,190,264,80,108,'v'),B('122',2,190,388,80,108,'v'),B('121',2,190,512,80,108,'v'),
   F('112',4,175,670,92,70,-40,'tb'),F('111',4,255,745,92,70,-40,'tb'),
-  B('321',6,460,300,140,120,'h'),B('322',6,600,300,140,120,'h'),B('323',6,740,300,140,120,'h'),
-  B('311',4,580,470,140,96,'h'),B('312',4,720,470,140,96,'h'),B('313',4,860,470,140,96,'h'),
-  B('221',4,580,566,140,96,'h'),B('222',4,720,566,140,96,'h'),B('223',4,860,566,140,96,'h'),
-  B('211',4,330,740,130,90,'h'),B('212',4,460,740,130,90,'h'),B('213',4,590,740,130,90,'h'),
-  F('214',4,790,785,78,96,0,'lr'),F('215',4,898,785,78,96,0,'lr'),F('216',4,1006,785,78,96,0,'lr'),F('217',4,1114,785,78,96,0,'lr'),
-  B('218',6,1176,737,104,96,'h'),
+  B('321',6,440,294,146,130,'h'),B('322',6,594,294,146,130,'h'),B('323',6,748,294,146,130,'h'),
+  B('311',4,534,466,144,104,'h'),B('312',4,688,466,144,104,'h'),B('313',4,842,466,144,104,'h'),
+  B('221',4,534,586,144,104,'h'),B('222',4,688,586,144,104,'h'),B('223',4,842,586,144,104,'h'),
+  B('211',4,326,744,128,102,'h'),B('212',4,462,744,128,102,'h'),B('213',4,598,744,128,102,'h'),
+  F('214',4,792,795,86,104,0,'lr'),F('215',4,900,795,86,104,0,'lr'),F('216',4,1008,795,86,104,0,'lr'),F('217',4,1116,795,86,104,0,'lr'),
+  B('218',6,1176,680,104,180,'v'),
   F('411',4,330,985,78,80,0,'lr'),F('412',4,460,985,78,80,0,'lr'),F('413',4,640,985,78,80,0,'lr'),F('414',4,770,985,78,80,0,'lr'),
-  F('421',4,390,1075,78,80,0,'lr'),F('422',4,510,1075,78,80,0,'lr'),F('423',4,630,1075,78,80,0,'lr'),F('425',4,750,1075,78,80,0,'lr')
+  F('421',4,390,1085,78,80,0,'lr'),F('422',4,510,1085,78,80,0,'lr'),F('423',4,630,1085,78,80,0,'lr'),F('425',4,750,1085,78,80,0,'lr')
 ];
-TB.forEach(t=>{t.o={x:t.x,w:t.w,cx:t.cx,y:t.y,cy:t.cy}});
+TB.forEach(t=>{t.o={x:t.x,w:t.w,cx:t.cx,y:t.y,cy:t.cy,h:t.h}});
 const byId=Object.fromEntries(TB.map(t=>[t.id,t]));
 let SX=1;
 const sxw=t=>t.k==='booth'||!t.r;
+const SY=1.2;
 const FX=1310,FY=1150; // quay mặt bằng 180° quanh tâm (x: 30..1280, y: 20..1130)
 const HOST0={x:268,y:795,w:58,h:40};let HOST={};
 function applySX(){
-  HOST={x:(FX-HOST0.x-HOST0.w)*SX,y:FY-HOST0.y-HOST0.h,w:HOST0.w*SX,h:HOST0.h};
+  HOST={x:(FX-HOST0.x-HOST0.w)*SX,y:(FY-HOST0.y-HOST0.h)*SY,w:HOST0.w*SX,h:HOST0.h*SY};
   TB.forEach(t=>{
     const o=t.o;
-    if(t.k==='booth'){t.w=o.w*SX;t.x=FX*SX-(o.x+o.w)*SX;t.y=FY-(o.y+t.h);t.cx=t.x+t.w/2;t.cy=t.y+t.h/2}
-    else{if(!t.r)t.w=o.w*SX;t.cx=(FX-o.cx)*SX;t.cy=FY-o.cy}
+    if(t.k==='booth'){t.w=o.w*SX;t.x=FX*SX-(o.x+o.w)*SX;t.h=o.h*SY;t.y=(FY-(o.y+o.h))*SY;t.cx=t.x+t.w/2;t.cy=t.y+t.h/2}
+    else{if(!t.r)t.w=o.w*SX;if(!t.r)t.h=o.h*SY;t.cx=(FX-o.cx)*SX;t.cy=(FY-o.cy)*SY}
   });
-  ZB.forEach((z,i)=>{z.cx=(FX-ZB0[i].cx)*SX;z.cy=FY-ZB0[i].cy});
-  const st=document.getElementById('stat');if(st)st.setAttribute('transform','translate('+FX*SX+' '+FY+') scale('+(-SX)+' -1)');
-  document.querySelectorAll('text.al[data-x]').forEach(e=>{e.setAttribute('x',(FX-e.dataset.x)*SX);e.setAttribute('y',FY-e.dataset.y)});
+  ZB.forEach((z,i)=>{z.cx=(FX-ZB0[i].cx)*SX;z.cy=(FY-ZB0[i].cy)*SY});
+  const st=document.getElementById('stat');if(st)st.setAttribute('transform','translate('+FX*SX+' '+FY*SY+') scale('+(-SX)+' '+(-SY)+')');
+  document.querySelectorAll('text.al[data-x]').forEach(e=>{e.setAttribute('x',(FX-e.dataset.x)*SX);e.setAttribute('y',(FY-e.dataset.y)*SY)});
 }
-const VBH=()=>D.z4?1132:940;
-const VB0f=()=>`${30*SX-16} ${D.z4?8:200} ${1250*SX+32} ${VBH()}`;
+const VBH=()=>(D.z4?1032:825)*SY;
+const VB0f=()=>`${30*SX-16} ${(D.z4?8:215)*SY} ${1250*SX+32} ${VBH()}`;
 const ZB0=[{z:'1',cx:160,cy:380,rot:-90},{z:'2',cx:398,cy:712,rot:0},{z:'3',cx:528,cy:266,rot:0},{z:'4',cx:318,cy:902,rot:0}];
 const ZB=ZB0.map(z=>({...z}));
 const KEY='lm81-board-v2',LKEY='lm81-lang';
@@ -447,14 +488,52 @@ try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null}
 if(!D||!D.st)D=seed();
 TB.forEach(t=>{if(!D.st[t.id])D.st[t.id]={s:'clean',t:now(),g:0,n:'',rt:''}});
 if(typeof D.z4!=='boolean'){D.z4=false;TB.forEach(t=>{if(t.id[0]==='4')D.st[t.id]={s:'clean',t:now(),g:0,n:'',rt:''}})}
+if(typeof D.long!=='number')D.long=0;
 const isAct=t=>t.id[0]!=='4'||D.z4;
 const ACT=()=>TB.filter(isAct);
 function drawSub(){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}logEnq()};
+/* ---------- Gửi log lên Google Sheet (Apps Script). Để trống LOG_URL = tắt ---------- */
+const LOG_URL='https://script.google.com/macros/s/AKfycbxfVaTYWQTq-hULhcMRjxd4zAv5RWZvD-Rw31lI4A3Ge1vLM9iD3my0I2AKig1La_F4Hg/exec',LOG_KEY='Vna@1951988',LOG_STORE='LM81',LQK='lm81-logq',LONK='lm81-logon';
+let logOn=false;try{logOn=localStorage.getItem(LONK)==='1'}catch(e){}
+function logPlain(l){
+  const t=L.vi,g=l.g?`${l.g} khách`:'',S=k=>t.st[k]?t.st[k][0]:'';
+  if(l.k==='rs')return ['','','','Reset',t.rsLog(l.n,l.m)];
+  if(l.k==='z4')return ['','','',t.lZ4(l.on),''];
+  if(l.k==='mv')return [l.n||'',l.ph||'',l.fr+' → '+l.id,t.lMv+' ('+S(l.s)+')',[g,l.t0?'Ngồi từ '+hm(l.t0):''].filter(Boolean).join(' · ')];
+  if(l.k==='wl'){
+    const w=l.a==='add'?t.lAdd:l.a==='seat'?t.lSeat:l.a==='send'?t.lSend(t.msgs[l.m]?.[0]||''):l.a==='remove'?t.lRemove:t.lCancel;
+    return [l.name||'',l.ph||'',l.tb||'',w,[g,l.a==='add'&&l.min?'Hẹn quay lại: '+l.min+' phút':''].filter(Boolean).join(' · ')];
+  }
+  return [l.n||'',l.ph||'',l.id,S(l.f)+' → '+S(l.to),g];
+}
+function logTs(ts){const d=new Date(ts),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())}
+let lq=[],lsending=false;
+try{lq=JSON.parse(localStorage.getItem(LQK)||'[]')}catch(e){lq=[]}
+const logDev=()=>{try{return(localStorage.getItem('lm81-dev')||'').trim()}catch(e){return ''}};
+function logEnq(){
+  if(!LOG_URL||!logOn)return;
+  let add=false;
+  D.log.forEach(l=>{if(!l.u){l.u=Date.now().toString(36)+Math.random().toString(36).slice(2,7);const p=logPlain(l);lq.push([logTs(l.at),LOG_STORE,logDev(),p[0],p[1],p[2],p[3],p[4],l.u,'ban']);add=true}});
+  const tl=a=>a&&a.length?secSorted(a).join(', '):'',SA={add:'Tạo mới',edit:'Sửa bàn',del:'Xoá',rs:'Reset'};
+  (D.svLog||[]).forEach(l=>{if(!l.u){l.u='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+    const tb=l.k==='rs'?'':tl(l.tb)+(l.pv?' (trước: '+tl(l.pv)+')':'');
+    lq.push([logTs(l.at),LOG_STORE,logDev(),l.name||'',tb,(SA[l.k]||'')+(l.k==='rs'&&l.n?' ('+l.n+')':''),l.t0?logTs(l.t0):'',l.k==='add'?'':logTs(l.at),l.u,'pc']);add=true}});
+  if(add){try{localStorage.setItem(LQK,JSON.stringify(lq));localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+  logFlush();
+}
+function logFlush(){
+  if(!LOG_URL||!logOn||lsending||!lq.length||navigator.onLine===false)return;
+  lsending=true;const batch=lq.slice(0,20);
+  fetch(LOG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:LOG_KEY,rows:batch})})
+    .then(()=>{lq=lq.slice(batch.length);try{localStorage.setItem(LQK,JSON.stringify(lq))}catch(e){}if(lq.length)setTimeout(logFlush,300)})
+    .catch(()=>{}).finally(()=>{lsending=false});
+}
+setInterval(logFlush,15000);window.addEventListener('online',logFlush);setTimeout(logEnq,1500);
 
 if(!Array.isArray(D.wl))D.wl=[];
 if(!Array.isArray(D.wlSv))D.wlSv=[];
-let sel=null,fStatus=null,fZone=null,quick=false,zoom=1,undoS=[],justId=null;
+let sel=null,fStatus=null,fZone=null,fSrv=null,quick=false,zoom=1,undoS=[],justId=null;
 let sheet=null,sheetFrom=null,nf=null,sheetFocus=null;
 let dp=null;
 const $=id=>document.getElementById(id);
@@ -482,13 +561,21 @@ function applyStatic(){
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
   $('svg').setAttribute('aria-label',t.plan);
   $('q').setAttribute('aria-label',t.search);
-  $('legend').innerHTML=ORD.map(k=>`<div><i style="background:${ST[k].c}"></i>${ST[k].code} <small>${sn(k)[0]}</small></div>`).join('');
+  $('legendG').innerHTML=ORD.map((k,i)=>`<rect x="38" y="${680+i*40}" width="24" height="24" rx="6" fill="${ST[k].c}"/><text x="76" y="${680+i*40+13}" style="font:600 26px Inter,system-ui,sans-serif;fill:var(--ink);dominant-baseline:central">${ST[k].code}</text>`).join('');
 }
 function drawZones(){
   $('zbtns').innerHTML=ZB.map(z=>`<g class="zb${fZone===z.z?' on':''}" data-zone="${z.z}" tabindex="0" role="button" aria-pressed="${fZone===z.z}" transform="translate(${z.cx} ${z.cy}) rotate(${z.rot})"><title>${esc(T().zoneT(z.z))}</title><rect x="-66" y="-19" width="132" height="38" rx="19"/><text x="0" y="1">${T().zone} ${z.z}00</text></g>`).join('');
   const L0=T(),on=D.z4;
   $('zbtns').innerHTML+=`
-  <g class="sw${on?' on':''}" data-z4 tabindex="0" role="switch" aria-checked="${on}" aria-label="${L0.z4Sw}" transform="translate(${(FX-398)*SX-140} 232)"><title>${L0.z4Sw}</title><rect class="hit" x="-6" y="-6" width="${on?150:150}" height="44" rx="10"/><rect class="trk" x="0" y="0" width="60" height="32" rx="16"/><circle class="knob" cx="${on?44:16}" cy="16" r="12"/><text x="72" y="17">${on?L0.z4On:L0.z4Off}</text></g>`;
+  <g class="sw${on?' on':''}" data-z4 tabindex="0" role="switch" aria-checked="${on}" aria-label="${L0.z4Sw}" transform="translate(${(FX-398)*SX-140} ${232*SY})"><title>${L0.z4Sw}</title><rect class="hit" x="-6" y="-6" width="${on?150:150}" height="44" rx="10"/><rect class="trk" x="0" y="0" width="60" height="32" rx="16"/><circle class="knob" cx="${on?44:16}" cy="16" r="12"/><text x="72" y="17">${on?L0.z4On:L0.z4Off}</text></g>`;
+  {const tx=(FX-398)*SX-140,x0=30*SX,cy=232*SY+16,list=D.sec||[];let cx=x0,out='';
+   if(fSrv&&!list.find(s=>s.id===fSrv))fSrv=null;
+   for(let i=0;i<list.length;i++){const s=list[i],lab=s.name.slice(0,14),w=lab.length*10.5+30;
+    if(cx+w>tx-14){out+=`<text x="${cx}" y="${cy}" style="font:700 16px Inter,sans-serif;fill:var(--mut);dominant-baseline:central">+${list.length-i}</text>`;break}
+    const o2=fSrv===s.id;
+    out+=`<g class="svtag${o2?' on':''}" data-sv="${s.id}" tabindex="0" role="button" aria-pressed="${o2}"><rect x="${cx}" y="${cy-18}" width="${w}" height="36" rx="18" fill="${svCol(s)}" ${o2?'stroke="var(--ink)" stroke-width="4"':'stroke="#fff" stroke-width="1.5"'}/><text x="${cx+w/2}" y="${cy+1}" text-anchor="middle" dominant-baseline="central" style="font:700 18px Inter,sans-serif;fill:#fff;pointer-events:none">${esc(lab)}</text></g>`;
+    cx+=w+8}
+   $('zbtns').innerHTML+=out}
   $('z4box').style.display=D.z4?'':'none';
   if(!fZone||fZone==='1'||fZone==='2'){const h=HOST;$('zbtns').innerHTML+=`<g class="host" pointer-events="none"><rect x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" rx="8"/><text x="${h.x+h.w/2}" y="${h.y+h.h/2+1}">HOST</text></g>`}
   $('svg').setAttribute('viewBox',fZone?zoneBox(fZone):VB0f());
@@ -502,6 +589,14 @@ function chairs(t){
   if(t.ch==='l'){[-1,0,1].forEach(sy=>out.push(`<rect class="chair" x="${t.w/2+g}" y="${sy*t.h/3-chh/2}" width="${cw}" height="${chh}" rx="4"/>`))}
   return out.join('');
 }
+function subParts(x){
+  const g=x.g?x.g+' pax':'';
+  if(x.s==='start')return {c:dur(x.t),b:g};
+  if(x.s==='dirty')return {c:dur(x.t),b:''};
+  if(x.s==='reserved')return {c:x.rt||T().rsv,b:g};
+  if(x.s==='closed')return {c:'Closed',b:''};
+  return {c:'',b:''};
+}
 function subTxt(x){
   const g=x.g?x.g+' '+T().guestUnit:'';
   if(x.s==='start')return [g,dur(x.t)].filter(Boolean);
@@ -510,6 +605,18 @@ function subTxt(x){
   if(x.s==='closed')return ['Closed'];
   return [];
 }
+const SECC=['#7c3aed','#0891b2','#db2777','#ea580c','#4d7c0f','#475569','#0f766e','#a16207'];
+const svCol=s=>SECC[((s.col!=null?s.col:(s.sec||1)-1))%8];
+const svCt=s=>{const n=parseInt(String(s.id).slice(2),36);return Number.isFinite(n)?n:0};
+const srvOf=id=>(D.sec||[]).find(s=>s.tb.includes(id));
+const shortN=n=>{const p=String(n).trim().split(/\s+/);return p[p.length-1]||''};
+function srvPill(t){
+  const s=srvOf(t.id);if(!s)return '';
+  const lab=shortN(s.name).slice(0,8),w=lab.length*10.2+20;
+  const rad=(t.r||0)*Math.PI/180,half=Math.abs(Math.sin(rad))*t.w/2+Math.abs(Math.cos(rad))*t.h/2,y=t.cy+half;
+  return `<g pointer-events="none"><rect x="${t.cx-w/2}" y="${y-13}" width="${w}" height="26" rx="13" fill="${svCol(s)}" stroke="#fff" stroke-width="1.5"/><text x="${t.cx}" y="${y+1}" text-anchor="middle" dominant-baseline="central" style="font:700 18px Inter,system-ui,sans-serif;fill:#fff">${esc(lab)}</text></g>`;
+}
+function srvLine(id){const s=srvOf(id);if(!s)return '';return `<div class="cur" style="margin-top:6px"><i style="background:${svCol(s)}"></i>${T().srvLbl}: <b>${esc(s.name)}</b></div>`}
 function drawTables(){
   $('tables').innerHTML=TB.map(t=>{
     if(!isAct(t))return '';
@@ -522,11 +629,13 @@ function drawTables(){
       iw=Math.min(t.w,t.h)*0.95;
       shape=`<g transform="translate(${t.cx} ${t.cy}) rotate(${t.r})">${chairs(t)}<rect class="top" x="${-t.w/2}" y="${-t.h/2}" width="${t.w}" height="${t.h}" rx="7" fill="${S.c}"/></g>`;
     }
-    const two=sub.length>1,fs=Math.min(two?28:34,Math.max(22,iw/1.85)),dy=two?-20:sub.length?-10:0,ss=iw<75?14:15;
-    const lines=sub.map((s,i)=>`<text class="sub ${tc}" x="${t.cx}" y="${t.cy+(two?4+i*18:15)}" style="font-size:${ss}px">${esc(s)}</text>`).join('');
-    const off=fZone&&t.id[0]!==fZone,dim=!off&&fStatus&&x.s!==fStatus;
-    const cls='t'+(sel===t.id?' sel':'')+(off?' off':'')+(dim?' dim':'')+(justId===t.id?' just':'');
-    return `<g class="${cls}" data-id="${t.id}" tabindex="${off?-1:0}" role="button" aria-haspopup="dialog" aria-label="${T().table} ${t.id}, ${kindTxt(t)}, ${sn(x.s)[0]}">${shape}<text class="num ${tc}" x="${t.cx}" y="${t.cy+dy}" style="font-size:${fs}px">${t.id}</text>${lines}</g>`;
+    const pc=subParts(x),fs=Math.min(t.r?24:34,Math.max(22,iw/1.85));
+    let Y0,Y1;if(t.k==='booth'){Y0=t.y+(t.b==='v'?16:7);Y1=t.y+t.h-(t.b==='v'?16:7)}else if(t.r){Y0=t.cy-t.h*0.54;Y1=t.cy+t.h*0.54}else{Y0=t.cy-t.h/2;Y1=t.cy+t.h/2}
+    const ps=Math.max(15,Math.min(20,iw/6)),cs=Math.min(26,Math.max(t.r?16:14,Math.min(iw/4.6,iw/(Math.max(1,pc.c.length)*0.64)))),ny=Y0+fs/2+(t.r?4:6),by=Y1-ps/2-(t.r?4:18),cyy=(Y0+Y1)/2;
+    const lines=(pc.c?`<text class="sub ${tc}" x="${t.cx}" y="${cyy}" style="font-size:${cs}px;font-weight:700">${esc(pc.c)}</text>`:'')+(pc.b?`<text class="sub ${tc}" x="${t.cx}" y="${by}" style="font-size:${ps}px;font-weight:700">${esc(pc.b)}</text>`:'');
+    const off=fZone&&t.id[0]!==fZone,dim=!off&&((fStatus&&x.s!==fStatus)||(fSrv&&(srvOf(t.id)||{}).id!==fSrv));
+    const cls='t'+(sel===t.id?' sel':'')+(off?' off':'')+(dim?' dim':'')+(justId===t.id?' just':'')+(D.long>0&&x.s==='start'&&now()-x.t>=D.long*60000?' long':'');
+    return `<g class="${cls}" data-id="${t.id}" tabindex="${off?-1:0}" role="button" aria-haspopup="dialog" aria-label="${T().table} ${t.id}, ${kindTxt(t)}, ${sn(x.s)[0]}">${shape}<text class="num ${tc}" x="${t.cx}" y="${ny}" style="font-size:${fs}px">${t.id}</text>${lines}${srvPill(t)}</g>`;
   }).join('');
   justId=null;
 }
@@ -541,19 +650,43 @@ function drawOv(){
 }
 const gNum=()=>{const v=parseInt(dp.g,10);return Number.isFinite(v)?v:0};
 const canSave=()=>NEEDG[dp.s]&&gNum()>=1;
+function drawMv(){
+  const L0=T(),t=byId[sel],x=D.st[sel],S=ST[x.s],n=sn(x.s);
+  const zs=['1','2','3','4'].map(z=>{const off=z==='4'&&!D.z4,Lz=off?[]:TB.filter(y=>y.id[0]===z&&y.id!==sel&&D.st[y.id]&&D.st[y.id].s==='clean');
+    return `<div class="zbx${off?' dis':''}"><h4>${L0.zone} ${z}00<span>${off?'':Lz.length}</span></h4>${off?`<p class="empty">${L0.z4Closed}</p>`:Lz.length?`<div class="chips">${Lz.map(y=>`<button data-mvp="${y.id}" aria-pressed="${dp.mt===y.id}" aria-label="${L0.table} ${y.id}, ${y.s} ${L0.tblSeat}">${y.id}<small>${y.s}</small></button>`).join('')}</div>`:`<p class="empty">${L0.mvNone}</p>`}</div>`}).join('');
+  $('dlg').innerHTML=`<div class="dh"><h2 id="dTitle">${L0.table} ${t.id}</h2><div class="dinf"><span><i style="background:${S.c}"></i>${L0.now}: <b>${n[0]}</b></span><span>Pax: <b>${x.g?x.g:'—'}</b></span><span>${L0.dSince}: <b>${hm(x.t)} · ${dur(x.t)}</b></span></div><button class="ib" id="close" aria-label="${L0.close}">✕</button></div>
+  ${srvLine(t.id)}<label class="mvk"><input type="checkbox" id="mvc" checked><span>${L0.mvLbl}</span></label>
+  <p class="empty" style="margin:8px 0 10px;font-size:13px">${L0.mvHint}${dp.mt?` <b>${L0.mvSel}: ${t.id} → ${dp.mt}</b>`:''}</p>
+  <div class="zg mvz">${zs}</div>
+  <div class="foot"><button id="dcancel">${L0.cancel}</button><button id="mvok" ${dp.mt?'':'disabled'}>${L0.mvOk}</button></div>`;
+}
+function doMove(){
+  const fr=sel,to=dp&&dp.mt,px=D.st[fr],pt=to&&D.st[to];
+  if(!to||!px||!pt||pt.s!=='clean'||!isAct(byId[to])||(px.s!=='reserved'&&px.s!=='start'))return;
+  const at=now(),w=[...D.wl,...D.wlSv].find(x=>x.id===px.wl),wt=w?w.tb:undefined;
+  D.st[to]={...px};
+  D.st[fr]={s:'clean',t:at,g:0,n:'',ph:'',rt:''};
+  if(px.bk!==undefined&&D.bk&&D.bk[px.bk]&&D.bk[px.bk].tb===fr)D.bk[px.bk].tb=to;
+  if(w&&w.tb===fr)w.tb=to;
+  D.log.unshift({k:'mv',id:to,fr,s:px.s,at,g:px.g,n:px.n||(w&&w.name)||'',ph:px.ph||(w&&w.phone)||'',t0:px.t});
+  D.log=D.log.slice(0,200);
+  undoS.push({mv:{fr,to,px:{...px},pt:{...pt},bk:px.bk,wl:px.wl,wt,at}});undoS=undoS.slice(-30);
+  D.sample=false;justId=to;
+  closeDlg();save();drawAll();toast(T().mvDone(fr,to));
+}
 function drawDlg(focus){
   if(!sel||!dp)return;
+  if(dp.mv){drawMv();return}
   const L0=T(),t=byId[sel],x=D.st[sel],S=ST[x.s],n=sn(x.s),need=!!NEEDG[dp.s],g=gNum();
   const picks=Array.from({length:Math.max(8,t.s+2)},(_,i)=>i+1);
-  $('dlg').innerHTML=`<div class="dh"><div><h2 id="dTitle">${L0.table} ${t.id}</h2><p>${kindName(t)} · ${L0.zone} ${t.id[0]}00</p></div><button class="ib" id="close" aria-label="${L0.close}">✕</button></div>
-  <div class="cur"><i style="background:${S.c}"></i>${L0.now}: <b>${ST[x.s].code} · ${n[0]}</b> ${L0.since(hm(x.t),dur(x.t))}${x.g&&NEEDG[x.s]?` · <b>${x.g} ${L0.guestUnit}</b>`:''}</div>
-  <div class="sts">${ORD.map(k=>`<button data-set="${k}" aria-pressed="${dp.s===k}" style="background:${ST[k].c};${ST[k].dark?'':'color:#14161c'}"><em>${ST[k].k}</em>${ST[k].code}<small>${sn(k)[0]}</small></button>`).join('')}</div>
+  $('dlg').innerHTML=`<div class="dh"><h2 id="dTitle">${L0.table} ${t.id}</h2><div class="dinf"><span><i style="background:${S.c}"></i>${L0.now}: <b>${n[0]}</b></span><span>Pax: <b>${x.g&&NEEDG[x.s]?x.g:'—'}</b></span><span>${L0.dSince}: <b>${hm(x.t)} · ${dur(x.t)}</b></span></div><button class="ib" id="close" aria-label="${L0.close}">✕</button></div>
+  ${srvLine(t.id)}${(x.s==='reserved'||x.s==='start')?`<label class="mvk"><input type="checkbox" id="mvc"><span>${L0.mvLbl}</span></label>`:''}<div class="sts">${ORD.map(k=>`<button data-set="${k}" aria-pressed="${dp.s===k}" style="background:${ST[k].c};${ST[k].dark?'':'color:#14161c'}"><em>${ST[k].k}</em>${sn(k)[0]}</button>`).join('')}</div>
   <div class="gbox${need?'':' dis'}">
     <label for="gin"><span>${L0.gLbl}${need?' <span class="req">*</span>':''}</span><small>${need?L0.gReq:L0.gOff}</small></label>
     <div class="gline"><div class="step"><button class="ib" data-g="-1" aria-label="${L0.less}" ${need?'':'disabled'}>−</button><input id="gin" type="text" inputmode="none" readonly autocomplete="off" value="${need?esc(dp.g):''}" ${need?'required':'disabled'} aria-required="${need}"><button class="ib" data-g="1" aria-label="${L0.more}" ${need?'':'disabled'}>+</button></div>
     <div class="picks">${picks.map(p=>`<button data-pick="${p}" aria-pressed="${need&&g===p}" ${need?'':'disabled'}>${p}</button>`).join('')}</div></div>
     <p class="err" id="gerr">${need&&dp.touched&&g<1?L0.gErr:(need&&g>t.s?L0.gOver(t.s):'')}</p>
-    ${dp.s==='reserved'?`<div class="row2"><label class="fld">${L0.name} <small style="font-weight:500;color:var(--mut)">(${L0.opt})</small><input id="rn" value="${esc(dp.n)}" autocomplete="off"></label><label class="fld">${L0.time} <small style="font-weight:500;color:var(--mut)">(${L0.opt})</small><input id="rt" type="time" value="${esc(dp.rt)}"></label></div>`:''}
+    ${dp.s==='reserved'?`<div class="row2"><label class="fld">${L0.name} <small style="font-weight:500;color:var(--mut)">(${L0.opt})</small><input id="rn" value="${esc(dp.n)}" autocomplete="off"></label><label class="fld">${L0.time} <small style="font-weight:500;color:var(--mut)">(${L0.opt})</small><input id="rt" type="time" value="${esc(dp.rt)}"></label><label class="fld" style="grid-column:1/-1">${L0.nPhone} <small style="font-weight:500;color:var(--mut)">(${L0.opt})</small><input id="rp" type="tel" inputmode="tel" maxlength="11" autocomplete="off" value="${esc(dp.ph)}"><span id="rpe" hidden style="display:block;color:var(--r);font-weight:600;margin-top:4px">${L0.ePhone}</span></label></div>`:''}
   </div>
   <div class="foot"><button id="dcancel">${L0.cancel}</button><button id="save" ${canSave()?'':'disabled'}>${L0.save}</button></div>`;
   if(focus==='g'){const i=$('gin');i&&i.focus();i&&i.select()}
@@ -568,7 +701,7 @@ function refreshG(){
 
 function openDlg(id,pre){
   sel=id;const x=D.st[id];
-  dp={s:pre||x.s,g:NEEDG[x.s]&&x.g?String(x.g):'',n:x.n||'',rt:x.rt||'',touched:false};
+  dp={s:pre||x.s,g:NEEDG[x.s]&&x.g?String(x.g):'',n:x.n||'',ph:x.ph||'',rt:x.rt||'',touched:false,mv:false,mt:''};
   drawTables();drawDlg(pre&&NEEDG[pre]?'g':'s');
   $('scrim').classList.add('open');$('scrim').setAttribute('aria-hidden','false');
   if(pre&&NEEDG[pre])setTimeout(()=>{$('gin')?.focus()},40);
@@ -588,8 +721,10 @@ function pickStatus(s){
   drawDlg('g');
 }
 function commit(){
+  if(dp.mv){if(dp.mt)doMove();return}
   if(!canSave()){dp.touched=true;refreshG();$('gin')?.focus();return}
-  const id=sel,x=D.st[id],g=gNum(),ex={g,n:dp.s==='reserved'?dp.n.trim():(x.n||''),rt:dp.s==='reserved'?dp.rt:''};
+  if(dp.s==='reserved'&&dp.ph&&!/^\d{9,11}$/.test(dp.ph)){const er=$('rpe');if(er)er.hidden=false;$('rp')?.focus();return}
+  const id=sel,x=D.st[id],g=gNum(),ex={g,n:dp.s==='reserved'?dp.n.trim():(x.n||''),ph:dp.s==='reserved'?dp.ph:(x.ph||''),rt:dp.s==='reserved'?dp.rt:''};
   if(x.s===dp.s){
     undoS.push({id,prev:{...x}});undoS=undoS.slice(-30);
     Object.assign(D.st[id],ex);save();drawAll();toast(T().gUpd(id,g));
@@ -600,20 +735,49 @@ function commit(){
 function setStatus(id,s,ex){
   const prev={...D.st[id]};
   if(prev.s===s)return;
-  D.st[id]={s,t:now(),g:NEEDG[s]?(ex.g||0):0,n:NEEDG[s]?(ex.n??prev.n??''):'',rt:s==='reserved'?(ex.rt||''):''};
-  D.log.unshift({id,f:prev.s,to:s,at:now(),g:NEEDG[s]?D.st[id].g:0});
+  D.st[id]={s,t:now(),g:NEEDG[s]?(ex.g||0):0,n:NEEDG[s]?(ex.n??prev.n??''):'',ph:NEEDG[s]?(ex.ph??prev.ph??''):'',rt:s==='reserved'?(ex.rt||''):''};
+  if(prev.wl&&prev.s==='reserved'&&s==='start')D.st[id].wl=prev.wl;
+  if(prev.bk!==undefined&&prev.s==='reserved'&&s==='start')D.st[id].bk=prev.bk;
+  const lw=[...D.wl,...D.wlSv].find(x=>x.id===(D.st[id].wl||prev.wl));
+  D.log.unshift({id,f:prev.s,to:s,at:now(),g:NEEDG[s]?D.st[id].g:(prev.s==='start'||prev.s==='reserved'?prev.g:0),n:D.st[id].n||prev.n||(lw&&lw.name)||'',ph:D.st[id].ph||ex.ph||prev.ph||(lw&&lw.phone)||''});
   D.log=D.log.slice(0,200);
+  if(s==='start'){const sv=srvOf(id);if(sv)(D.svEv=D.svEv||[]).push({sid:sv.id,name:sv.name,sec:sv.sec,tb:id,at:now()})}
   undoS.push({id,prev});undoS=undoS.slice(-30);
   D.sample=false;justId=id;save();drawAll();
   toast(`${T().table} ${id} → ${ST[s].code}`);
 }
 function undo(){
   const u=undoS.pop();if(!u)return;
-  if(u.all){Object.assign(D.st,u.all);const i=D.log.findIndex(l=>l.k==='rs'&&l.at===u.at);if(i>-1)D.log.splice(i,1);save();drawAll();toast(T().rsUndone,true);return}
+  if(u.mv){const m=u.mv;D.st[m.fr]=m.px;D.st[m.to]=m.pt;if(m.bk!==undefined&&D.bk&&D.bk[m.bk])D.bk[m.bk].tb=m.fr;const w=[...D.wl,...D.wlSv].find(x=>x.id===m.wl);if(w&&m.wt!==undefined)w.tb=m.wt;const i=D.log.findIndex(l=>l.k==='mv'&&l.at===m.at);if(i>-1)D.log.splice(i,1);justId=m.fr;save();drawAll();toast(T().undone(m.fr),true);return}
+  if(u.all){Object.assign(D.st,u.all);if(u.wl)['wl','wlSv','wlRm'].forEach(k=>{D[k]=u.wl[k].concat(D[k]||[])});if(u.wl&&u.wl.sec){D.sec=u.wl.sec.concat(D.sec||[]);D.svEv=(u.wl.ev||[]).concat(D.svEv||[])}if(u.wl&&u.wl.bk)D.bk=u.wl.bk;const i=D.log.findIndex(l=>l.k==='rs'&&l.at===u.at);if(i>-1)D.log.splice(i,1);if(D.svLog){const j=D.svLog.findIndex(l=>l.k==='rs'&&l.at===u.at);if(j>-1)D.svLog.splice(j,1)}save();drawAll();toast(T().rsUndone,true);return}
   const cur=D.st[u.id];
   D.st[u.id]=u.prev;
+  if(cur.s==='start'&&u.prev.s!=='start'&&D.svEv){for(let i=D.svEv.length-1;i>=0;i--)if(D.svEv[i].tb===u.id){D.svEv.splice(i,1);break}}
+  if(cur.bk!==undefined&&u.prev.bk===undefined&&D.bk&&D.bk[cur.bk]&&D.bk[cur.bk].tb===u.id)delete D.bk[cur.bk];
   if(cur.s!==u.prev.s){const i=D.log.findIndex(l=>l.k!=='wl'&&l.id===u.id);if(i>-1)D.log.splice(i,1)}
   justId=u.id;save();drawAll();toast(T().undone(u.id),true);
+}
+// Đồng bộ waiting list theo trạng thái bàn: Reserved = còn chờ, Start = đã phục vụ
+function syncWl(){
+  let ch=false;
+  const link={};TB.forEach(t=>{const x=D.st[t.id];if(x.wl&&(x.s==='reserved'||x.s==='start'))link[x.wl]={id:t.id,s:x.s}});
+  for(let i=D.wlSv.length-1;i>=0;i--){
+    const w=D.wlSv[i],k=link[w.id];
+    if(k&&k.s==='reserved'){
+      D.wlSv.splice(i,1);D.wl.push(w);ch=true;
+      const j=D.log.findIndex(l=>l.k==='wl'&&l.a==='seat'&&l.at===w.tbAt);if(j>-1)D.log.splice(j,1);
+    }
+  }
+  for(let i=D.wl.length-1;i>=0;i--){
+    const w=D.wl[i],k=link[w.id];
+    if(!k){if(w.tb){delete w.tb;delete w.tbAt;ch=true}continue}
+    if(w.tb!==k.id){w.tb=k.id;ch=true}
+    if(k.s==='start'){
+      w.tbAt=now();D.wl.splice(i,1);D.wlSv.push(w);ch=true;
+      D.log.unshift({k:'wl',a:'seat',name:w.name,g:w.g,at:w.tbAt});
+    }
+  }
+  if(ch)save();
 }
 function drawAll(){drawSub();drawTables();drawZones();drawOv();drawLog();drawWlBtn();$('undo').disabled=!undoS.length}
 let tt;
@@ -632,18 +796,20 @@ function setLang(l){lang=l;try{localStorage.setItem(LKEY,l)}catch(e){}applyStati
 document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b&&b.dataset.lang!==lang)setLang(b.dataset.lang)});
 $('svg').addEventListener('click',e=>{
   if(e.target.closest('[data-z4]')){openZ4();return}
+  const sv=e.target.closest('[data-sv]');if(sv){fSrv=fSrv===sv.dataset.sv?null:sv.dataset.sv;drawAll();return}
   const z=e.target.closest('.zb');if(z){setZone(z.dataset.zone);return}
   const g=e.target.closest('.t');if(g)tapTable(g.dataset.id);
 });
 $('svg').addEventListener('keydown',e=>{
   if(e.key!=='Enter'&&e.key!==' ')return;
   if(e.target.closest('[data-z4]')){e.preventDefault();openZ4();return}
+  const sv=e.target.closest('[data-sv]');if(sv){e.preventDefault();fSrv=fSrv===sv.dataset.sv?null:sv.dataset.sv;drawAll();return}
   const z=e.target.closest('.zb');if(z){e.preventDefault();setZone(z.dataset.zone);return}
   const g=e.target.closest('.t');if(g){e.preventDefault();tapTable(g.dataset.id)}
 });
 $('allz').addEventListener('click',()=>{fZone=null;drawZones();drawTables()});
 $('ov').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;fStatus=fStatus===b.dataset.st?null:b.dataset.st;drawTables();drawOv()});
-$('quick').addEventListener('click',()=>{quick=!quick;$('quick').setAttribute('aria-pressed',quick);toast(quick?T().quickOn:T().quickOff,true)});
+
 $('undo').addEventListener('click',undo);
 $('tundo').addEventListener('click',()=>{undo();$('toast').classList.remove('show')});
 const setZoom=z=>{zoom=Math.min(3,Math.max(1,z));$('svg').style.width=zoom*100+'%';$('svg').style.height=zoom*100+'%'};
@@ -653,12 +819,16 @@ $('scrim').addEventListener('click',e=>{
   const st=e.target.closest('[data-set]');if(st){pickStatus(st.dataset.set);return}
   const pk=e.target.closest('[data-pick]');if(pk&&!pk.disabled){dp.g=pk.dataset.pick;dp.touched=true;$('gin').value=dp.g;refreshG();return}
   const gb=e.target.closest('[data-g]');if(gb&&!gb.disabled){dp.g=String(Math.max(1,Math.min(99,gNum()+ +gb.dataset.g)));dp.touched=true;$('gin').value=dp.g;refreshG();return}
+  const mp=e.target.closest('[data-mvp]');if(mp){dp.mt=mp.dataset.mvp;drawDlg();return}
+  if(e.target.closest('#mvok')){doMove();return}
   if(e.target.closest('#save'))commit();
 });
+$('scrim').addEventListener('change',e=>{if(e.target.id==='mvc'&&dp){dp.mv=e.target.checked;dp.mt='';drawDlg();$('mvc')?.focus()}});
 $('scrim').addEventListener('input',e=>{
   if(!dp)return;
   if(e.target.id==='gin'){dp.g=e.target.value.replace(/\D/g,'').slice(0,2);dp.touched=true;refreshG()}
   if(e.target.id==='rn')dp.n=e.target.value;
+  if(e.target.id==='rp'){e.target.value=dp.ph=e.target.value.replace(/\D/g,'').slice(0,11);const er=$('rpe');if(er)er.hidden=true}
   if(e.target.id==='rt')dp.rt=e.target.value;
 });
 document.addEventListener('keydown',e=>{
@@ -671,7 +841,7 @@ document.addEventListener('keydown',e=>{
   if(sheet){
     if(e.key==='Escape'){e.preventDefault();backSheet();return}
     if(e.key==='Enter'&&sheet==='new'&&typing){e.preventDefault();submitNew();return}
-    if(e.key==='Tab'){const f=[...$('sheet').querySelectorAll('button:not(:disabled),input:not(:disabled)')];if(f.length){const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}}
+    if(e.key==='Tab'&&!$('scrim2').classList.contains('inl')){const f=[...$('sheet').querySelectorAll('button:not(:disabled),input:not(:disabled)')];if(f.length){const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}}
     return;
   }
   if(sel){
@@ -701,10 +871,11 @@ function pickTable(wid,tid){
   const w=D.wl.find(x=>x.id===wid),st=D.st[tid];if(!w||!st||st.s!=='clean'||!isAct(byId[tid]))return;
   const old=w.tb;
   tpOpen=null;closeSheet();
-  if(old&&old!==tid&&D.st[old]&&D.st[old].s==='start'&&D.st[old].wl===w.id)setStatus(old,'clean',{});
-  setStatus(tid,'start',{g:w.g,n:w.name});
+  if(old&&old!==tid&&D.st[old]&&D.st[old].s==='reserved'&&D.st[old].wl===w.id)setStatus(old,'clean',{});
+  setStatus(tid,'reserved',{g:w.g,n:w.name,rt:hm(w.callAt),ph:w.phone});
   D.st[tid].wl=w.id;w.tb=tid;w.tbAt=now();
-  const i=D.wl.findIndex(x=>x.id===w.id);if(i>-1){D.wl.splice(i,1);D.wlSv.push(w)}
+  const wi=D.wl.findIndex(x=>x.id===w.id);if(wi>-1){D.wl.splice(wi,1);D.wlSv.push(w)}
+  D.log.unshift({k:'wl',a:'seat',name:w.name,ph:w.phone,tb:tid,g:w.g,at:w.tbAt});
   save();drawAll();
   toast(T().tblDone(tid,w.name),true);
 }
@@ -718,11 +889,13 @@ function openSheet(kind,from){
   sheet=kind;sheetFrom=from||null;sheetFocus=document.activeElement;
   if(kind==='new')nf={phone:'',name:'',g:'',min:'',err:{}};
   if(kind==='wl')wlTab='wait';
+  if(kind==='sec'){secForm={eid:null,name:'',sec:null,zone:'1',tb:[]};secDel=null;secTab='new'}
   renderSheet();
   $('scrim2').classList.add('open');$('scrim2').setAttribute('aria-hidden','false');
   setTimeout(()=>{(sheet==='new'?$('nPhone'):sheet==='act'?$('actq'):$('sheet').querySelector('button'))?.focus()},40);
 }
 function closeSheet(){
+  if($('scrim2').classList.contains('inl'))return;
   sheet=null;tpOpen=null;nf=null;closeMini();
   $('scrim2').classList.remove('open');$('scrim2').setAttribute('aria-hidden','true');
   sheetFocus?.focus?.();
@@ -748,6 +921,7 @@ function logMatch(l,html,q){
   if(l.k==='wl')L0.push('waiting list','phone');
   if(l.k==='z4')L0.push('khu 400 zone 400');
   if(l.k==='rs')L0.push('reset clean');
+  if(l.k==='mv')L0.push(l.fr,l.id,'doi ban move table');
   const hay=nrm(html.replace(/<[^>]*>/g,' ')+' '+L0.join(' ')),words=hay.split(/[^a-z0-9]+/).filter(Boolean);
   return nrm(q).split(/\s+/).filter(Boolean).every(tk=>fuzzyHit(hay,words,tk));
 }
@@ -755,7 +929,7 @@ function logLines(){
   const t=T(),q=actQ.trim();
   const rows=[...D.log].sort((a,b)=>b.at-a.at).map(l=>{
     let h;
-    if(l.k==='rs')h=`<li><time>${hm(l.at)}</time><span><b>${t.rsLog(l.n)}</b></span></li>`;
+    if(l.k==='rs')h=`<li><time>${hm(l.at)}</time><span><b>${t.rsLog(l.n,l.m)}</b></span></li>`;
     else if(l.k==='z4')h=`<li><time>${hm(l.at)}</time><span><b>${t.lZ4(l.on)}</b></span></li>`;
     else if(l.k==='wl'){
       const what=l.a==='add'?t.lAdd:l.a==='seat'?t.lSeat:l.a==='send'?t.lSend(t.msgs[l.m]?.[0]||''):l.a==='remove'?t.lRemove:t.lCancel;
@@ -765,17 +939,37 @@ function logLines(){
   });
   return (q?rows.filter(r=>logMatch(r.l,r.h,q)):rows).slice(0,300).map(r=>r.h).join('')||`<li class="empty">${q?t.actNone:t.noLog}</li>`;
 }
-function drawLog(){if(sheet==='act'&&$('logl'))$('logl').innerHTML=logLines()}
+function logRows(){
+  const t=T(),q=actQ.trim();
+  const dt=ts=>{const d=new Date(ts);return p2(d.getDate())+'/'+p2(d.getMonth()+1)+' '+hm(ts)};
+  const row=(l,c,p,b,a,n)=>`<tr><td data-l="${t.lcCust}">${c?'<b>'+esc(c)+'</b>':'—'}</td><td data-l="${t.lcPhone}" class="n">${esc(p)||'—'}</td><td data-l="${t.lcTbl}" class="n">${b?'<b>'+esc(b)+'</b>':'—'}</td><td data-l="${t.lcAct}">${a}</td><td data-l="${t.lcTime}" class="n">${dt(l.at)}</td><td data-l="${t.lcNote}">${n||''}</td></tr>`;
+  const rows=[...D.log].sort((a,b)=>b.at-a.at).map(l=>{
+    const g=l.g?`${l.g} ${t.guestUnit}`:'';
+    let h;
+    if(l.k==='rs')h=row(l,'','','',`<b>${t.rsBtn}</b>`,t.rsLog(l.n,l.m));
+    else if(l.k==='z4')h=row(l,'','','',`<b>${t.lZ4(l.on)}</b>`,'');
+    else if(l.k==='mv')h=row(l,l.n,l.ph,l.fr+' → '+l.id,`<b>${t.lMv}</b> (${sn(l.s)?.[0]||''})`,[g,l.t0?t.dSince+' '+hm(l.t0):''].filter(Boolean).join(' · '));
+    else if(l.k==='wl'){
+      const what=l.a==='add'?t.lAdd:l.a==='seat'?t.lSeat:l.a==='send'?t.lSend(t.msgs[l.m]?.[0]||''):l.a==='remove'?t.lRemove:t.lCancel;
+      h=row(l,l.name,l.ph,l.tb,what,[g,l.a==='add'&&l.min?t.cMin+': '+t.mins(l.min):''].filter(Boolean).join(' · '));
+    }else h=row(l,l.n,l.ph,l.id,`${sn(l.f)?.[0]||''} → ${sn(l.to)?.[0]||''}`,g);
+    return {l,h};
+  });
+  return (q?rows.filter(r=>logMatch(r.l,r.h,q)):rows).slice(0,300).map(r=>r.h).join('')||`<tr><td colspan="6" class="empty">${q?t.actNone:t.noLog}</td></tr>`;
+}
+function drawLog(){if(sheet==='act'&&$('logl'))$('logl').innerHTML=logRows()}
 
 function sentTxt(w){const s=w.sent&&w.sent[w.sent.length-1];return s?`<div class="sent">${T().sentLbl(T().msgs[s.m][0],hm(s.at))}</div>`:''}
 function renderSheet(){
   const t=T(),el=$('sheet');
-  el.className='sheet'+(sheet==='act'?' sm':sheet==='new'?' nw':'');
+  el.className='sheet'+(sheet==='new'?' nw':'');
+  if(sheet==='bk'){renderBk();return}
+  if(sheet==='sec'){renderSec();return}
   if(sheet==='act'){
     el.innerHTML=`<div class="shd"><h2 id="sTitle">${t.log}</h2><span class="sp"></span><button class="ib" data-close aria-label="${t.close}">✕</button></div>
     <input id="actq" class="sq" type="search" autocomplete="off" placeholder="${t.actQ}" aria-label="${t.actQ}" value="${esc(actQ)}">
     <p class="empty" style="font-size:13px;margin:6px 0 10px">${t.actSort}</p>
-    <ul class="log" id="logl"></ul>`;
+    <div style="overflow-x:auto"><table class="wlt"><thead><tr><th>${t.lcCust}</th><th>${t.lcPhone}</th><th>${t.lcTbl}</th><th>${t.lcAct}</th><th>${t.lcTime}</th><th>${t.lcNote}</th></tr></thead><tbody id="logl"></tbody></table></div>`;
     drawLog();return;
   }
   if(sheet==='wl'){
@@ -812,7 +1006,7 @@ function renderSheet(){
         <div class="prev w">${t.nPrev}: <b id="nPrev">${callAt?hm(callAt):'--:--'}</b><br><span class="empty" style="font-size:12px">${t.nPrevNote}</span></div>
       </div>
       <div class="rf" id="kb">
-        <div class="kl">${AL.map(c=>`<button class="k kc" data-k="${c}">${c}</button>`).join('')}</div>
+        <div class="kl">${qwKb('k')}</div>
         <div class="kr"><button class="k" data-k=" ">${t.kSp}</button><button class="k" data-k="del">⌫ ${t.kDl}</button></div>
         <div class="kbot">
           <div class="kn">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button class="k kd${n===0?' z':''}" data-k="${n}">${n}</button>`).join('')}<button class="k z2" data-k="del">⌫ ${t.kDl}</button></div>
@@ -860,6 +1054,7 @@ function memCheck(){
     .finally(()=>clearTimeout(to));
 }
 const memBadge=w=>w.mem?`<span class="mb">★${w.mem.tier?' '+esc(w.mem.tier):''}</span>`:'';
+const QW=['qwertyuiop','asdfghjkl','zxcvbnm'],qwKb=a=>QW.map((r,i)=>`<div class="kq r${i+1}">${r.split('').map(c=>`<button class="k kc" data-${a}="${c}">${c}</button>`).join('')}</div>`).join('');
 const NF=['phone','name','g','min'],NID={phone:'nPhone',name:'nName',g:'nG',min:'nMin'},NMAX={phone:11,name:40,g:2,min:3};
 function syncKeys(){
   const kb=$('kb');if(!kb||!nf)return;const a=nf.act||'phone',nm=a==='name';
@@ -892,7 +1087,7 @@ function submitNew(){
   if(Object.values(nf.err).some(Boolean)){renderSheet();const k=['phone','name','g','min'].find(k=>nf.err[k]);$({phone:'nPhone',name:'nName',g:'nG',min:'nMin'}[k])?.focus();return}
   const at=now(),w={id:at.toString(36)+Math.random().toString(36).slice(2,6),phone:nf.phone.trim(),name:nf.name.trim(),g,min:m,at,callAt:at+m*60000,nt:false,sent:[]};
   if(nf.mem&&nf.mem.st==='found')w.mem={id:nf.mem.id,tier:nf.mem.tier||null};
-  D.wl.push(w);D.log.unshift({k:'wl',a:'add',name:w.name,g:w.g,at});D.sample=false;save();drawWlBtn();
+  D.wl.push(w);D.log.unshift({k:'wl',a:'add',name:w.name,ph:w.phone,min:w.min,g:w.g,at});D.sample=false;save();drawWlBtn();
   toast(T().wAdded(w.name),true);
   if(sheetFrom==='wl'){sheet='wl';wlTab='wait';nf=null;renderSheet()}else closeSheet();
 }
@@ -923,13 +1118,29 @@ function openReset(){
 function doReset(){
   const L1=ACT().filter(t=>D.st[t.id].s!=='clean'),at=now(),all={};
   L1.forEach(t=>{all[t.id]={...D.st[t.id]};D.st[t.id]={s:'clean',t:at,g:0,n:'',rt:''}});
-  if(L1.length){undoS.push({all,at});undoS=undoS.slice(-30);D.log.unshift({k:'rs',n:L1.length,at});D.log=D.log.slice(0,200);D.sample=false;save();drawAll()}
-  closeMini();toast(T().rsDone,!L1.length);
+  const wl={wl:D.wl,wlSv:D.wlSv,wlRm:D.wlRm||[],bk:D.bk||{},sec:D.sec||[],ev:D.svEv||[]},m=wl.wl.length+wl.wlSv.length+wl.wlRm.length+Object.keys(wl.bk).length+wl.sec.length+wl.ev.length,ch=L1.length+m>0;
+  if(ch){D.wl=[];D.wlSv=[];D.wlRm=[];D.bk={};if((D.sec||[]).length)(D.svLog=D.svLog||[]).unshift({k:'rs',name:'',tb:[],n:D.sec.length,at});D.sec=[];D.svEv=[];undoS.push({all,at,wl});undoS=undoS.slice(-30);D.log.unshift({k:'rs',n:L1.length,m,at});D.log=D.log.slice(0,200);D.sample=false;save();drawAll()}
+  closeMini();toast(T().rsDone,!ch);
 }
 function renderMini(){
+  if(mini.kind==='bkg'){renderBkg();return}
   if(mini.kind==='rs'){
     const t=T(),n=ACT().filter(x=>D.st[x.id].s!=='clean').length;
-    $('mini').innerHTML=`<h3 id="mTitle">${t.rsQ}</h3><p class="empty" style="font-size:15px;color:var(--ink)">${t.rsTxt(n)}</p><div class="foot"><button data-mno>No</button><button class="danger2" data-mrs>Yes</button></div>`;
+    $('mini').innerHTML=`<h3 id="mTitle">${t.rsQ}</h3><p class="empty" style="font-size:15px;color:var(--ink)">${t.rsTxt(n)}</p><p class="empty" style="margin-top:8px;color:var(--r);font-weight:600">${t.rsWl(D.wl.length,D.wlSv.length,(D.wlRm||[]).length,Object.keys(D.bk||{}).length)}${(D.sec||[]).length?`<br>${t.rsSec((D.sec||[]).length)}`:''}</p><div class="foot"><button data-mno>No</button><button class="danger2" data-mrs>Yes</button></div>`;
+    return;
+  }
+  if(mini.kind==='dv'){
+    const t=T(),inp='display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px;font:700 22px Inter,system-ui,sans-serif;border:1px solid var(--line);border-radius:10px;background:var(--paper)';
+    if(mini.step==='pw'){
+      $('mini').innerHTML=`<h3 id="mTitle">${t.dvPwT}</h3><label style="display:block;margin-top:12px;font-weight:700">${t.dvPwL}<input id="dvp" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" style="${inp}"></label><p id="dverr" hidden style="color:var(--r);font-weight:600;margin:8px 0 0">${t.dvPwErr}</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="pb pri" data-dvpw style="min-height:48px;padding:0 22px">${t.dvOk}</button><button class="pb" data-mno style="min-height:48px">${t.cancel}</button></div>`;
+    }else{
+      $('mini').innerHTML=`<h3 id="mTitle">${t.dvT}</h3><p class="empty" style="font-size:15px;color:var(--ink)">${t.dvNote}</p><label style="display:block;margin-top:12px;font-weight:700">${t.dvT}<input id="dvn" type="text" maxlength="20" autocomplete="off" placeholder="${t.dvPh}" value="${esc(logDev())}" style="${inp}"></label><label style="display:block;margin-top:12px;font-weight:700">${t.dvNew}<input id="dvq" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="new-password" style="${inp}"></label><p id="dverr" hidden style="color:var(--r);font-weight:600;margin:8px 0 0">${t.dvNewErr}</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="pb pri" data-dvsave style="min-height:48px;padding:0 22px">${t.save}</button><button class="pb" data-mno style="min-height:48px">${t.cancel}</button></div>`;
+    }
+    return;
+  }
+  if(mini.kind==='lg'){
+    const t=T();
+    $('mini').innerHTML=`<h3 id="mTitle">${t.lgQ}</h3><p class="empty" style="font-size:15px;color:var(--ink)">${t.lgTxt}</p><label style="display:block;margin-top:12px;font-weight:700">${t.lgLbl}<input id="mlv" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" value="${D.long>0?D.long:''}" style="display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px;font:700 22px Inter,system-ui,sans-serif;border:1px solid var(--line);border-radius:10px"></label><p id="mlerr" hidden style="color:var(--r);font-weight:600;margin:8px 0 0">${t.lgErr}</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="pb pri" data-mlsave style="min-height:48px;padding:0 22px">${t.save}</button><button class="pb" data-mno style="min-height:48px">${t.cancel}</button>${D.long>0?`<button class="pb" data-mlclr style="min-height:48px;margin-left:auto">${t.lgClr}</button>`:''}</div>`;
     return;
   }
   if(mini.kind==='z4'){
@@ -940,7 +1151,7 @@ function renderMini(){
   const t=T(),w=D.wl.find(x=>x.id===mini.id);if(!w){closeMini();return}
   const who=`<p class="who"><b>${esc(w.name)}</b> · ${esc(w.phone)} · ${w.g} ${t.guestUnit}</p>`;
   if(mini.kind==='rm'){
-    $('mini').innerHTML=`<h3 id="mTitle">${t.rmQ}</h3>${who}<p class="empty">${t.rmTxt}</p><div class="foot"><button data-mno>${t.cancel}</button><button class="danger2" data-mrm>${t.rmOk}</button></div>`;
+    $('mini').innerHTML=`<h3 id="mTitle">${t.rmQ}</h3>${who}<p class="empty">${t.rmTxt}${w.tb?' '+t.rmFree(w.tb):''}</p><div class="foot"><button data-mno>${t.cancel}</button><button class="danger2" data-mrm>${t.rmOk}</button></div>`;
   }else{
     $('mini').innerHTML=`<h3 id="mTitle">${t.sendTitle}</h3>${who}<fieldset class="msgs"><legend>${t.sendPick}</legend>${MSG.map(k=>`<label class="msg${mini.m===k?' on':''}"><input type="radio" name="msg" value="${k}" ${mini.m===k?'checked':''}><span><b>${t.msgs[k][0]}</b>${t.msgs[k][1]}</span></label>`).join('')}</fieldset><p class="empty" style="font-size:12px;margin-top:8px">${t.sendNote}</p><div class="foot"><button data-mno>${t.cancel}</button><button id="msend" class="pri2" data-msend ${mini.m?'':'disabled'}>${t.sendBtn}</button></div>`;
   }
@@ -948,28 +1159,414 @@ function renderMini(){
 function doRemove(){
   const i=D.wl.findIndex(w=>w.id===mini.id);if(i<0){closeMini();return}
   const w=D.wl.splice(i,1)[0];w.rmAt=now();
+  if(w.tb&&D.st[w.tb]&&D.st[w.tb].s==='reserved'&&D.st[w.tb].wl===w.id){setStatus(w.tb,'clean',{});undoS.pop();$('undo').disabled=!undoS.length}
   if(!Array.isArray(D.wlRm))D.wlRm=[];D.wlRm.unshift(w);D.wlRm=D.wlRm.slice(0,300);
-  D.log.unshift({k:'wl',a:'remove',name:w.name,g:w.g,at:w.rmAt});save();drawWlBtn();
+  D.log.unshift({k:'wl',a:'remove',name:w.name,ph:w.phone,tb:w.tb||'',g:w.g,at:w.rmAt});save();drawWlBtn();
   closeMini();renderSheet();toast(T().wRemoved(w.name),true);
 }
 function doSend(){
   if(!mini.m)return;
   const w=D.wl.find(x=>x.id===mini.id);if(!w){closeMini();return}
   const at=now();(w.sent=w.sent||[]).push({m:mini.m,at});
-  D.log.unshift({k:'wl',a:'send',m:mini.m,name:w.name,g:w.g,at});save();
+  D.log.unshift({k:'wl',a:'send',m:mini.m,name:w.name,ph:w.phone,tb:w.tb||'',g:w.g,at});save();
   closeMini();renderSheet();toast(T().wSent(w.name),true);
 }
 $('scrim3').addEventListener('click',e=>{
   if(e.target===$('scrim3')||e.target.closest('[data-mno]')){closeMini();return}
   if(e.target.closest('[data-mz4]')){doZ4();return}
+  if(e.target.closest('[data-mlsave]')){doLong(false);return}
+  if(e.target.closest('[data-dvpw]')){dvPw();return}
+  if(e.target.closest('[data-dvsave]')){dvSave();return}
+  if(e.target.closest('[data-mlclr]')){doLong(true);return}
   if(e.target.closest('[data-mrs]')){doReset();return}
   if(e.target.closest('[data-mrm]')){doRemove();return}
   if(e.target.closest('[data-msend]')){doSend();return}
 });
 $('scrim3').addEventListener('change',e=>{if(e.target.name==='msg'&&mini){mini.m=e.target.value;$('mini').querySelectorAll('.msg').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));$('msend').disabled=false}});
 
-$('actb').addEventListener('click',()=>openSheet('act'));
+
 $('rsb').addEventListener('click',openReset);
+$('scrim3').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mlv'){e.preventDefault();doLong(false)}});
+$('scrim3').addEventListener('input',e=>{if(e.target.id==='mlv'){e.target.value=e.target.value.replace(/\D/g,'').slice(0,3);$('mlerr').hidden=true}});
+/* ---------- Đặt trước Day 1 (20/12), nguồn: sheet VIETNAM_Friend_and_Family, cột A/D/I/E ---------- */
+const LONGK='Trần Hoàng Long - chồng; Trần Ngọc Tuệ Nhi - con; Lê Thị Dung - mẹ; Võ Thị Mỹ Nhung - chị; Nguyễn Quốc Dũng - anh; Nguyễn Võ Hoàng Đăng - cháu; Nguyễn Võ Trọng Kiên - cháu; Võ Thị Bích Phượng - em gái',TVKL='Đặng Dương Khánh Vân (phòng training); Huỳnh Thị Minh Loan (vợ); Tống Huỳnh Như Quân (con); Tống Văn Khánh Quân (con)',ERIC='Nguyễn Thành Kỳ; Nguyễn Phước Hiếu; Trần Khánh Đạt; Phó Đức Hoàng';
+const BK=[
+['17:00','Hồ Minh Hưng',2,'Em trai'],['17:00','Trần Phú Tuấn',3,'Vũ Hoàng Phi; Nguyễn Hoàng Long'],
+['17:15','Nguyễn Thị Tuyết Nhung',4,'7 khách đi cùng'],['17:15','Nguyễn Thị Tuyết Nhung',2,'3 khách đi cùng'],['17:15','Nguyễn Thị Tuyết Nhung',2,'7 khách đi cùng'],['17:15','Nguyễn Thị Tuyết Nhung',1,'3 khách đi cùng'],['17:15','Nguyễn Thị Tuyết Nhung',2,'7 khách đi cùng'],
+['17:30','Trần Thị Ngọc Thúy',2,'1 khách (chồng)'],['17:30','Mai Bích Phượng (Jolie)',4,''],
+['17:45','Tô Quốc Vĩ',2,'3 khách đi cùng'],['17:45','Lư Thái Anh',4,'Con trai, ba, má, chị gái, em gái'],['17:45','Tô Quốc Vĩ',2,'3 khách đi cùng'],['17:45','Lư Thái Anh',2,'Con trai, ba, má, chị gái, em gái'],
+['18:00','Đặng Minh Trí',2,'Huỳnh Ngọc Anh'],['18:00','Lê Phát Vinh',1,''],['18:00','Nguyễn Thị Mỹ Hòa',3,'Trần Thị Quế An; Trần Thị Mỹ Dung'],['18:00','Nguyễn Ngọc Ẩn',4,'Nguyễn Vũ Linh Phương (vợ); Nguyễn Ngọc Xuân Thủy (con); Nguyễn Ngọc Trâm Anh (con)'],
+['18:15','Mai Tiến Dũng',3,'Nguyễn Bích Thủy; Nguyễn Thu Quyên (intern MKT TRH)'],['18:15','Trần Cẩm Nguyên (Eric)',2,ERIC],['18:15','Trần Cẩm Nguyên (Eric)',2,ERIC],['18:15','Trần Cẩm Nguyên (Eric)',1,ERIC],
+['18:30','Nguyễn Thị Ngân Thanh',2,'Nguyễn Đức Thắng - cháu trai; Nguyễn Cao Trúc Duyên - cháu gái'],['18:30','Nguyễn Bảo Chi',2,'Trần Văn Trung - Giám đốc Công ty Thiết kế - Xây dựng Gia Trần'],['18:30','Nguyễn Bảo Chi',3,'Võ Kim Vi - mẹ; Thân Trọng Minh Quân - con trai; Nguyễn Bảo Trân - Giám đốc Nhân sự Cty Bonchon Viet Nam'],
+['18:45','Nguyễn Thị Ngân Thanh',4,'Lê Hoàng Phúc - Trưởng phòng thí nghiệm Công ty Masan; Vũ Đình Trung - Giám sát công trình công ty Becamex; Ao Thuỳ Dung - Kế Toán Trưởng CTCP Khoáng sản Sài Gòn'],['18:45','Trần Thị Kim Trang',4,'Nguyễn Thanh Quí (em trai)'],['18:45','Tống Văn Khánh Long',2,TVKL],['18:45','Tống Văn Khánh Long',3,TVKL],
+['19:00','Đặng Nguyễn Phương Thảo',2,'Bạn'],['19:00','Vũ Vinh Nam',2,'Hương (vợ)'],['19:00','Đỗ Thị Thanh Thúy',4,'3 khách đi cùng'],['19:00','Nguyễn Thị Bích Ni',4,'Quách Thị Như Huỳnh; Trần Thị Trinh; Trần Thái Sơn'],
+['19:15','Võ Thị Ánh Tuyết',2,LONGK],['19:15','Võ Thị Ánh Tuyết',3,LONGK],['19:15','Võ Thị Ánh Tuyết',2,LONGK],['19:15','Võ Thị Ánh Tuyết',2,LONGK],
+['19:30','Tống Văn Khánh Long',4,''],['19:30','Trương Ngọc Vinh',2,'5 khách đi cùng'],['19:30','C Hà (Viện Kiểm Sát) - Bạn Anh Đông',2,'1 khách đi cùng'],['19:30','Tống Văn Khánh Long',4,''],['19:30','Thái Anh',2,''],['19:30','A Duy GYM - Bạn a Đông',2,'Anh Duy + bạn'],['19:30','Trương Ngọc Vinh',4,'5 khách đi cùng'],['19:30','Viễn Phương',4,'4 khách'],
+['19:45','Anh Vinh',2,''],['19:45','Viễn Phương',2,'2 khách'],['19:45','Tống Văn Khánh Long',3,'3 khách'],['19:45','Viễn Phương',2,'2 khách'],['19:45','Thái Anh',3,''],['19:45','Viễn Phương',2,'2 khách'],['19:45','A Hùng - bạn a Đông',4,'4 khách'],['19:45','Tú Anh',2,'1 khách']
+];
+const BK1N=BK.length;
+const OLD2=Array.of(...(()=>{const M='Mai Bích Phượng (Jolie)',N='Nguyễn Thị Tuyết Nhung',T='Trương Bưu Thạch',TA=' · Tách từ đoàn 40 khách khung 6:00',G='Nhà hàng/OPS/Đối tác – nhóm ',NG=' · Ghép ',D='; Dời từ 5:00 → 4:15 (khung 5:00 chỉ có 1 dòng 4 người)',KT='1. Nguyễn Thị Kiều Trinh 2. Nguyễn Hoàng Tường Duy 3. Lê Anh Thư 4. Nguyễn Thị Mỹ Duyên',TH='Nguyễn Thị Thuý Nga',AE='Đối tác Aeon Mall (5 khách) – 6 khách – 7:30 pm',sw=([t,r,g,n])=>{if(!n||n==='Team dự án'||r==='Hoàng Viễn Đông'||r==='Đặng Đoàn Thi Thảo'||r==='Tống Thị Thu Thảo'||r.startsWith('Nguyễn Văn Cư'))return [t,r,g,n];if(n.includes(' · Tống Văn Khánh Long'))return [t,'Tống Văn Khánh Long',g,r+'; '+n.split(' · ')[0]];const i=n.indexOf(' · '),e=i<0?n:n.slice(0,i),h=i<0?'':n.slice(i+3);return [t,e,g,[r,h].filter(Boolean).join(' · ')]};return [
+['12:00','Zoom Event (Ageny)',2,M],['12:00','Zoom Event (Agency)',2,M],['12:00','Zoom Event (Agency)',2,M],['12:00','Zoom Event (Agency)',2,M],
+['12:00','Bạn anh Đông',4,'Mr David (bạn anh Đông) · Tổng 4 khách => dư 1 slot'],['12:00','Nguyễn Thoại Đăng Quang',2,'Vũ Phan Quang Đạo'],['12:00','Nguyễn Quốc Dũng',2,'Võ Như Lân'],
+['12:15','Zoom Event (Agency)',2,M+' · Dời từ 12:00 → 12:15 (khung 12:00 chỉ có 6 dòng 2 người)'],['12:15','Team leasing (6 khách)',3,N+NG+'2 dòng – đoàn 7 khách (2/2)'],['12:15','Đặng Đoàn Thi Thảo',2,'Lâm Tuấn Huy'],
+['12:15','Hoàng Viễn Đông',2,'Ba Mẹ a Đông (tổng 5 người)'],['12:15','Hoàng Viễn Đông',2,'Ba Mẹ a Đông (tổng 5 người)'],['12:15','Team leasing (6 khách)',4,N+NG+'2 dòng – đoàn 7 khách (1/2)'],
+['12:30','Ban Quản Lý Vincom Retail',2,M+NG+'3 dòng – đoàn 8 khách (2/3)'],['12:30','Ban Quản Lý Vincom Retail',2,M+NG+'3 dòng – đoàn 8 khách (3/3)'],['12:30','Hà Kiểu Trinh',2,M],
+['12:30','Chị Thảo Nguyên',2,'Team dự án'],['12:30','Ban Quản Lý Vincom Retail',4,M+NG+'3 dòng – đoàn 8 khách (1/3)'],['12:30','Chị Thảo Nguyên',2,'Team dự án'],['12:45','Chị Thảo Nguyên',2,'Team dự án'],
+['16:00',G+'1',2,T+TA],['16:00',G+'2',4,T+TA],['16:00',G+'3',4,T+TA],
+['16:15','Laztug agency',2,M+NG+'3 dòng – đoàn 7 khách (2/3)'+D],['16:15','Laztug agency',2,M+NG+'3 dòng – đoàn 7 khách (3/3)'+D],['16:15',G+'4',2,T+TA],['16:15','Laztug agency',3,M+NG+'3 dòng – đoàn 7 khách (1/3)'+D],
+['16:30','Nguyễn Văn Cư (Training)',1,'Thực tế 1 khách / B=2: dư 1 ghế'],['16:30',G+'5',2,T+TA],['16:30',G+'6',4,T+TA],['16:30',G+'7',4,T+TA],
+['17:00',G+'8',4,T+TA],['17:30',G+'9',4,T+TA],['17:30','Đối tác Hadilao (3 khách)',4,'Nguyễn Bảo Chi'],['17:30','Mr. Truong Thanh Nhan',2,M],
+['17:45',G+'10',2,T+TA],['17:45',G+'11',4,T+TA],['17:45',G+'12',4,T+TA],
+['18:00','5 khách đi cùng',4,TH+NG+'2 dòng – đoàn 6 khách (1/2)'],['18:00','Khưu Thị Huyền Thuý',2,'Khưu Thị Minh Tâm'],['18:00',KT,4,'Nguyễn Văn Hậu Giang'+NG+'2 dòng – đoàn 5 khách (1/2)'],['18:00','Bùi Lê Bình',2,'Đỗ Thị Ngọc Duyên'],
+['18:00','5 khách đi cùng',2,TH+NG+'2 dòng – đoàn 6 khách (2/2)'],['18:00','1 khách đi cùng',2,'Phạm Thị Ngọc'],['18:00','Trần Điệp Kim Chân (vợ)',2,'Phạm Tuấn Kiệt'],
+['18:00','Nguyễn Tiên Tiến (Founder Peach Consultant & AAU Academy); Nguyễn Thị Thu Hương (HR Director Cửu Vân Long)',3,'Tống Văn Khánh Long'],['18:00',KT,1,'Nguyễn Văn Hậu Giang'+NG+'2 dòng – đoàn 5 khách (2/2); Thực tế 5 khách / B=6: dư 1 ghế'],
+['18:00','Tống Thị Thu Thảo',2,'Trần Thị Kim Huệ'],['18:00','Hoàng Viễn Đông',2,'Anh Huấn - Bạn anh Đông · 1 khách đi cùng'],['18:00','Hoàng Viễn Đông',2,'Phú đang book cho a Đông'],
+['18:00','Hoàng Viễn Đông',2,AE+' · '+N+' · Không có khung 7:30 trong template → ghi riêng, không tính vào tổng; cần OPS xác nhận -> chuyển khung 6:00'],['18:00','Hoàng Viễn Đông',2,AE],['18:00','Hoàng Viễn Đông',2,AE],
+['18:00','Ms Nguyễn Thị Trà My - MKT Manager Popeyes & Burger Kings',4,'Ms Bùi Hồng Gấm - Business Unit Manager Golden Gate; Mr Phạm Minh Chí - Head of business Shake Shack; Nguyễn Tường Huân - Training & Development Director TalentViet-CC1 Holdings · Tống Văn Khánh Long'],['18:00','Hoàng Viễn Đông',4,'A Sơn - Bạn a Đông']
+].map(sw)})());
+/* mapping cũ (ghi chú = cột H, đại diện = cột D, khách = cột B)
+const NEW2=[
+['12:00','Chưa có tên',2,''],['12:00','Chưa có tên',2,''],['12:00','Chưa có tên',2,''],['12:00','Chưa có tên',2,''],['12:00','Chưa có tên',3,'Tổng 4 khách => dư 1 slot'],['12:00','Chưa có tên',2,''],
+['12:00','Chưa có tên',2,''],['12:15','Chưa có tên',2,'Dời từ 12:00 → 12:15 (khung 12:00 chỉ có 6 dòng 2 người)'],['12:15','Chưa có tên',3,'Ghép 2 dòng – đoàn 7 khách (2/2)'],
+['12:15','Chưa có tên',2,''],['12:15','Chưa có tên',2,''],['12:15','Chưa có tên',2,''],['12:15','Chưa có tên',4,'Ghép 2 dòng – đoàn 7 khách (1/2)'],
+['12:30','Chưa có tên',2,'Ghép 3 dòng – đoàn 8 khách (2/3)'],['12:30','Chưa có tên',2,'Ghép 3 dòng – đoàn 8 khách (3/3)'],['12:30','Chưa có tên',2,''],['12:30','Chưa có tên',2,''],
+['12:30','Chưa có tên',4,'Ghép 3 dòng – đoàn 8 khách (1/3)'],['12:30','Chưa có tên',2,''],['12:45','Chưa có tên',4,''],['12:45','Chưa có tên',4,''],['12:45','Chưa có tên',4,''],
+['12:45','Chưa có tên',4,''],['12:45','Chưa có tên',2,''],['12:45','Chưa có tên',2,''],['13:30','Chưa có tên',2,''],['13:30','Chưa có tên',4,''],['13:30','Chưa có tên',2,''],
+['13:30','Chưa có tên',2,''],['13:30','Chưa có tên',3,''],['13:30','Chưa có tên',4,''],['13:45','Chưa có tên',4,''],['13:45','Chưa có tên',2,''],['13:45','Chưa có tên',4,''],
+['13:45','Chưa có tên',2,''],['13:45','Chưa có tên',3,''],['13:45','Chưa có tên',2,''],['13:45','Chưa có tên',2,''],
+['16:00','Zoom Event (Agency)',3,'Mai Bích Phượng (Jolie) · Tách từ đoàn 40 khách khung 6:00'],['16:00','Seeding team (Agency)',4,'Mai Bích Phượng (Jolie) · Tách từ đoàn 40 khách khung 6:00'],
+['16:00','Chưa có tên',2,''],['16:00','Chưa có tên',2,''],['16:00','Nhà hàng/OPS/Đối tác – nhóm 3',4,'Trương Bưu Thạch · Tách từ đoàn 40 khách khung 6:00'],
+['16:00','Nguyễn Thoại Đăng Quang',3,'Vũ Phan Quang Đạo; Lâm Tuấn Huy'],['16:00','Chưa có tên',2,''],
+['16:15','Laztug agency',2,'Mai Bích Phượng (Jolie) · Ghép 3 dòng – đoàn 7 khách (2/3); Dời từ 5:00 → 4:15 (khung 5:00 chỉ có 1 dòng 4 người)'],
+['16:15','Laztug agency',2,'Mai Bích Phượng (Jolie) · Ghép 3 dòng – đoàn 7 khách (3/3); Dời từ 5:00 → 4:15 (khung 5:00 chỉ có 1 dòng 4 người)'],
+['16:15','Nhà hàng/OPS/Đối tác – nhóm 4',2,'Trương Bưu Thạch · Tách từ đoàn 40 khách khung 6:00'],
+['16:15','Laztug agency',3,'Mai Bích Phượng (Jolie) · Ghép 3 dòng – đoàn 7 khách (1/3); Dời từ 5:00 → 4:15 (khung 5:00 chỉ có 1 dòng 4 người)'],['16:15','Chưa có tên',2,''],
+['16:15','Chưa có tên',2,''],['16:30','Nguyễn Văn Cư (Training)',2,'Thực tế 1 khách / B=2: dư 1 ghế'],['16:30','Nhà hàng/OPS/Đối tác – nhóm 5',2,'Trương Bưu Thạch · Tách từ đoàn 40 khách khung 6:00'],
+['16:30','Nhà hàng/OPS/Đối tác – nhóm 6',4,'Trương Bưu Thạch · Tách từ đoàn 40 khách khung 6:00'],['16:30','Nhà hàng/OPS/Đối tác – nhóm 7',4,'Trương Bưu Thạch · Tách từ đoàn 40 khách khung 6:00'],
+['16:30','Nguyễn Quốc Dũng',2,'Võ Như Lân'],['16:30','Chưa có tên',2,''],['16:30','Chưa có tên',2,''],['16:30','Chị Thảo Nguyên',2,'Team dự án'],['16:30','Chị Thảo Nguyên',2,'Team dự án'],
+['16:30','Chị Thảo Nguyên',2,'Team dự án'],['17:00','Nhà hàng/OPS/Đối tác – nhóm 8',4,'Trương Bưu Thạch · Tách từ đoàn 40 khách khung 6:00'],
+['17:30','Nhà hàng/OPS/Đối tác – nhóm 9',4,'Trương Bưu Thạch · Tách từ đoàn 40 khách khung 6:00'],['17:30','Chưa có tên',4,''],['17:30','Đối tác Hadilao (3 khách)',4,'Nguyễn Bảo Chi'],
+['17:30','Mr. Truong Thanh Nhan',2,'Mai Bích Phượng (Jolie)'],['17:45','Chưa có tên',2,'Tách từ đoàn 40 khách khung 6:00'],['17:45','Vũ Thành Nam (SOL)',2,''],
+['17:45','Chưa có tên',4,'Tách từ đoàn 40 khách khung 6:00'],['17:45','Chưa có tên',4,'Tách từ đoàn 40 khách khung 6:00'],['17:45','Chưa có tên',2,''],['17:45','Chưa có tên',2,''],
+['17:45','Chưa có tên',2,''],['18:00','5 khách đi cùng',4,'Nguyễn Thị Thuý Nga · Ghép 2 dòng – đoàn 6 khách (1/2)'],['18:00','Khưu Thị Huyền Thuý',2,'Khưu Thị Minh Tâm'],
+['18:00','1. Nguyễn Thị Kiều Trinh 2. Nguyễn Hoàng Tường Duy 3. Lê Anh Thư 4. Nguyễn Thị Mỹ Duyên',4,'Nguyễn Văn Hậu Giang · Ghép 2 dòng – đoàn 5 khách (1/2)'],
+['18:00','Bùi Lê Bình',2,'Đỗ Thị Ngọc Duyên'],['18:00','5 khách đi cùng',2,'Nguyễn Thị Thuý Nga · Ghép 2 dòng – đoàn 6 khách (2/2)'],['18:00','1 khách đi cùng',2,'Phạm Thị Ngọc'],
+['18:00','Trần Điệp Kim Chân (vợ)',2,'Phạm Tuấn Kiệt'],['18:00','Nguyễn Tiên Tiến (Founder Peach Consultant & AAU Academy); Nguyễn Thị Thu Hương (HR Director Cửu Vân Long)',3,'Tống Văn Khánh Long'],
+['18:00','1. Nguyễn Thị Kiều Trinh 2. Nguyễn Hoàng Tường Duy 3. Lê Anh Thư 4. Nguyễn Thị Mỹ Duyên',2,'Nguyễn Văn Hậu Giang · Ghép 2 dòng – đoàn 5 khách (2/2); Thực tế 5 khách / B=6: dư 1 ghế'],
+['18:00','Tống Thị Thu Thảo',2,'Trần Thị Kim Huệ'],['18:00','1 khách đi cùng',2,'Anh Huấn - Bạn anh Đông'],['18:00','Bạn a Đông',4,'Mr David (bạn anh Đông)'],
+['18:00','Đối tác Aeon Mall (5 khách) – 6 khách – 7:30 pm',3,'Nguyễn Thị Tuyết Nhung · Không có khung 7:30 trong template → ghi riêng, không tính vào tổng; cần OPS xác nhận -> chuyển khung 6:00'],
+['18:00','Đối tác Aeon Mall (5 khách) – 6 khách – 7:30 pm',3,''],['18:00','Đối tác Aeon Mall (5 khách) – 6 khách – 7:30 pm',3,''],
+['18:00','Ms Nguyễn Thị Trà My - MKT Manager Popeyes & Burger Kings',4,'Ms Bùi Hồng Gấm - Business Unit Manager Golden Gate; Mr Phạm Minh Chí - Head of business Shake Shack; Nguyễn Tường Huân - Training & Development Director TalentViet-CC1 Holdings'],
+['18:00','A Sơn - Bạn a Đông',4,''],['18:00','Ba Mẹ a Đông (tổng 5 người)',2,''],['18:00','Ba Mẹ a Đông (tổng 5 người)',3,''],
+];*/
+const NEW2=[
+['12:00','Chưa có tên',2,''],['12:00','Chưa có tên',2,''],['12:00','Chưa có tên',2,''],['12:00','Chưa có tên',2,''],['12:00','Chưa có tên',3,''],['12:00','Chưa có tên',2,''],
+['12:00','Chưa có tên',2,''],['12:15','Chưa có tên',2,''],['12:15','Chưa có tên',3,''],['12:15','Chưa có tên',2,''],['12:15','Chưa có tên',2,''],['12:15','Chưa có tên',2,''],
+['12:15','Chưa có tên',4,''],['12:30','Chưa có tên',2,''],['12:30','Chưa có tên',2,''],['12:30','Chưa có tên',2,''],['12:30','Chưa có tên',2,''],['12:30','Chưa có tên',4,''],
+['12:30','Chưa có tên',2,''],['12:45','Chưa có tên',4,''],['12:45','Chưa có tên',4,''],['12:45','Chưa có tên',4,''],['12:45','Chưa có tên',4,''],['12:45','Chưa có tên',2,''],
+['12:45','Chưa có tên',2,''],['13:30','Chưa có tên',2,''],['13:30','Chưa có tên',4,''],['13:30','Chưa có tên',2,''],['13:30','Chưa có tên',2,''],['13:30','Chưa có tên',3,''],
+['13:30','Chưa có tên',4,''],['13:45','Chưa có tên',4,''],['13:45','Chưa có tên',2,''],['13:45','Chưa có tên',4,''],['13:45','Chưa có tên',2,''],['13:45','Chưa có tên',3,''],
+['13:45','Chưa có tên',2,''],['13:45','Chưa có tên',2,''],['16:00','Mai Bích Phượng (Jolie)',2,'Zoom Event (Agency)'],['16:00','Mai Bích Phượng (Jolie)',4,'Seeding team (Agency)'],
+['16:00','Chưa có tên',2,''],['16:00','Chưa có tên',2,''],['16:00','Trương Bưu Thạch',4,'Nhà hàng/OPS/Đối tác – nhóm 3'],['16:00','Vũ Phan Quang Đạo; Lâm Tuấn Huy',3,'Nguyễn Thoại Đăng Quang'],
+['16:00','Chưa có tên',2,''],['16:15','Mai Bích Phượng (Jolie)',2,'Laztug agency'],['16:15','Mai Bích Phượng (Jolie)',2,'Laztug agency'],['16:15','Trương Bưu Thạch',2,'Nhà hàng/OPS/Đối tác – nhóm 4'],
+['16:15','Mai Bích Phượng (Jolie)',3,'Laztug agency'],['16:15','Chưa có tên',2,''],['16:15','Chưa có tên',2,''],['16:30','Nguyễn Văn Cư (Training)',1,'Nguyễn Văn Cư (Training)'],
+['16:30','Trương Bưu Thạch',2,'Nhà hàng/OPS/Đối tác – nhóm 5'],['16:30','Trương Bưu Thạch',4,'Nhà hàng/OPS/Đối tác – nhóm 6'],['16:30','Trương Bưu Thạch',4,'Nhà hàng/OPS/Đối tác – nhóm 7'],
+['16:30','Võ Như Lân',2,'Nguyễn Quốc Dũng'],['16:30','Chưa có tên',2,''],['16:30','Chưa có tên',2,''],['16:30','Chị Thảo Nguyên Team dự án',2,''],['16:30','Chị Thảo Nguyên Team dự án',2,''],
+['16:30','Chị Thảo Nguyên Team dự án',2,''],['17:00','Trương Bưu Thạch',4,'Nhà hàng/OPS/Đối tác – nhóm 8'],['17:30','Trương Bưu Thạch',4,'Nhà hàng/OPS/Đối tác – nhóm 9'],['17:30','Chưa có tên',4,''],
+['17:30','Nguyễn Bảo Chi',4,'Đối tác Hadilao (3 khách)'],['17:30','Mai Bích Phượng (Jolie)',2,'Mr. Truong Thanh Nhan'],['17:45','Chưa có tên',2,''],['17:45','Vũ Thành Nam (SOL)',2,'Vũ Thành Nam (SOL)'],
+['17:45','Chưa có tên',4,''],['17:45','Chưa có tên',4,''],['17:45','Chưa có tên',2,''],['17:45','Chưa có tên',2,''],['17:45','Chưa có tên',2,''],['18:00','Nguyễn Thị Thuý Nga',4,'5 khách đi cùng'],
+['18:00','Khưu Thị Minh Tâm',2,'Khưu Thị Huyền Thuý'],['18:00','Nguyễn Văn Hậu Giang',4,'1. Nguyễn Thị Kiều Trinh 2. Nguyễn Hoàng Tường Duy 3. Lê Anh Thư 4. Nguyễn Thị Mỹ Duyên'],
+['18:00','Đỗ Thị Ngọc Duyên',2,'Bùi Lê Bình'],['18:00','Nguyễn Thị Thuý Nga',2,'5 khách đi cùng'],['18:00','Phạm Thị Ngọc',2,'1 khách đi cùng'],['18:00','Phạm Tuấn Kiệt',2,'Trần Điệp Kim Chân (vợ)'],
+['18:00','Tống Văn Khánh Long',3,'Nguyễn Tiên Tiến (Founder Peach Consultant & AAU Academy); Nguyễn Thị Thu Hương (HR Director Cửu Vân Long)'],
+['18:00','Nguyễn Văn Hậu Giang',1,'1. Nguyễn Thị Kiều Trinh 2. Nguyễn Hoàng Tường Duy 3. Lê Anh Thư 4. Nguyễn Thị Mỹ Duyên'],['18:00','Trần Thị Kim Huệ',2,'Tống Thị Thu Thảo'],
+['18:00','Anh Huấn - Bạn anh Đông',2,'1 khách đi cùng'],['18:00','Mr David (bạn anh Đông)',4,'Bạn a Đông'],['18:00','Nguyễn Thị Tuyết Nhung',2,'Đối tác Aeon Mall (5 khách) – 6 khách – 7:30 pm'],
+['18:00','Đối tác Aeon Mall (5 khách) – 6 khách – 7:30 pm',2,'Đối tác Aeon Mall (5 khách) – 6 khách – 7:30 pm'],['18:00','Đối tác Aeon Mall (5 khách) – 6 khách – 7:30 pm',2,'Đối tác Aeon Mall (5 khách) – 6 khách – 7:30 pm'],
+['18:00','Tống Văn Khánh Long',4,'Ms Nguyễn Thị Trà My - MKT Manager Popeyes & Burger Kings; Ms Bùi Hồng Gấm - Business Unit Manager Golden Gate; Mr Phạm Minh Chí - Head of business Shake Shack; Nguyễn Tường Huân - Training & Development Director TalentViet-CC1 Holdings'],
+['18:00','A Sơn - Bạn a Đông',4,'A Sơn - Bạn a Đông'],['18:00','Ba Mẹ a Đông (tổng 5 người)',2,'Ba Mẹ a Đông (tổng 5 người)'],['18:00','Ba Mẹ a Đông (tổng 5 người)',3,'Ba Mẹ a Đông (tổng 5 người)'],
+];
+BK.push(...NEW2);
+BK.push(['17:00','A Hà bạn A Đông',2,'',1],['17:30','Vũ Thiện Bách',2,'',1]);
+let bkTab='all',bkDay=1;
+function renderBkOld(){
+  const t=T(),el=$('sheet'),hr=b=>b[0].slice(0,2);
+  const sum=s=>{const r=BK.filter(b=>s==='all'||hr(b)===s);return [r.length,r.reduce((a,b)=>a+b[2],0)]};
+  const lbl=s=>s==='all'?t.bkAll:`${s}:00–${+s+1}:00`;
+  const tabs=['all','17','18','19'].map(s=>`<button role="tab" data-bt="${s}" aria-selected="${bkTab===s}">${lbl(s)} (${sum(s)[0]})</button>`).join('');
+  const [n,g]=sum(bkTab),rows=BK.filter(b=>bkTab==='all'||hr(b)===bkTab);
+  el.innerHTML=`<div class="shd"><h2 id="sTitle">${t.bkTitle}</h2><span class="sp"></span><button class="ib" data-close aria-label="${t.close}">✕</button></div><div class="tabs" role="tablist">${tabs}</div><p class="empty" style="margin:0 0 8px">${t.bkSub(n,g)}</p><div style="overflow-x:auto"><table class="wlt"><thead><tr><th>${t.bkTime}</th><th>${t.bkRep}</th><th>${t.bkG}</th><th>${t.bkNote}</th></tr></thead><tbody>${rows.map(b=>`<tr><td data-l="${t.bkTime}" class="n"><b>${b[0]}</b></td><td data-l="${t.bkRep}"><b>${esc(b[1])}</b></td><td data-l="${t.bkG}" class="n">${b[2]}</td><td data-l="${t.bkNote}">${esc(b[3])||'—'}</td></tr>`).join('')}</tbody></table></div>`;
+}
+if(!D.bk)D.bk={};
+if((D.bkv||0)<2){
+  const old=D.bk||{},nb={},used=new Set(),mp={},n0=BK1N,e0=n0+OLD2.length,e1=BK.length-2;
+  mp[e0]=e1;mp[e0+1]=e1+1;
+  Object.keys(old).map(Number).filter(i=>i>=n0&&i<e0).sort((a,b)=>a-b).forEach(oi=>{
+    const o=OLD2[oi-n0];
+    for(let k=n0;k<e1;k++){if(!used.has(k)&&BK[k][0]===o[0]&&BK[k][2]===o[2]){used.add(k);mp[oi]=k;break}}
+  });
+  const upd=[];
+  Object.keys(D.st||{}).forEach(id=>{const s=D.st[id];if(s&&s.bk!==undefined){const oi=s.bk;upd.push([id,oi<n0?oi:mp[oi]])}});
+  upd.forEach(([id,ni])=>{if(ni===undefined)delete D.st[id].bk;else D.st[id].bk=ni});
+  Object.keys(old).forEach(key=>{const oi=+key,ni=oi<n0?oi:mp[oi];if(ni!==undefined)nb[ni]=old[key]});
+  D.bk=nb;D.bkv=2;save();
+}
+if(!D.sec)D.sec=[];
+if(!D.svEv)D.svEv=[];
+if(!D.svLog)D.svLog=[];
+
+let bkOpen=null;
+const bkOk=i=>{const k=D.bk[i];return k&&D.st[k.tb]&&D.st[k.tb].bk===i&&(D.st[k.tb].s==='reserved'||D.st[k.tb].s==='start')?k:null};
+function bkPanel(i){
+  const t=T(),b=BK[i];
+  return `<tr class="pick"><td colspan="5"><p class="empty" style="margin:0 0 8px;font-size:13px">${t.tblHead(b[2])}</p><div class="zg">${['1','2','3','4'].map(z=>{
+    const off=z==='4'&&!D.z4,Lz=off?[]:TB.filter(x=>x.id[0]===z&&D.st[x.id]&&D.st[x.id].s==='clean');
+    return `<div class="zbx${off?' dis':''}"><h4>${t.zone} ${z}00<span>${off?'':Lz.length}</span></h4>${off?`<p class="empty">${t.z4Closed}</p>`:Lz.length?`<div class="chips">${Lz.map(x=>`<button data-bpick="${x.id}" data-bi="${i}" aria-label="${t.table} ${x.id}, ${x.s} ${t.tblSeat}">${x.id}<small>${x.s}</small></button>`).join('')}</div>`:`<p class="empty">${t.tblNone}</p>`}</div>`}).join('')}</div></td></tr>`;
+}
+function bkPickOld(i,tid){
+  const b=BK[i],st=D.st[tid];if(!st||st.s!=='clean'||!isAct(byId[tid]))return;
+  const o=bkOk(i);
+  if(o&&o.tb!==tid&&D.st[o.tb].s==='reserved')setStatus(o.tb,'clean',{});
+  setStatus(tid,'reserved',{g:b[2],n:b[1],rt:b[0]});
+  D.st[tid].bk=i;D.bk[i]={tb:tid,at:now()};
+  bkOpen=null;save();drawAll();renderBk();toast(T().tblDone(tid,b[1]),true);
+}
+function renderBkOld2(){
+  const t=T(),el=$('sheet'),hr=b=>b[0].slice(0,2);
+  const sum=s=>{const r=BK.filter(b=>s==='all'||hr(b)===s);return [r.length,r.reduce((a,b)=>a+b[2],0)]};
+  const lbl=s=>s==='all'?t.bkAll:`${s}:00–${+s+1}:00`;
+  const tabs=['all','17','18','19'].map(s=>`<button role="tab" data-bt="${s}" aria-selected="${bkTab===s}">${lbl(s)} (${sum(s)[0]})</button>`).join('');
+  const [n,g]=sum(bkTab),rows=BK.map((b,i)=>[b,i]).filter(([b])=>bkTab==='all'||hr(b)===bkTab);
+  el.innerHTML=`<div class="shd"><h2 id="sTitle">${t.bkTitle}</h2><span class="sp"></span><button class="ib" data-close aria-label="${t.close}">✕</button></div><div class="tabs" role="tablist">${tabs}</div><p class="empty" style="margin:0 0 8px">${t.bkSub(n,g)}</p><div style="overflow-x:auto"><table class="wlt"><thead><tr><th>${t.bkTime}</th><th>${t.bkRep}</th><th>${t.bkG}</th><th>${t.bkNote}</th><th><span class="sr">${t.cAct}</span></th></tr></thead><tbody>${rows.map(([b,i])=>{const k=bkOk(i);return `<tr><td data-l="${t.bkTime}" class="n"><b>${b[0]}</b></td><td data-l="${t.bkRep}"><b>${esc(b[1])}</b></td><td data-l="${t.bkG}" class="n">${b[2]}</td><td data-l="${t.bkNote}">${esc(b[3])||'—'}</td><td data-l=""><div class="act"><button class="tbl" data-bk="${i}" aria-expanded="${bkOpen===i}">${t.tblBtn}</button></div>${k?`<div class="tbb">${t.tblBadge(k.tb)}</div>`:''}</td></tr>${bkOpen===i?bkPanel(i):''}`}).join('')}</tbody></table></div>`;
+}
+$('scrim2').addEventListener('click',e=>{
+  if(sheet!=='bk')return;
+  const bt=e.target.closest('[data-bk]');if(bt){const i=+bt.dataset.bk;bkOpen=bkOpen===i?null:i;renderBk();$('sheet').querySelector(`[data-bk="${i}"]`)?.focus();return}
+  const pk=e.target.closest('[data-bpick]');if(pk)openBkg(+pk.dataset.bi,pk.dataset.bpick);
+});
+function openBkg(i,tid){
+  mini={kind:'bkg',i,tid,g:String(BK[i][2]),focus:document.activeElement};renderBkg();
+  $('scrim3').classList.add('open');$('scrim3').setAttribute('aria-hidden','false');
+  setTimeout(()=>$('mini').querySelector('[data-mbk]')?.focus(),40);
+}
+function renderBkg(){
+  const t=T(),b=BK[mini.i],g=parseInt(mini.g,10)||0,s=byId[mini.tid].s;
+  $('mini').innerHTML=`<h3 id="mTitle">${t.bgTitle}</h3><p class="who"><b>${esc(b[1])}</b> · ${t.tblBadge(mini.tid)} · ${t.bgBooked}: ${b[2]} ${t.guestUnit}</p><div class="gbox" style="margin-top:8px"><label><span>${t.bgLbl} <span class="req">*</span></span></label><div class="gline"><div class="step"><button class="ib" data-bg="-1" aria-label="${t.less}">−</button><input id="bgin" type="text" inputmode="none" readonly value="${esc(mini.g)}"><button class="ib" data-bg="1" aria-label="${t.more}">+</button></div><div class="picks">${[1,2,3,4,5,6,7,8].map(p=>`<button data-bpk="${p}" aria-pressed="${g===p}">${p}</button>`).join('')}</div></div><p class="err" id="bgerr">${g>s?t.gOver(s):''}</p></div><div class="foot"><button data-mno>${t.cancel}</button><button class="pri2" data-mbk ${g>=1?'':'disabled'}>${t.confirmBtn}</button></div>`;
+}
+function bkgRefresh(){
+  const g=parseInt(mini.g,10)||0,s=byId[mini.tid].s;
+  $('bgin').value=mini.g;
+  $('mini').querySelectorAll('[data-bpk]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.bpk===g));
+  $('mini').querySelector('[data-mbk]').disabled=g<1;
+  $('bgerr').textContent=g>s?T().gOver(s):'';
+}
+$('scrim3').addEventListener('click',e=>{
+  if(!mini||mini.kind!=='bkg')return;
+  const st=e.target.closest('[data-bg]');if(st){mini.g=String(Math.max(1,Math.min(99,(parseInt(mini.g,10)||0)+ +st.dataset.bg)));bkgRefresh();return}
+  const pk=e.target.closest('[data-bpk]');if(pk){mini.g=pk.dataset.bpk;bkgRefresh();return}
+  if(e.target.closest('[data-mbk]')){const g=parseInt(mini.g,10)||0;if(g<1)return;const i=mini.i,tid=mini.tid;closeMini();bkPick(i,tid,g)}
+});
+function bkPick(i,tid,g){
+  const b=BK[i],st=D.st[tid];
+  if(!st||st.s!=='clean'||!isAct(byId[tid])||D.bk[i]){bkOpen=null;renderBk();return}
+  setStatus(tid,'reserved',{g,n:b[1],rt:b[0]});
+  D.st[tid].bk=i;D.bk[i]={tb:tid,at:now(),g};
+  bkOpen=null;save();drawAll();renderBk();toast(T().tblDone(tid,b[1]),true);
+}
+const bkNoteOf=i=>(D.bkn&&D.bkn[i]!==undefined)?D.bkn[i]:BK[i][3];
+function renderBk(){
+  const t=T(),el=$('sheet'),hr=bkDay===2?(b=>+b[0].slice(0,2)<15?'s1':'s2'):(b=>b[0].slice(0,2)),all=BK.map((b,i)=>[b,i]).filter(([b,i])=>(b[4]||(i<BK1N?1:2))===bkDay&&!(bkDay===2&&+b[0].slice(0,2)<15)&&!(bkDay===2&&b[1]==='Chưa có tên'&&!D.bk[i]));
+  if(bkDay===2&&(bkTab==='all'||bkTab==='s1'))bkTab='s2';if(bkDay===1&&(bkTab==='s1'||bkTab==='s2'))bkTab='all';
+  t.bkTitle=t.bkTitle.replace(/Day \d \(\d+\/\d+\)/,bkDay===2?'Day 2 (21/12)':'Day 1 (20/12)');
+  const nz=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().trim(),qq=nz(bkQ),mq=b=>!qq||nz(b[1]).includes(qq);
+  const fi={};all.forEach(([b,i])=>{const k=b[0]+'|'+b[1];if(fi[k]===undefined)fi[k]=i});
+  const pend=all.filter(([b,i])=>!D.bk[i]&&mq(b)).sort((x,y)=>x[0][0].localeCompare(y[0][0])||fi[x[0][0]+'|'+x[0][1]]-fi[y[0][0]+'|'+y[0][1]]||x[1]-y[1]);
+  const sv=all.filter(([b,i])=>D.bk[i]&&mq(b)).sort((a,c)=>D.bk[c[1]].at-D.bk[a[1]].at);
+  const sum=s=>{const r=pend.filter(([b])=>s==='all'||hr(b)===s);return [r.length,r.reduce((a,[b])=>a+b[2],0)]};
+  const lbl=s=>s==='all'?t.bkAll:s==='s1'?'12:00–14:00':s==='s2'?'16:00–18:00':`${s}:00–${+s+1}:00`;
+  const tabs=[...(bkDay===2?[]:['all']),...[...new Set(all.map(([b])=>hr(b)))].sort()].map(s=>`<button role="tab" data-bt="${s}" aria-selected="${bkTab===s}">${lbl(s)} (${sum(s)[0]})</button>`).join('')+`<button role="tab" data-bt="sv" aria-selected="${bkTab==='sv'}">${t.bkSv(sv.length)}</button>`;
+  let sub,body;
+  if(bkTab==='sv'){
+    sub=t.bkSvSub(sv.length,sv.reduce((a,[b,i])=>a+(D.bk[i].g??b[2]),0));
+    body=sv.length?`<table class="wlt"><thead><tr><th>${t.bkTimeB}</th><th>${t.bkRep}</th><th>${t.bkTimeSel}</th><th>${t.cTbl}</th><th>${t.bkActual}</th></tr></thead><tbody>${sv.map(([b,i])=>{const k=D.bk[i],g=k.g??b[2];return `<tr><td data-l="${t.bkTimeB}" class="n"><b>${b[0]}</b></td><td data-l="${t.bkRep}"><b>${esc(b[1])}</b></td><td data-l="${t.bkTimeSel}" class="n">${hm(k.at)}</td><td data-l="${t.cTbl}" class="n"><b>${esc(k.tb)}</b></td><td data-l="${t.bkActual}" class="n"><b>${g}</b>${g!==b[2]?` <small class="empty">(${t.bgBooked} ${b[2]})</small>`:''}</td></tr>`}).join('')}</tbody></table>`:`<p class="empty">${t.svEmpty}</p>`;
+  }else{
+    const [n,g]=sum(bkTab),rows=pend.filter(([b])=>bkTab==='all'||hr(b)===bkTab);
+    sub=t.bkSub(n,g);
+    body=rows.length?`<table class="wlt"><thead><tr><th>${t.bkTime}</th><th>${t.bkRep}</th><th>${t.bkG}</th><th><span class="sr">${t.cAct}</span></th><th>${t.bkNote}</th></tr></thead><tbody>${rows.map(([b,i])=>`<tr><td data-l="${t.bkTime}" class="n"><b>${b[0]}</b></td><td data-l="${t.bkRep}"><b>${esc(b[1])}</b></td><td data-l="${t.bkG}" class="n">${b[2]}</td><td data-l=""><div class="act"><button class="tbl" data-bk="${i}" aria-expanded="${bkOpen===i}">${t.tblBtn}</button></div></td><td data-l="${t.bkNote}"><div class="nte"><input class="bkn" data-bn="${i}" type="text" value="${esc(bkNoteOf(i))}" placeholder="—" autocomplete="off" aria-label="${t.bkNote}"><button class="pb bns" data-bns="${i}">${t.noteSave}</button></div></td></tr>${bkOpen===i?bkPanel(i):''}`).join('')}</tbody></table>`:`<p class="empty">${t.bkNone}</p>`;
+  }
+  el.innerHTML=`<div style="position:sticky;top:-20px;z-index:5;background:var(--paper);margin:-20px -20px 0;padding:20px 20px 2px"><div class="shd"><h2 id="sTitle">${t.bkTitle}</h2><span class="sp"></span><button class="ib" data-close aria-label="${t.close}">✕</button></div><div class="tabs" role="tablist">${tabs}</div>${(()=>{const s2=all.filter(([b,i])=>D.bk[i]),p2=all.filter(([b,i])=>!D.bk[i]),tg=all.reduce((a,[b])=>a+b[2],0),sg=s2.reduce((a,[b,i])=>a+(D.bk[i].g??b[2]),0),pg=p2.reduce((a,[b])=>a+b[2],0),c=(l,v,u,col)=>`<div style="flex:1 1 0;min-width:120px;padding:10px 14px;border:1px solid #e5e7eb;border-radius:12px;background:#f9fafb"><div style="font-size:12px;color:#6b7280;font-weight:600">${l}</div><div style="font-size:28px;font-weight:800;line-height:1.15;color:${col}">${v}</div><div style="font-size:12px;color:#6b7280">${u}</div></div>`;return `<div style="display:flex;gap:10px;margin:0 0 10px">${c(t.bkT1,tg,t.bkU(all.length),'#111827')}${c(t.bkT2,sg,t.bkU(s2.length),'#15803d')}${c(t.bkT3,pg,t.bkU(p2.length),'#b45309')}</div>`})()}<input id="bkq" type="search" autocomplete="off" placeholder="${t.bkSearch}" value="${esc(bkQ)}" style="width:100%;box-sizing:border-box;margin:0 0 8px;padding:10px 12px;font:inherit;border:1px solid #d1d5db;border-radius:10px"><p class="empty" style="margin:0 0 8px">${sub}</p></div><div style="overflow-x:auto">${body}</div>`;
+}
+function bkNoteSave(i){
+  const inp=$('sheet').querySelector(`[data-bn="${i}"]`),btn=$('sheet').querySelector(`[data-bns="${i}"]`);if(!inp)return;
+  (D.bkn=D.bkn||{})[i]=inp.value.trim();save();
+  if(btn){btn.classList.remove('dirty');btn.textContent='✓ '+T().noteSave}toast(T().noteDone);
+}
+$('scrim2').addEventListener('click',e=>{if(sheet!=='bk')return;const b=e.target.closest('[data-bns]');if(b)bkNoteSave(+b.dataset.bns)});
+$('scrim2').addEventListener('input',e=>{if(sheet!=='bk')return;const n=e.target.closest('[data-bn]');if(!n)return;const b=$('sheet').querySelector(`[data-bns="${n.dataset.bn}"]`);if(b){b.classList.add('dirty');b.textContent=T().noteSave}});
+$('scrim2').addEventListener('keydown',e=>{if(sheet==='bk'&&e.key==='Enter'&&e.target.matches&&e.target.matches('[data-bn]')){e.preventDefault();bkNoteSave(+e.target.dataset.bn)}});
+let secForm=null,secDel=null,secTab='new';
+const inlOn=()=>$('scrim2').classList.contains('inl');
+function inlOff(){
+  const s=$('scrim2');
+  if(s.classList.contains('inl')){s.classList.remove('inl','open');s.setAttribute('aria-hidden','true');document.body.appendChild(s)}
+  sheet=null;tpOpen=null;nf=null;closeMini();
+}
+function inlOpen(host,kind){
+  inlOff();
+  const s=$('scrim2');host.appendChild(s);s.classList.add('inl','open');s.setAttribute('aria-hidden','false');
+  sheet=kind;sheetFrom=null;
+  if(kind==='sec'){secForm={eid:null,name:'',sec:null,zone:'1',tb:[]};secDel=null;secTab='new'}
+  renderSheet();
+}
+function renderSvLog(){
+  const t=T(),rows=D.svLog||[],A={add:t.slAdd,edit:t.slEdit,del:t.slDel,rs:t.slRs};
+  const tl=a=>a&&a.length?secSorted(a).join(', '):'—';
+  $('rbody').innerHTML=rows.length?`<div style="overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 14px"><table class="wlt"><thead><tr><th>${t.slCol1}</th><th>${t.slCol2}</th><th>${t.slCol3}</th><th>${t.slCol4}</th><th>${t.slCol5}</th></tr></thead><tbody>${rows.map(r=>`<tr><td data-l="${t.slCol1}"><b>${esc(r.name||'—')}</b></td><td data-l="${t.slCol2}">${r.k==='rs'?'—':tl(r.tb)}${r.pv?` <small class="empty">(${t.slPrev}: ${tl(r.pv)})</small>`:''}</td><td data-l="${t.slCol3}" class="n">${r.t0?hm(r.t0):'—'}</td><td data-l="${t.slCol4}" class="n">${r.k==='add'?'—':hm(r.at)}</td><td data-l="${t.slCol5}">${A[r.k]||''}${r.k==='rs'&&r.n?` (${r.n})`:''}</td></tr>`).join('')}</tbody></table></div>`:`<p class="empty">${t.slNone}</p>`;
+}
+let rtab=1;
+function setRTab(k){
+  rtab=k;document.querySelectorAll('[data-rt]').forEach(b=>b.setAttribute('aria-selected',+b.dataset.rt===k));
+  inlOff();const rb=$('rbody');rb.innerHTML='';
+  if(k===1)inlOpen(rb,'act');else if(k===2)renderSvLog();else rb.innerHTML=`<p class="empty">${T().rpEmpty}</p>`;
+}
+function setMainTab(n){
+  inlOff();tipOpen(false);
+  document.querySelectorAll('[data-mt]').forEach(b=>b.setAttribute('aria-selected',+b.dataset.mt===n));
+  $('pane1').hidden=n!==1;$('pane2').hidden=n!==2;$('pane3').hidden=n!==3;$('pane4').hidden=n!==4;$('tools').hidden=n!==1;
+  if(n===1)relayout(true);
+  if(n===2)inlOpen($('pane2'),'sec');
+  if(n===3)setRTab(rtab);
+  if(n===4){updLong();updLs()}
+}
+function tipOpen(on){
+  const b=$('tipb'),p=$('tipp');
+  if(!on){p.hidden=true;b.setAttribute('aria-expanded','false');return}
+  const n=document.querySelector('#mtabs [aria-selected=true]').dataset.mt,t=T();
+  p.innerHTML=`<b>${t['mt'+n]}</b><ul>${t['tip'+n].map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  p.hidden=false;b.setAttribute('aria-expanded','true');
+}
+$('tipb').addEventListener('click',e=>{e.stopPropagation();tipOpen($('tipp').hidden)});
+document.addEventListener('click',e=>{if(!e.target.closest('#tipp'))tipOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tipOpen(false)});
+const DVPW='lm81-devpw',devPw=()=>{try{return localStorage.getItem(DVPW)||'271209'}catch(e){return '271209'}};
+function openDev(){
+  mini={kind:'dv',step:'pw',focus:document.activeElement};renderMini();
+  $('scrim3').classList.add('open');$('scrim3').setAttribute('aria-hidden','false');
+  setTimeout(()=>{const i=$('dvp');i&&i.focus()},40);
+}
+function dvPw(){
+  if(($('dvp').value||'')===devPw()){mini.step='name';renderMini();setTimeout(()=>{const i=$('dvn');i&&(i.focus(),i.select())},40)}
+  else{$('dverr').hidden=false;$('dvp').value='';$('dvp').focus()}
+}
+function dvSave(){
+  const t=T(),nm=($('dvn').value||'').trim().slice(0,20),np=$('dvq').value;
+  if(np&&!/^\d{4,12}$/.test(np)){$('dverr').hidden=false;return}
+  try{localStorage.setItem('lm81-dev',nm);if(np)localStorage.setItem(DVPW,np)}catch(e){}
+  closeMini();updLs();toast(t.dvSaved(nm||'—'),true);
+}
+$('dvb').addEventListener('click',openDev);
+$('scrim3').addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='dvp'){e.preventDefault();dvPw()}else if(e.target.id==='dvn'||e.target.id==='dvq'){e.preventDefault();dvSave()}});
+$('scrim3').addEventListener('input',e=>{if(e.target.id==='dvp'||e.target.id==='dvq'){e.target.value=e.target.value.replace(/\D/g,'').slice(0,12);const er=$('dverr');if(er)er.hidden=true}});
+function updLs(){
+  const t=T();$('dvv').textContent=logDev()||'—';$('lsw').setAttribute('aria-checked',logOn);$('lsv').textContent=logOn?t.lsOn:t.lgOff;
+  $('lsn').textContent=t.lsNote+(LOG_URL?'':' '+t.lsNoUrl);
+}
+$('lsw').addEventListener('click',()=>{
+  logOn=!logOn;try{localStorage.setItem(LONK,logOn?'1':'0')}catch(e){}
+  if(logOn){D.log.forEach(l=>{if(!l.u)l.u='-'});(D.svLog||[]).forEach(l=>{if(!l.u)l.u='-'});try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+  lq=[];try{localStorage.setItem(LQK,'[]')}catch(e){}
+  updLs();toast(logOn?T().lsTOn:T().lsTOff,true);
+});
+function updLong(){const t=T();$('lgv').textContent=D.long>0?D.long+' '+t.lgUnit:t.lgOff}
+function openLong(){
+  mini={kind:'lg',focus:document.activeElement};renderMini();
+  $('scrim3').classList.add('open');$('scrim3').setAttribute('aria-hidden','false');
+  setTimeout(()=>{const i=$('mlv');i&&(i.focus(),i.select())},40);
+}
+function doLong(clear){
+  const t=T();let v=0;
+  if(!clear){v=parseInt(($('mlv').value||'').replace(/\D/g,''),10);if(!(v>=1&&v<=999)){$('mlerr').hidden=false;return}}
+  D.long=v;save();closeMini();updLong();drawTables();toast(v?t.lgSaved(v):t.lgCleared,true);
+}
+$('lgb').addEventListener('click',openLong);
+$('mtabs').addEventListener('click',e=>{const b=e.target.closest('[data-mt]');if(b)setMainTab(+b.dataset.mt)});
+$('rtabs').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(b)setRTab(+b.dataset.rt)});
+
+const secSorted=a=>[...a].sort((x,y)=>x.localeCompare(y,undefined,{numeric:true}));
+function renderSecOld(){
+  const t=T(),f=secForm,el=$('sheet');el.className='sheet';
+  const zt=secSorted(ACT().filter(x=>x.id[0]===f.zone).map(x=>x.id)),secs=[1,2,3,4,5,6,7,8],zones=['1','2','3','4'];
+  const bad=f.err&&(!f.name.trim()||!f.sec);
+  el.innerHTML=`<div class="shd"><h2 id="sTitle">${t.secTitle}</h2><span class="sp"></span><button class="ib" data-close aria-label="${t.close}">✕</button></div>
+  <div style="display:grid;gap:14px;margin-bottom:18px">
+   <div><b>${t.secName}</b> <span class="req">*</span><input id="scn" type="text" inputmode="none" readonly autocomplete="off" value="${esc(f.name)}" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;font:600 18px Inter,system-ui,sans-serif;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)"></div>
+   <div class="rf"><div class="kl">${'abcdefghijklmnopqrstuvwxyz'.split('').map(c=>`<button class="k kc" data-sk="${c}">${c}</button>`).join('')}</div><div class="kr"><button class="k" data-sk=" ">${t.kSp}</button><button class="k" data-sk="del">⌫ ${t.kDl}</button></div></div>
+   <div><b>${t.secSec}</b> <span class="req">*</span><div class="scc">${secs.map(n=>`<button data-scs="${n}" aria-pressed="${f.sec===n}" style="${f.sec===n?`background:${SECC[n-1]};border-color:${SECC[n-1]};color:#fff`:''}">${n}</button>`).join('')}</div></div>
+   
+   <div><b>${t.secTbl}</b>${zones.map(z=>`<div style="display:flex;align-items:center;gap:10px;margin-top:12px"><span style="font-weight:700;color:var(--mut)">${t.secZone} ${z}00</span><button class="pb" data-scza="${z}" style="min-height:36px;padding:0 12px;font-size:13px">${t.secAll||'Chọn cả khu'}</button></div><div class="scc">${secSorted(ACT().filter(x=>x.id[0]===z).map(x=>x.id)).map(id=>{const o=srvOf(id),mine=f.tb.includes(id);return `<button data-sctb="${id}" aria-pressed="${mine}" class="${o&&o.id!==f.eid&&!mine?'oth':''}">${id}${o&&o.id!==f.eid?`<small>${esc(shortN(o.name).slice(0,7))}</small>`:''}</button>`}).join('')}</div>`).join('')}
+    <p class="empty" style="margin:12px 0 0">${t.secSel}: ${f.tb.length?secSorted(f.tb).join(', '):'—'}</p></div>
+   ${bad?`<p class="err" style="color:#dc2626;margin:0">${t.secErr}</p>`:''}
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="pb pri" data-scsave style="min-height:48px;padding:0 22px">${f.eid?t.secUpd:t.secSave}</button>${f.eid?`<button class="pb" data-sccancel style="min-height:48px">${t.secCan}</button>`:''}</div>
+  </div>
+  <h3 style="margin:0 0 10px">${t.secList} (${(D.sec||[]).length})</h3>
+  ${(D.sec||[]).length?(D.sec).map(s=>`<div class="scard"><span class="spill" style="background:${SECC[(s.sec-1)%8]}">S${s.sec}</span><span class="nm">${esc(s.name)}</span><span class="tb">${s.tb.length?secSorted(s.tb).join(', '):t.secNoTb}</span><button class="pb" data-scedit="${s.id}">${t.secEdit}</button><button class="pb" data-scdel="${s.id}" style="${secDel===s.id?'background:#dc2626;color:#fff;border-color:#dc2626':''}">${secDel===s.id?t.secDel2:t.secDel}</button></div>`).join(''):`<p class="empty">${t.secNone}</p>`}`;
+}
+function secStats(){
+  const m=new Map();
+  (D.sec||[]).forEach(s=>m.set(s.id,{name:s.name,sec:s.sec,n:0,tb:{},last:0,gone:false}));
+  (D.svEv||[]).forEach(e=>{let r=m.get(e.sid);if(!r){r={name:e.name,sec:e.sec,n:0,tb:{},last:0,gone:true};m.set(e.sid,r)}r.n++;r.tb[e.tb]=(r.tb[e.tb]||0)+1;if(e.at>r.last)r.last=e.at});
+  return [...m.values()].sort((a,b)=>b.n-a.n||String(a.name).localeCompare(String(b.name)));
+}
+function renderSec(){
+  const t=T(),f=secForm,el=$('sheet');el.className='sheet';
+  const tb=(k,l)=>`<button role="tab" data-sct="${k}" aria-selected="${secTab===k}">${l}</button>`;
+  const head=`<div class="shd"><h2 id="sTitle">${t.secTitle}</h2><span class="sp"></span><button class="ib" data-close aria-label="${t.close}">✕</button></div><div class="tabs" role="tablist">${tb('new',t.secT1)}${tb('list',t.secT2+' ('+(D.sec||[]).length+')')}${tb('stat',t.secT3)}</div>`;
+  let body='';
+  if(secTab==='new'){
+    const zones=['1','2','3','4'],bad=f.err&&!f.name.trim();
+    body=`<div style="display:grid;gap:14px;margin-bottom:8px">
+     <div><b>${t.secName}</b> <span class="req">*</span><input id="scn" type="text" inputmode="none" readonly autocomplete="off" value="${esc(f.name)}" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;font:600 18px Inter,system-ui,sans-serif;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)"></div>
+     <div class="rf"><div class="kl">${qwKb('sk')}</div><div class="kr"><button class="k" data-sk=" ">${t.kSp}</button><button class="k" data-sk="del">⌫ ${t.kDl}</button></div></div>
+     <div><b>${t.secTbl}</b>${zones.map(z=>`<div style="display:flex;align-items:center;gap:10px;margin-top:12px"><span style="font-weight:700;color:var(--mut)">${t.secZone} ${z}00</span><button class="pb" data-scza="${z}" style="min-height:36px;padding:0 12px;font-size:13px">${t.secAll||'Chọn cả khu'}</button></div><div class="scc">${secSorted(ACT().filter(x=>x.id[0]===z).map(x=>x.id)).map(id=>{const o=srvOf(id),mine=f.tb.includes(id);const oc=o&&o.id!==f.eid&&!mine?svCol(o):'';return `<button data-sctb="${id}" aria-pressed="${mine}" class="${oc?'oth':''}"${oc?` style="background:${oc}2e;border:2px solid ${oc};color:${oc}"`:''}>${id}${o&&o.id!==f.eid?`<small>${esc(shortN(o.name).slice(0,7))}</small>`:''}</button>`}).join('')}</div>`).join('')}
+      </div>
+     ${bad?`<p class="err" style="color:#dc2626;margin:0">${t.secErr}</p>`:''}${f.ok?`<p style="color:#15803d;font-weight:700;margin:0">${t.secSaved(esc(f.ok))}</p>`:''}
+     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="pb pri" data-scsave style="min-height:48px;padding:0 22px">${f.eid?t.secUpd:t.secSave}</button>${f.eid?`<button class="pb" data-sccancel style="min-height:48px">${t.secCan}</button>`:''}</div>
+    </div>`;
+  }else if(secTab==='list'){
+    body=(D.sec||[]).length?`<div style="overflow-x:auto"><table class="wlt"><thead><tr><th>${t.secStHd}</th><th>${t.secLTb}</th><th>${t.secLCnt}</th><th><span class="sr">${t.cAct}</span></th></tr></thead><tbody>${D.sec.map(s=>`<tr><td data-l="${t.secStHd}"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:8px;background:${svCol(s)}"></i><b>${esc(s.name)}</b></td><td data-l="${t.secLTb}">${s.tb.length?secSorted(s.tb).join(', '):t.secNoTb}</td><td data-l="${t.secLCnt}" class="n"><b style="font-size:20px">${s.tb.length}</b></td><td data-l=""><div class="act" style="display:flex;gap:8px"><button class="pb" data-scedit="${s.id}">${t.secEdit}</button><button class="pb" data-scdel="${s.id}" style="${secDel===s.id?'background:#dc2626;color:#fff;border-color:#dc2626':''}">${secDel===s.id?t.secDel2:t.secDel}</button></div></td></tr>`).join('')}</tbody></table></div>`:`<p class="empty">${t.secNone}</p>`;
+  }else{
+    const rows=secStats(),tot=rows.reduce((a,r)=>a+r.n,0);
+    body=rows.length?`<p class="empty" style="margin:0 0 8px">${t.secStSub}</p><div style="overflow-x:auto"><table class="wlt"><thead><tr><th>${t.secStHd}</th><th>${t.secStCnt}</th><th>${t.secStTb}</th><th>${t.secStLast}</th></tr></thead><tbody>${rows.map(r=>`<tr><td data-l="${t.secStHd}"><b>${esc(r.name)}</b>${r.gone?` <small class="empty">(${t.secDeleted})</small>`:''}</td><td data-l="${t.secStCnt}" class="n"><b style="font-size:20px">${r.n}</b></td><td data-l="${t.secStTb}">${secSorted(Object.keys(r.tb)).map(k=>r.tb[k]>1?`${k}×${r.tb[k]}`:k).join(', ')||'—'}</td><td data-l="${t.secStLast}" class="n">${r.last?hm(r.last):'—'}</td></tr>`).join('')}</tbody><tfoot><tr><td><b>${t.secStTot}</b></td><td class="n"><b style="font-size:20px">${tot}</b></td><td colspan="2"></td></tr></tfoot></table></div>`:`<p class="empty">${t.secNone}</p>`;
+  }
+  el.innerHTML=head+body;
+}
+function secSave(){
+  const f=secForm,name=f.name.trim();
+  if(!name){f.err=true;renderSec();return}
+  D.sec=D.sec||[];D.svLog=D.svLog||[];const at=now();
+  D.sec.forEach(s=>{if(s.id!==f.eid){const n=s.tb.filter(x=>!f.tb.includes(x));if(n.length!==s.tb.length){D.svLog.unshift({k:'edit',name:s.name,tb:[...n],pv:[...s.tb],t0:s.ct||svCt(s),at});s.tb=n}}});
+  if(f.eid){const s=D.sec.find(x=>x.id===f.eid);if(s){const pv=[...s.tb],ch=s.name!==name||JSON.stringify([...pv].sort())!==JSON.stringify([...f.tb].sort());s.name=name;s.tb=[...f.tb];if(ch)D.svLog.unshift({k:'edit',name,tb:[...f.tb],pv,t0:s.ct||svCt(s),at})}}
+  else{const used=D.sec.map(s=>s.col!=null?s.col:(s.sec||1)-1);let col=0;while(used.includes(col)&&col<8)col++;D.sec.push({id:'sv'+at.toString(36),name,col:col%8,ct:at,tb:[...f.tb]});D.svLog.unshift({k:'add',name,tb:[...f.tb],t0:at,at})}
+  D.svLog=D.svLog.slice(0,500);
+  secForm={eid:null,name:'',sec:null,zone:f.zone,tb:[],ok:name};secDel=null;
+  save();drawAll();renderSec();
+}
+$('scrim2').addEventListener('click',e=>{
+  if(sheet!=='sec'||!secForm)return;const f=secForm,c=s=>e.target.closest(s);let b;
+  if(b=c('[data-sct]')){secTab=b.dataset.sct;secDel=null;renderSec();return}
+  if(b=c('[data-sk]')){const k=b.dataset.sk;let v=f.name;if(k==='del')v=v.slice(0,-1);else if(k===' '){if(!v||v.endsWith(' '))return;v+=' '}else v+=(!v||v.endsWith(' '))?k.toUpperCase():k;f.name=v.slice(0,30);$('scn').value=f.name;return}
+  if(b=c('[data-scs]')){f.sec=+b.dataset.scs;renderSec();return}
+  if(b=c('[data-scza]')){const ids=ACT().filter(x=>x.id[0]===b.dataset.scza).map(x=>x.id),all=ids.every(x=>f.tb.includes(x));f.tb=all?f.tb.filter(x=>!ids.includes(x)):[...new Set([...f.tb,...ids])];renderSec();return}
+  if(b=c('[data-sctb]')){const id=b.dataset.sctb,i=f.tb.indexOf(id);if(i<0)f.tb.push(id);else f.tb.splice(i,1);renderSec();return}
+  if(c('[data-scsave]')){secSave();return}
+  if(c('[data-sccancel]')){secForm={eid:null,name:'',sec:null,zone:f.zone,tb:[]};renderSec();return}
+  if(b=c('[data-scedit]')){const s=(D.sec||[]).find(x=>x.id===b.dataset.scedit);if(s){secForm={eid:s.id,name:s.name,sec:s.sec,zone:f.zone,tb:[...s.tb]};secDel=null;secTab='new';renderSec();$('sheet').scrollTop=0}return}
+  if(b=c('[data-scdel]')){const id=b.dataset.scdel;if(secDel===id){{const d=D.sec.find(x=>x.id===id);if(d)(D.svLog=D.svLog||[]).unshift({k:'del',name:d.name,tb:[...d.tb],t0:d.ct||svCt(d),at:now()})}D.sec=D.sec.filter(x=>x.id!==id);if(f.eid===id)secForm={eid:null,name:'',sec:null,zone:f.zone,tb:[]};secDel=null;save();drawAll();renderSec()}else{secDel=id;renderSec()}return}
+});
+
+let bkQ='';
+document.addEventListener('input',e=>{if(e.target.id!=='bkq')return;bkQ=e.target.value;const p=e.target.selectionStart;renderBk();const n=$('bkq');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(_){}}});
+$('bkb').addEventListener('click',()=>{bkDay=1;bkTab='all';bkQ='';openSheet('bk')});
+$('bkb2').addEventListener('click',()=>{bkDay=2;bkTab='s2';bkQ='';openSheet('bk')});
+$('scrim2').addEventListener('click',e=>{const b=e.target.closest('[data-bt]');if(b){bkTab=b.dataset.bt;renderBk();$('sheet').querySelector(`[data-bt="${bkTab}"]`)?.focus()}});
 $('wlb').addEventListener('click',()=>openSheet('wl'));
 $('newb').addEventListener('click',()=>openSheet('new'));
 $('scrim2').addEventListener('click',e=>{
