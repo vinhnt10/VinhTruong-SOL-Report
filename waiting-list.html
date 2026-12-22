@@ -360,7 +360,7 @@ const L={
  vi:{title:'LM81 · Sơ đồ bàn',sub:(n,c,on)=>on?`${n} bàn · ${c} chỗ · theo bản vẽ Vietnam Seating Counts 8-6-26`:`${n} bàn · ${c} chỗ đang tính vào hệ thống · Khu 400 tạm tắt`,
   z4On:'Đang bật',z4Off:'Đang tắt',z4Sw:'Bật/tắt Khu 400',z4Note:'Khu 400 chưa đưa vào sử dụng',z4Note2:'Bật công tắc khi khu này được bàn giao',
   z4QOn:'Bật Khu 400?',z4TOn:n=>`${n} bàn của Khu 400 sẽ được tính vào hệ thống (tổng bàn, tỉ lệ bàn dùng, CLEAN/START/DIRTY/RESERVED).`,z4QOff:'Tắt Khu 400?',z4TOff:n=>`${n} bàn của Khu 400 sẽ không còn được tính vào hệ thống.`,z4Reset:n=>`${n} bàn đang có trạng thái khác CLEAN sẽ được đưa về CLEAN.`,
-  z4BtnOn:'Bật Khu 400',z4BtnOff:'Tắt Khu 400',z4Done:on=>on?'Đã bật Khu 400':'Đã tắt Khu 400',z4Closed:'Khu 400 đang tắt',lZ4:on=>on?'Bật Khu 400 — tính vào hệ thống':'Tắt Khu 400 — không tính vào hệ thống',search:'Tìm bàn…',syBase:'Đẩy dữ liệu máy này lên (làm gốc)',syBaseQ:'Đẩy trạng thái tất cả bàn của MÁY NÀY lên làm dữ liệu chung? Các máy khác sẽ bị ghi đè khi Refresh.',syBaseOk:'Đã đẩy dữ liệu máy này lên.',syFail:'Không kết nối được máy chủ đồng bộ.',syNone:'Đã là dữ liệu mới nhất.',syGot:n=>`Đã cập nhật ${n} bàn từ máy khác`,syOpen:id=>`Bàn ${id} vừa được máy khác cập nhật`,syOff:'Mất kết nối',syNote:'Đồng bộ trạng thái bàn giữa các máy (tự động mỗi 5 giây).',mvLbl:'Đổi bàn',mvHint:'Chọn một bàn đang Clean để chuyển khách sang. Giờ ngồi, số khách và tên được giữ nguyên.',mvNone:'Không còn bàn Clean.',mvOk:'Xác nhận đổi bàn',mvDone:(a,b)=>`Đã đổi bàn ${a} → ${b}`,lMv:'Đổi bàn',mvSel:'Đã chọn',quick:'Chạm nhanh',quickT:'Chạm bàn để chuyển nhanh: Sẵn sàng → Đang dùng (mở popup nhập khách) → Bàn dơ → Sẵn sàng',undo:'Hoàn tác',zoomIn:'Phóng to',zoomOut:'Thu nhỏ',fit:'Vừa',
+  z4BtnOn:'Bật Khu 400',z4BtnOff:'Tắt Khu 400',z4Done:on=>on?'Đã bật Khu 400':'Đã tắt Khu 400',z4Closed:'Khu 400 đang tắt',lZ4:on=>on?'Bật Khu 400 — tính vào hệ thống':'Tắt Khu 400 — không tính vào hệ thống',search:'Tìm bàn…',syBase:'Đẩy dữ liệu máy này lên (làm gốc)',syBaseQ:'Đẩy bàn, waiting list và phân công của MÁY NÀY lên làm dữ liệu chung? Các máy khác sẽ bị ghi đè khi Refresh.',syBaseOk:'Đã đẩy dữ liệu máy này lên.',syFail:'Không kết nối được máy chủ đồng bộ.',syNone:'Đã là dữ liệu mới nhất.',syGot:n=>`Đã cập nhật ${n} mục từ máy khác`,syOpen:id=>`Bàn ${id} vừa được máy khác cập nhật`,syOff:'Mất kết nối',syNote:'Đồng bộ trạng thái bàn giữa các máy (tự động mỗi 5 giây).',mvLbl:'Đổi bàn',mvHint:'Chọn một bàn đang Clean để chuyển khách sang. Giờ ngồi, số khách và tên được giữ nguyên.',mvNone:'Không còn bàn Clean.',mvOk:'Xác nhận đổi bàn',mvDone:(a,b)=>`Đã đổi bàn ${a} → ${b}`,lMv:'Đổi bàn',mvSel:'Đã chọn',quick:'Chạm nhanh',quickT:'Chạm bàn để chuyển nhanh: Sẵn sàng → Đang dùng (mở popup nhập khách) → Bàn dơ → Sẵn sàng',undo:'Hoàn tác',zoomIn:'Phóng to',zoomOut:'Thu nhỏ',fit:'Vừa',
   walk:'Kho lạnh',kit:'Bếp',bar:'Quầy bar',zone:'Khu',plan:'Mặt bằng nhà hàng với vị trí các bàn',allz:'← Toàn bộ mặt bằng',zoneT:z=>`Bấm để chỉ xem khu ${z}00`,
   note:'Bấm nhãn “Khu” trên mặt bằng để chỉ xem khu đó. Vị trí bàn vẽ lại theo bản vẽ, không đúng tỉ lệ kiến trúc. Trạng thái lưu trên trình duyệt này, không đồng bộ sang máy khác.',
   occ:'Tỉ lệ bàn dùng',guests:'Khách đang ngồi',guestUnit:'khách',tableUnit:'bàn',filterT:n=>`Bấm để làm nổi các bàn ${n}`,
@@ -393,7 +393,7 @@ const L={
  en:{title:'LM81 · Table board',sub:(n,c,on)=>on?`${n} tables · ${c} seats · per drawing Vietnam Seating Counts 8-6-26`:`${n} tables · ${c} seats in use · Zone 400 switched off`,
   z4On:'On',z4Off:'Off',z4Sw:'Switch zone 400 on/off',z4Note:'Zone 400 is not in use yet',z4Note2:'Switch it on once the zone is handed over',
   z4QOn:'Switch on zone 400?',z4TOn:n=>`${n} tables in zone 400 will count in the board (totals, occupancy, CLEAN/START/DIRTY/RESERVED).`,z4QOff:'Switch off zone 400?',z4TOff:n=>`${n} tables in zone 400 will no longer count in the board.`,z4Reset:n=>`${n} tables not in CLEAN will be set back to CLEAN.`,
-  z4BtnOn:'Switch on',z4BtnOff:'Switch off',z4Done:on=>on?'Zone 400 switched on':'Zone 400 switched off',z4Closed:'Zone 400 is switched off',lZ4:on=>on?'Zone 400 switched on — counted':'Zone 400 switched off — not counted',search:'Find table…',syBase:'Push this device to shared data (set as base)',syBaseQ:'Push all table states of THIS device as the shared data? Other devices will be overwritten on Refresh.',syBaseOk:'Pushed this device to shared data.',syFail:'Cannot reach the sync server.',syNone:'Already up to date.',syGot:n=>`Updated ${n} table(s) from another device`,syOpen:id=>`Table ${id} was just updated by another device`,syOff:'Offline',syNote:'Table status sync between devices (auto every 5 s).',mvLbl:'Move table',mvHint:'Pick a Clean table to move the party to. Seated time, guests and name are kept.',mvNone:'No Clean tables left.',mvOk:'Confirm move',mvDone:(a,b)=>`Moved table ${a} → ${b}`,lMv:'Move table',mvSel:'Selected',quick:'Quick tap',quickT:'Tap a table to cycle: Clean → Start (opens guest entry) → Dirty → Clean',undo:'Undo',zoomIn:'Zoom in',zoomOut:'Zoom out',fit:'Fit',
+  z4BtnOn:'Switch on',z4BtnOff:'Switch off',z4Done:on=>on?'Zone 400 switched on':'Zone 400 switched off',z4Closed:'Zone 400 is switched off',lZ4:on=>on?'Zone 400 switched on — counted':'Zone 400 switched off — not counted',search:'Find table…',syBase:'Push this device to shared data (set as base)',syBaseQ:'Push tables, waiting list and staff sections of THIS device as the shared data? Other devices will be overwritten on Refresh.',syBaseOk:'Pushed this device to shared data.',syFail:'Cannot reach the sync server.',syNone:'Already up to date.',syGot:n=>`Updated ${n} item(s) from another device`,syOpen:id=>`Table ${id} was just updated by another device`,syOff:'Offline',syNote:'Table status sync between devices (auto every 5 s).',mvLbl:'Move table',mvHint:'Pick a Clean table to move the party to. Seated time, guests and name are kept.',mvNone:'No Clean tables left.',mvOk:'Confirm move',mvDone:(a,b)=>`Moved table ${a} → ${b}`,lMv:'Move table',mvSel:'Selected',quick:'Quick tap',quickT:'Tap a table to cycle: Clean → Start (opens guest entry) → Dirty → Clean',undo:'Undo',zoomIn:'Zoom in',zoomOut:'Zoom out',fit:'Fit',
   walk:'Walk-in',kit:'Kitchen',bar:'Bar',zone:'Zone',plan:'Restaurant floor plan with table positions',allz:'← Full floor plan',zoneT:z=>`Tap to show only zone ${z}00`,
   note:'Tap a “Zone” label on the plan to show only that zone. Table positions redrawn from the drawing, not to architectural scale. Status is saved in this browser only and does not sync to other devices.',
   occ:'Tables in use',guests:'Guests seated',guestUnit:'guests',tableUnit:'tables',filterT:n=>`Tap to highlight ${n} tables`,
@@ -538,10 +538,20 @@ var SYK='lm81-syq',syR=false,syS={},syQ={},syBusy=false,syPushing=false,syLast=0
 try{syQ=JSON.parse(localStorage.getItem(SYK)||'{}')||{}}catch(e){syQ={}}
 function syStore(){try{localStorage.setItem(SYK,JSON.stringify(syQ))}catch(e){}}
 function syRec(id){const r=D.st[id];if(!r)return null;const o={rec:r};if(r.bk!==undefined&&D.bk&&D.bk[r.bk])o.bkr=D.bk[r.bk];return o}
+/* Mỗi mục đồng bộ là 1 "doc": bàn (id trơn), waiting list (w:), nhân viên/phân công (s:), lượt Start của nhân viên (e:) */
+function syDocs(){
+  const m={};
+  Object.keys(D.st).forEach(id=>{m[id]=syRec(id)});
+  [['wl',D.wl],['wlSv',D.wlSv],['wlRm',D.wlRm||[]]].forEach(([L,a])=>(a||[]).forEach(w=>{m['w:'+w.id]={L,w}}));
+  (D.sec||[]).forEach(s=>{m['s:'+s.id]={s}});
+  (D.svEv||[]).forEach(e=>{m['e:'+e.tb+'|'+e.at]={e}});
+  return m;
+}
 function syCap(){
   if(!syR)return;
-  let ch=false;
-  Object.keys(D.st).forEach(id=>{const o=syRec(id),s=JSON.stringify(o);if(syS[id]!==s){syS[id]=s;const ts=Date.now();D.stTs[id]=ts;syQ[id]={id,ts,dev:logDev(),o};ch=true}});
+  const cur=syDocs();let ch=false;
+  Object.keys(cur).forEach(k=>{const s=JSON.stringify(cur[k]);if(syS[k]!==s){syS[k]=s;const ts=Date.now();D.stTs[k]=ts;syQ[k]={id:k,ts,dev:logDev(),o:cur[k]};ch=true}});
+  Object.keys(syS).forEach(k=>{if(!(k in cur)&&syS[k]!=='DEL'){syS[k]='DEL';const ts=Date.now();D.stTs[k]=ts;syQ[k]={id:k,ts,dev:logDev(),o:{del:1}};ch=true}});
   if(ch){syStore();try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}syPush()}
 }
 function syPush(){
@@ -561,7 +571,7 @@ function syPull(manual){
   const cb='syCb'+Date.now().toString(36),s=document.createElement('script');let tm=0;
   const done=()=>{syBusy=false;delete window[cb];s.remove();clearTimeout(tm)};
   const fail=()=>{done();syErr='x';syStat();if(manual)toast(T().syFail,true)};
-  tm=setTimeout(fail,12000);
+  tm=setTimeout(fail,15000);
   window[cb]=res=>{done();syApply(res,manual)};
   s.onerror=fail;
   s.src=SY_URL+'?key='+encodeURIComponent(SY_KEY)+'&a=st&cb='+cb+'&_='+Date.now();
@@ -569,27 +579,47 @@ function syPull(manual){
 }
 function syApply(res,manual){
   if(!res||!res.ok){syErr='x';syStat();if(manual)toast(T().syFail,true);return}
-  syErr='';syLast=Date.now();let n=0;const hit=[];
+  syErr='';syLast=Date.now();const hit=[];let tabs=0,other=false;
+  const rmL=id=>{['wl','wlSv','wlRm'].forEach(L=>{if(Array.isArray(D[L])){const i=D[L].findIndex(x=>x.id===id);if(i>-1)D[L].splice(i,1)}})};
   (res.items||[]).forEach(it=>{
-    const id=it.id,o=it.o;
-    if(!o||!o.rec||!byId[id]||syQ[id]||(D.stTs[id]||0)>=it.ts)return;
-    D.st[id]=o.rec;
-    if(o.bkr&&o.rec.bk!==undefined){if(!D.bk)D.bk={};D.bk[o.rec.bk]=o.bkr}
-    syS[id]=JSON.stringify(syRec(id));D.stTs[id]=it.ts;n++;hit.push(id);
+    const k=String(it.id),o=it.o;
+    if(!o||syQ[k]||(D.stTs[k]||0)>=it.ts)return;
+    const p=k.slice(0,2);
+    if(k.indexOf(':')<0){
+      if(!o.rec||!byId[k])return;
+      D.st[k]=o.rec;if(o.bkr&&o.rec.bk!==undefined){if(!D.bk)D.bk={};D.bk[o.rec.bk]=o.bkr}tabs++;
+    }else if(p==='w:'){
+      const id=k.slice(2);rmL(id);
+      if(!o.del&&o.w&&['wl','wlSv','wlRm'].includes(o.L)){if(!Array.isArray(D[o.L]))D[o.L]=[];D[o.L].push(o.w)}
+      other=true;
+    }else if(p==='s:'){
+      const id=k.slice(2);D.sec=(D.sec||[]).filter(x=>x.id!==id);
+      if(!o.del&&o.s)D.sec.push(o.s);
+      D.sec.sort((x,y)=>(x.ct||0)-(y.ct||0));other=true;
+    }else if(p==='e:'){
+      const kk=k.slice(2);D.svEv=(D.svEv||[]).filter(e=>(e.tb+'|'+e.at)!==kk);
+      if(!o.del&&o.e)D.svEv.push(o.e);
+      D.svEv.sort((x,y)=>x.at-y.at);other=true;
+    }else return;
+    D.stTs[k]=it.ts;hit.push(k);
   });
-  if(n){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}drawAll();
-    if(sel&&hit.includes(sel))toast(T().syOpen(sel),true);else if(manual)toast(T().syGot(n),true)}
-  else if(manual)toast(T().syNone,true);
+  if(hit.length){
+    const cur=syDocs();hit.forEach(k=>{syS[k]=cur[k]?JSON.stringify(cur[k]):'DEL'});
+    try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}
+    drawAll();if(sheet)try{renderSheet()}catch(e){}
+    if(sel&&hit.includes(sel))toast(T().syOpen(sel),true);else if(manual)toast(T().syGot(hit.length),true);
+  }else if(manual)toast(T().syNone,true);
   syStat();
 }
 function syBase(){
   if(!SY_URL||!confirm(T().syBaseQ))return;
-  Object.keys(D.st).forEach(id=>{const ts=Date.now(),o=syRec(id);D.stTs[id]=ts;syS[id]=JSON.stringify(o);syQ[id]={id,ts,dev:logDev(),o}});
+  const cur=syDocs();
+  Object.keys(cur).forEach(k=>{const ts=Date.now();D.stTs[k]=ts;syS[k]=JSON.stringify(cur[k]);syQ[k]={id:k,ts,dev:logDev(),o:cur[k]}});
   syStore();try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}syPush();toast(T().syBaseOk,true);
 }
 if(SY_URL){
   if(!D.stTs)D.stTs={};
-  Object.keys(D.st).forEach(id=>{syS[id]=JSON.stringify(syRec(id))});
+  const c0=syDocs();Object.keys(c0).forEach(k=>{syS[k]=JSON.stringify(c0[k])});
   syR=true;
   document.getElementById('syb').hidden=false;document.getElementById('syp').hidden=false;
   document.getElementById('syb').addEventListener('click',()=>{syPush();syPull(true)});
