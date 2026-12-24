@@ -16,6 +16,8 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--b);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.zpin{display:flex;gap:10px;align-items:center;margin-top:8px;font-weight:600;font-size:13px}.zpin input{flex:1;min-width:0;padding:8px 10px;border:1px solid #999;border-radius:8px;font:inherit;background:transparent;color:inherit}
+.gc{margin:8px 0 0;padding:6px 10px;border:1px solid #c9cbd1;border-left:4px solid var(--y);border-radius:10px;font-size:14px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -69,14 +71,10 @@ header p{margin:0;color:#b8bfcc;font-size:13px}
       <div id="clock"></div><div id="sys" style="font-size:11px;color:var(--mut);text-align:end"></div>
     </div>
   </div>
-  <div class="mtabs" role="tablist" id="mtabs"><button role="tab" data-mt="1" data-i="mt1" aria-selected="true">Sơ đồ bàn</button><button role="tab" data-mt="2" data-i="mt2" aria-selected="false">Phân công</button><button role="tab" data-mt="3" data-i="mt3" aria-selected="false">Báo cáo</button><button role="tab" data-mt="4" data-i="mt4" aria-selected="false">Cài đặt</button><button type="button" class="tipb" id="tipb" aria-label="Hướng dẫn" aria-expanded="false" aria-controls="tipp">i</button><div class="tipp" id="tipp" role="tooltip" hidden></div></div>
+  <div class="mtabs" role="tablist" id="mtabs"><button role="tab" data-mt="1" data-i="mt1" aria-selected="true">Sơ đồ bàn</button><button role="tab" data-mt="2" data-i="mt2" aria-selected="false">Phân công</button><button role="tab" data-mt="3" data-i="mt3" aria-selected="false">Báo cáo</button><button role="tab" data-mt="4" data-i="mt4" aria-selected="false">Cài đặt</button><div class="mtools"><input id="q" type="search" inputmode="numeric" data-ip="search" placeholder="Tìm bàn…"><button class="pb" id="syb" hidden>⟳ Refresh</button><button class="ib" id="undo" disabled data-it="undo" data-ia="undo">↶</button></div><button type="button" class="tipb" id="tipb" aria-label="Hướng dẫn" aria-expanded="false" aria-controls="tipp">i</button><div class="tipp" id="tipp" role="tooltip" hidden></div></div>
   <div class="tools" id="tools" role="toolbar">
-    <input id="q" type="search" inputmode="numeric" data-ip="search" placeholder="Tìm bàn…">
-    <button class="pb" id="bkb" data-i="bkBtn">20/12</button>
-    <button class="pb" id="bkb2">21/12</button>
-    <button class="ib" id="undo" disabled data-it="undo" data-ia="undo">↶</button>
-    <button class="pb" id="syb" hidden>⟳ Refresh</button>
     <span class="sp"></span>
+    <div class="qbx" id="qbx" aria-live="polite"></div>
     <button class="pb" id="wlb">Waiting list <b>(0)</b></button>
     <button class="pb pri" id="newb" data-i="newBtn">+ New</button>
   </div>
@@ -108,6 +106,111 @@ main{padding:14px 20px 32px;max-width:1560px;margin:0 auto;display:grid;gap:14px
 .lsc .pb{min-height:56px;padding:0 24px;font-size:17px}
 .lsc .lsr{margin-top:16px;padding:0;border:0;max-width:none;background:none}
 @keyframes lgb{0%{opacity:1}50%{opacity:.2}}
+.qts{margin:0 0 8px;font-size:13px;color:var(--ink)}.qtl{color:var(--r);font-weight:700;font-size:12px}.qte{color:var(--g);font-weight:700;font-size:12px}.qto{color:var(--mut);font-size:12px}
+.wnote{font-size:12px;color:var(--mut);font-style:italic;margin-top:2px;white-space:normal}
+.wlt tr.l1 td{border-bottom:0;padding-bottom:4px}
+.wlt tr.l2 td{padding-top:2px}
+.wl2{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+.wl2 .ntb{flex:0 1 260px;min-width:90px;height:38px;box-sizing:border-box;display:flex;align-items:center;padding:0 10px;border:1px dashed var(--line);border-radius:8px;background:var(--paper);font-size:13px;color:var(--ink)}
+.wl2 .ntb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wl2 .ntb.e{color:var(--mut);font-style:italic}
+.wl2 .ned{min-height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font-weight:600;font-size:13px;white-space:nowrap}
+.wl2 .pft{flex:1 1 0;min-width:0;font-size:12px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wlt .wl2 .act{margin-inline-start:auto;flex:none}
+.wlt .act .ned{min-width:54px}
+.wlt td.nw{white-space:nowrap}.wlt td .tbb,.wlt td .sent{margin:2px 0 0}
+.sheet:has(.wtabs){width:min(1140px,100%)}
+.sheet .shd .qbs{margin-inline-end:8px;flex-wrap:nowrap;gap:6px}.sheet .qbs .qb{min-width:96px;min-height:60px;padding:15px 8px 19px;cursor:default}.sheet .qbs .qb b{font-size:19px}.sheet .qbs .qc{bottom:3px;left:4px;min-width:18px;height:18px;line-height:18px}
+.wtabs{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;border-bottom:2px solid var(--line);margin-bottom:6px}.sheet .wtabs .tabs{border:0;margin:0}.sheet .wtabs .wsrt{margin:0 0 6px;flex-wrap:nowrap;gap:6px}
+.sheet .wsub{margin:0 0 4px;font-size:13px;text-align:start}
+.sheet .wlt th,.sheet .wlt td{text-align:center}
+.sheet .wlt.wlw{table-layout:fixed;width:100%}
+.sheet .wlt td .tbb,.sheet .wlt td .sent{display:block}
+.sheet .wlt .l2 .wl2{text-align:start}
+.sheet .wlt .l2 .act{display:flex;gap:6px;justify-content:flex-start;margin:0;flex-wrap:nowrap}
+.wl2 .pft i{font-style:normal;color:var(--mut);font-size:16px}.wl2 .pft.on i{color:var(--r)}.wl2 .pft.on{font-weight:700}
+.wlt tr.part td{background:#eaf1ff}.ptb{display:inline-block;margin-top:3px;padding:2px 8px;border-radius:999px;background:#2a67d1;color:#fff;font-size:11px;font-weight:700}
+.ptl{color:#1d56bd}.ptadd{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.ptadd .pb{min-height:44px}
+.ptline{margin-top:6px;padding:8px 12px;border-radius:10px;background:#eaf1ff;border:1px solid #2a67d1;color:#163f8c;font-weight:700}
+.ptbadge circle{fill:#2a67d1;stroke:#fff;stroke-width:3}.ptbadge text{fill:#fff;font:700 14px Inter,sans-serif;text-anchor:middle}
+.chips button.pfm{position:relative;border-color:#d32f2f;box-shadow:inset 0 0 0 1px #d32f2f}
+.chips button .hb{position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;background:#d32f2f;color:#fff;border:2px solid var(--paper);font:400 12px/22px Inter,sans-serif;font-style:normal;text-align:center;pointer-events:none;z-index:1}
+.wlt tr.pick .chips{padding-top:8px;padding-right:6px}
+.qb.g1{--qc:#1f63c9}.qb.g2{--qc:#0f7b6c}.qb.g3{--qc:#b45309}.qb.g4{--qc:#7b3fb5}
+.qb.g1,.qb.g2,.qb.g3,.qb.g4{background:color-mix(in srgb,var(--qc) 16%,var(--paper));border:2px solid var(--qc)}
+.qb.g1 .qh,.qb.g2 .qh,.qb.g3 .qh,.qb.g4 .qh{color:var(--qc);font-weight:700}.qb.g1 .qc,.qb.g2 .qc,.qb.g3 .qc,.qb.g4 .qc{background:var(--qc);color:#fff}.qb .qc.z{opacity:.45}
+.sheet .wlt .l2 .wl2 .ntb{flex:1 1 auto;width:100%;max-width:none}
+.sheet .wlt tr[data-sid] td{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;transition:transform .18s}
+.sheet .wlt tr[data-sw] td{transform:translateX(-84px)}.sheet .wlt tr[data-sw] td:last-child{position:relative}
+.sheet .wlt .swdel{position:absolute;top:5px;left:calc(100% + 8px);width:70px;border:0;border-radius:12px;background:#d32f2f;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;min-height:44px}
+.wlt tr.part td{background:light-dark(#f1e8ff,#2a1f3d);border-bottom:2px solid #7b3fb5;box-shadow:inset 0 2px 0 #7b3fb5}
+.sheet .wlt.ponly thead{display:none}
+/* partial party row */
+.pr{display:grid;grid-template-columns:34px 1.3fr .8fr 2.6fr .8fr 1.2fr 118px;gap:8px;align-items:center;text-align:center;padding:4px 0}
+.pr small{display:block;font:600 11px Inter,sans-serif;color:light-dark(#5b3a8c,#cbb2f0)}.pr b{display:block;font:700 16px Inter,system-ui,sans-serif;overflow-wrap:anywhere}.pr .prno{font-weight:700}
+.pr .prl b{color:#fff;background:#7b3fb5;border-radius:999px;width:34px;height:34px;line-height:34px;margin:2px auto 0;font-size:18px}.pr .prn b{color:light-dark(#4a2183,#cbb2f0)}
+.wsub2{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 6px;min-height:30px}.wsub2 .wsub{margin:0}
+.pfil{min-height:40px;padding:0 16px;border-radius:999px;border:2px solid #7b3fb5;background:var(--paper);color:#7b3fb5;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}.pfil[aria-pressed=true]{background:#7b3fb5;color:#fff}
+.pnote{display:block;margin-top:14px;font-weight:700}.pnote input{display:block;width:100%;box-sizing:border-box;margin-top:6px;min-height:48px;padding:0 12px;font:600 17px Inter,system-ui,sans-serif;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.chips button.sm{opacity:.4;border-style:dashed}
+.parr{min-height:46px;border:0;border-radius:10px;background:#7b3fb5;color:#fff;font:700 14px Inter,system-ui,sans-serif;cursor:pointer;padding:0 8px}
+.ptb.ptw{background:#7b3fb5}
+.sheet .qbs .qb{cursor:pointer}.sheet .qbs .qb.on{background:var(--qc);box-shadow:0 0 0 3px color-mix(in srgb,var(--qc) 40%,transparent)}.sheet .qbs .qb.on .qh,.sheet .qbs .qb.on b{color:#fff}.sheet .qbs .qb.on .qc{background:#fff;color:var(--qc)}
+.qfl{min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);font:700 13px Inter,system-ui,sans-serif;cursor:pointer}
+.acbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.acb{flex:1 1 170px;display:flex;align-items:center;gap:10px;min-height:56px;padding:0 14px;border:2px solid var(--line);border-radius:12px;font-weight:700;cursor:pointer}.acb:has(input:checked){border-color:#7b3fb5;background:light-dark(#f1e8ff,#2a1f3d)}.acb input{width:22px;height:22px;flex:none;accent-color:#7b3fb5}.acb small{display:block;font-weight:500;color:var(--mut)}
+.apl{margin:12px 0 6px;font-weight:700}.mini .azg{grid-template-columns:repeat(2,1fr);max-height:30vh;overflow:auto;padding-top:4px}.aerr{margin:10px 0 0;min-height:20px;text-align:center;font-weight:600;color:var(--r)}
+#mini:has(.acbs){max-height:92vh;overflow:auto}
+@media(max-width:960px){.pr{gap:4px;grid-template-columns:24px 1.1fr .7fr 2.2fr .6fr 1fr 92px}.pr b{font-size:14px}.pr small{font-size:10px}}
+.qlive{display:block;font-size:15px}.qlive.now{color:var(--g)}.qlive.hi{color:var(--r)}.qlive.na{color:var(--mut)}.qtold{display:block;margin-top:2px;font-size:11px;color:var(--mut)}
+.mmap{position:relative;width:min(100%,620px,calc(58vh * var(--r)));min-width:min(100%,440px);margin:8px auto 0}
+.mmap svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.mmap .al{font-size:26px}
+.mmap .mt{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;margin:0;padding:0;min-width:0;min-height:0;border-radius:7px;font:700 14px Inter,system-ui,sans-serif;line-height:1}
+.mmap button.mt{border:2px solid var(--g);background:color-mix(in srgb,var(--g) 16%,var(--paper));color:var(--ink);cursor:pointer}
+.mmap button.mt.free{border-color:var(--mut);background:var(--paper)}
+.mmap span.mt{border:1px solid var(--line);background:color-mix(in srgb,var(--mut) 16%,var(--paper));color:var(--mut);opacity:.6;font-weight:600}
+.mmap button.mt.oth{border-width:2px;font-weight:800}
+.mmap button.mt.pfm{border-color:#d32f2f;box-shadow:inset 0 0 0 1px #d32f2f}
+.mmap button.mt.sm{opacity:.4;border-style:dashed}
+.mmap button.mt[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper);box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
+.mmap .hb{position:absolute;top:-7px;right:-7px;width:17px;height:17px;border-radius:50%;background:#d32f2f;color:#fff;border:2px solid var(--paper);font:400 9px/17px Inter,sans-serif;font-style:normal;text-align:center;pointer-events:none;z-index:1}
+.dlg:has(.mmap){width:min(660px,100%)}.mini:has(.mmap){width:min(660px,100%);max-height:calc(100vh - 32px);overflow:auto}
+.mini .mmap{width:min(100%,620px,calc(38vh * var(--r)))}
+.scbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.scbar>b{margin-inline-end:4px}
+.scbar .pb{min-height:44px;padding:0 12px;font-size:13px}.scbar .scsv{margin-inline-start:auto;display:flex;gap:8px}.scbar .scsv .pb{padding:0 22px;font-size:15px}
+#scrim2:not(.inl){align-items:start;justify-items:center}
+#scrim2:not(.inl) .sheet.wll{height:calc(100vh - 32px);height:calc(100dvh - 32px);box-sizing:border-box;align-content:start}
+.mmap button.mt{flex-direction:column;gap:2px;overflow:visible}
+.mmap .nm{display:block;max-width:100%;overflow:hidden;white-space:nowrap;font:700 10px/1.1 Inter,system-ui,sans-serif}.mmap .nm:empty{display:none}
+.sheet .scbar~.mmap{width:min(100%,760px,calc(70vh * var(--r)))}
+.mmap button.mt.occ{border-color:#b98500;background:color-mix(in srgb,#f2b705 28%,var(--paper))}.mmap button.mt.occ[aria-pressed=true]{background:var(--ink);border-color:var(--ink)}
+.pacts{display:flex;flex-direction:column;gap:6px}.pacts .parr{min-height:40px}
+.pnoshow{min-height:40px;border:2px solid var(--r);border-radius:10px;background:var(--paper);color:var(--r);font:700 13px Inter,system-ui,sans-serif;cursor:pointer;padding:0 6px}
+.ptns{margin-top:3px;font-size:12px;font-weight:700;color:var(--r)}
+.pls{min-width:0}.pl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:center;padding:3px 0}
+.pl+.pl{border-top:1px solid color-mix(in srgb,#7b3fb5 30%,transparent)}.pl.plh{padding-top:0}
+.qtinfo{margin:14px 0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+.qtinfo h3{margin:0 0 10px;font:700 18px var(--hd);display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}.qtinfo h3 span{font:500 13px Inter,sans-serif;color:var(--mut)}
+.qtg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.qtg div{padding:10px 12px;border-radius:10px;background:var(--bg)}.qtg small{display:block;color:var(--mut);font-size:13px}.qtg b{font:700 22px var(--hd)}
+.qtinfo p{margin:10px 0 0;font-size:13px;color:var(--mut)}
+.pfk{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;cursor:pointer}.pfk input{width:22px;height:22px;accent-color:var(--ink)}.pfk small{font-weight:500;color:var(--mut)}
+.pfg{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)}
+.pfg .zg{grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
+.pfg .chips button{border-color:var(--line);background:var(--paper);min-width:46px;min-height:40px;font-size:16px}.pfg .chips{gap:5px}.pfg .zbx{padding:6px 8px}.pfg .zbx h4{margin:0 0 4px}
+.pfg .chips button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink);outline:0}.pfg .chips button[aria-pressed=true] small{color:#fff}
+@media(min-width:701px) and (max-width:960px){.scrim .sheet:has(.wlt){padding:12px}.sheet .wlt{font-size:13px}.sheet .wlt th{font-size:11px;padding:6px 3px;white-space:normal}.sheet .wlt td{padding-inline:3px}.sheet .wlt .cdn{font-size:17px}.sheet .wl2{gap:8px}.sheet .wl2 .ntb{flex-basis:200px}}
+@media(max-width:960px){.sheet .shd .qbs .qb{min-width:78px;padding-inline:4px}.sheet .qbs .qb b{font-size:16px}.sheet .wtabs .wsrt button{padding:0 8px;font-size:12px}.sheet .wtabs .tabs button{padding-inline:8px}.sheet .wlt .l2 .act{gap:4px}.sheet .wlt .l2 .act button{min-width:0;padding:0 8px;font-size:12px}}
+@media(max-width:700px){.sheet:has(.wtabs) .shd{flex-wrap:wrap}.wtabs{flex-wrap:wrap}}
+@media(max-width:700px){.wlt tr.l2 td{padding-left:0}.wlt tr.l2 td::before{display:none}.wl2{flex-wrap:wrap}.wlt .wl2 .act{margin-inline-start:0}}
+.wsrt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 4px;font-size:13px}.wsrt .sp{flex:1}.wsrt button{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--paper);font-weight:600;font-size:13px}.wsrt button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.pfk .pfo{margin-inline-start:auto;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--ink);background:var(--paper);font-weight:700;font-size:13px}
+.qbx{display:flex;gap:8px;flex-wrap:wrap}
+.qb{position:relative;min-width:112px;min-height:70px;padding:16px 12px 22px;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;background:var(--paper);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.qb:hover{border-color:var(--ink)}
+.qb .qh{position:absolute;top:4px;left:0;right:0;text-align:center;font:600 11px Inter,sans-serif;color:var(--mut);white-space:nowrap}
+.qb b{font:700 22px/1 var(--hd);font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+.qb b.now{color:var(--g)}.qb b.hi{color:var(--r)}.qb b.na{font-size:15px;color:var(--mut)}
+.qb .qc{position:absolute;left:6px;bottom:5px;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:var(--ink);color:#fff;font:700 12px/20px Inter,sans-serif;text-align:center}
+.qb .qc.z{background:var(--line);color:var(--mut)}
 .setg{display:flex;gap:12px;flex-wrap:wrap;padding-top:6px}.setg .pb{min-height:56px;padding:0 24px;font-size:17px}
 .svtag{cursor:pointer;outline:none}.svtag:focus-visible rect{stroke:var(--b);stroke-width:4}
 .t.off{opacity:.12;pointer-events:none}
@@ -166,6 +269,25 @@ main{padding:14px 20px 32px;max-width:1560px;margin:0 auto;display:grid;gap:14px
 .chips button:hover{background:var(--g);color:#fff}.chips button:hover small{color:#fff}
 @media(max-width:700px){.zg{grid-template-columns:1fr 1fr}}
 .sheet.nw{width:min(940px,100%)}
+.nf2{display:grid;gap:10px}
+.nrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.nf2 .fld{display:flex;flex-direction:column;gap:4px}
+.nf2 .fld input{height:44px}
+.nf2 .fld input{min-height:44px;font-size:17px;width:100%;box-sizing:border-box}
+.nf2 .fld input.cur{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink);margin-top:0;display:block;font-size:17px;color:var(--ink)}
+.nf2 .err{margin:2px 0 0;min-height:0}
+.ninfo .prev{padding:8px 12px}
+.nkb{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--bg);display:grid;gap:8px}
+.kL{display:grid;gap:6px}
+.kL .kq{display:flex;gap:6px}.kL .kq .k{flex:1 1 0;min-width:0;padding:0}.kL .kq.r2{padding:0 5%}
+.kL .kq .ksp{flex:2.4 1 0}.kL .kq .kdl{flex:1.8 1 0}
+.kN{display:grid;grid-template-columns:repeat(5,1fr) 1.4fr;grid-template-rows:repeat(2,minmax(48px,auto));grid-auto-flow:row;gap:6px}
+.kN .kdl{grid-column:6;grid-row:1/3}
+.kN .k[data-k="6"]{grid-column:1;grid-row:2}
+.kfix{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.kfix .k{min-height:50px}
+.kfix .kcn{background:#d9dce3;border-color:#c5c9d2;color:var(--ink)}
+@media(max-width:600px){.nrow{grid-template-columns:1fr}}
 .nwrap{display:grid;grid-template-columns:276px minmax(0,1fr);gap:12px;align-items:start}
 .lf,.rf{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg)}
 .lf .w{width:240px;max-width:100%}
@@ -199,7 +321,10 @@ main{padding:14px 20px 32px;max-width:1560px;margin:0 auto;display:grid;gap:14px
 <path d="M30,130 L290,130 L290,540 L350,600 L520,600 L520,440 L400,440 L400,290 L1020,290 L1020,680 L1280,680 L1280,860 L330,860 Q285,860 255,830 L40,610 Q30,598 30,575 Z" fill="var(--floor)" stroke="var(--ink)" stroke-width="3" vector-effect="non-scaling-stroke"/>
       <path d="M290,130 L400,130 L400,440 L520,440 L520,600 L350,600 L290,540 Z" fill="var(--boh)" stroke="var(--ink)" stroke-width="3" vector-effect="non-scaling-stroke"/>
       <rect id="z4box" x="250" y="930" width="600" height="200" rx="4" fill="var(--floor)" stroke="var(--ink)" stroke-width="3" vector-effect="non-scaling-stroke"/>
+      <rect x="906" y="290" width="114" height="134" fill="var(--boh)" stroke="var(--ink)" stroke-width="3" vector-effect="non-scaling-stroke"/>
       </g>
+      <text class="al" data-x="963" data-y="372" x="963" y="372">Manager</text>
+      <text class="al" data-x="963" data-y="344" x="963" y="344">Room</text>
       <text class="al" data-x="345" data-y="285" x="345" y="285" data-i="kit">Bếp</text>
       <text class="al" data-x="460" data-y="520" x="460" y="520" data-i="bar">Quầy bar</text>
 <g id="tables"></g>
@@ -213,7 +338,7 @@ main{padding:14px 20px 32px;max-width:1560px;margin:0 auto;display:grid;gap:14px
 </main>
 <section class="pane" id="pane2" hidden></section>
 <section class="pane" id="pane3" hidden><div class="tabs" id="rtabs" role="tablist"><button role="tab" data-rt="1" data-i="rp1" aria-selected="true">Log Bàn</button><button role="tab" data-rt="2" data-i="rp2" aria-selected="false">Log Phân công</button><button role="tab" data-rt="3" data-i="rp3" aria-selected="false">Mục 3</button></div><div id="rbody"></div></section>
-<section class="pane" id="pane4" hidden><div class="setg"><button class="pb" id="rsb" data-i="rsBtn">Reset</button><button class="pb" id="lgb"><span data-i="lgBtn">Ngồi lâu</span>: <b id="lgv">—</b></button></div><div class="lsc"><button type="button" class="pb" id="syp" hidden data-i="syBase">Đẩy dữ liệu máy này lên (làm gốc)</button><button type="button" class="pb" id="dvb"><span data-i="dvT">Tên thiết bị</span>: <b id="dvv">—</b></button><div class="lsr"><button type="button" class="tsw" id="lsw" role="switch" aria-checked="false" aria-labelledby="lsl"></button><div><b id="lsl"><span data-i="lsT">Ghi log lên Google Sheet</span>: <span id="lsv">—</span></b><div class="lsn" id="lsn"></div></div></div></div></section>
+<section class="pane" id="pane4" hidden><div class="setg"><button class="pb" id="rsb" data-i="rsBtn">Reset</button><button class="pb" id="tdb" data-i="tdBtn">Data test</button><button class="pb" id="qtb"><span data-i="qtBtn">Thời gian chờ (Quote)</span>: <b id="qtv">—</b></button><button class="pb" id="lgb"><span data-i="lgBtn">Ngồi lâu</span>: <b id="lgv">—</b></button></div><div class="qtinfo" id="qtinfo"></div><div class="lsc"><button type="button" class="pb" id="syp" hidden data-i="syBase">Đẩy dữ liệu máy này lên (làm gốc)</button><button type="button" class="pb" id="dvb"><span data-i="dvT">Tên thiết bị</span>: <b id="dvv">—</b></button><div class="lsr"><button type="button" class="tsw" id="lsw" role="switch" aria-checked="false" aria-labelledby="lsl"></button><div><b id="lsl"><span data-i="lsT">Ghi log lên Google Sheet</span>: <span id="lsv">—</span></b><div class="lsn" id="lsn"></div></div></div></div></section>
 
 <style>
 .scrim{position:fixed;inset:0;z-index:40;background:rgba(10,12,16,.58);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px;opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s}
@@ -226,6 +351,13 @@ main{padding:14px 20px 32px;max-width:1560px;margin:0 auto;display:grid;gap:14px
 .mtabs{display:flex;gap:6px;border-bottom:1px solid var(--line)}
 .mtabs button{min-height:50px;padding:0 24px;border:0;border-bottom:4px solid transparent;background:none;font:700 18px var(--hd);color:var(--mut);cursor:pointer}
 .mtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.mtabs .mtools{margin-left:auto;display:flex;align-items:center;gap:8px;padding-bottom:6px;min-width:0}
+.mtabs .mtools #q{width:150px;min-width:0;min-height:42px;box-sizing:border-box}
+.mtabs .mtools button{min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:700 14px Inter,system-ui,sans-serif;white-space:nowrap}
+.mtabs .mtools .ib{width:44px;padding:0;font-size:18px}.mtabs .mtools button:disabled{opacity:.4}
+.mtabs .tipb{margin-left:0}
+@media(max-width:960px){.mtabs>button[role=tab]{padding:0 10px;font-size:16px;white-space:nowrap}.mtabs .mtools{gap:6px}.mtabs .mtools #q{width:112px}.mtabs .mtools button{padding:0 10px;font-size:13px}}
+@media(max-width:700px){.mtabs{flex-wrap:wrap}}
 [hidden]{display:none!important}
 .pane{padding:14px 20px 32px;max-width:1560px;margin:0 auto}
 .scrim.inl{position:static;inset:auto;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;display:block;z-index:auto}
@@ -360,7 +492,7 @@ const L={
  vi:{title:'LM81 · Sơ đồ bàn',sub:(n,c,on)=>on?`${n} bàn · ${c} chỗ · theo bản vẽ Vietnam Seating Counts 8-6-26`:`${n} bàn · ${c} chỗ đang tính vào hệ thống · Khu 400 tạm tắt`,
   z4On:'Đang bật',z4Off:'Đang tắt',z4Sw:'Bật/tắt Khu 400',z4Note:'Khu 400 chưa đưa vào sử dụng',z4Note2:'Bật công tắc khi khu này được bàn giao',
   z4QOn:'Bật Khu 400?',z4TOn:n=>`${n} bàn của Khu 400 sẽ được tính vào hệ thống (tổng bàn, tỉ lệ bàn dùng, CLEAN/START/DIRTY/RESERVED).`,z4QOff:'Tắt Khu 400?',z4TOff:n=>`${n} bàn của Khu 400 sẽ không còn được tính vào hệ thống.`,z4Reset:n=>`${n} bàn đang có trạng thái khác CLEAN sẽ được đưa về CLEAN.`,
-  z4BtnOn:'Bật Khu 400',z4BtnOff:'Tắt Khu 400',z4Done:on=>on?'Đã bật Khu 400':'Đã tắt Khu 400',z4Closed:'Khu 400 đang tắt',lZ4:on=>on?'Bật Khu 400 — tính vào hệ thống':'Tắt Khu 400 — không tính vào hệ thống',search:'Tìm bàn…',syBase:'Đẩy dữ liệu máy này lên (làm gốc)',syBaseQ:'Đẩy bàn, waiting list và phân công của MÁY NÀY lên làm dữ liệu chung? Các máy khác sẽ bị ghi đè khi Refresh.',syBaseOk:'Đã đẩy dữ liệu máy này lên.',syFail:'Không kết nối được máy chủ đồng bộ.',syNone:'Đã là dữ liệu mới nhất.',syGot:n=>`Đã cập nhật ${n} mục từ máy khác`,syOpen:id=>`Bàn ${id} vừa được máy khác cập nhật`,syOff:'Mất kết nối',syNote:'Đồng bộ trạng thái bàn giữa các máy (tự động mỗi 5 giây).',mvLbl:'Đổi bàn',mvHint:'Chọn một bàn đang Clean để chuyển khách sang. Giờ ngồi, số khách và tên được giữ nguyên.',mvNone:'Không còn bàn Clean.',mvOk:'Xác nhận đổi bàn',mvDone:(a,b)=>`Đã đổi bàn ${a} → ${b}`,lMv:'Đổi bàn',mvSel:'Đã chọn',quick:'Chạm nhanh',quickT:'Chạm bàn để chuyển nhanh: Sẵn sàng → Đang dùng (mở popup nhập khách) → Bàn dơ → Sẵn sàng',undo:'Hoàn tác',zoomIn:'Phóng to',zoomOut:'Thu nhỏ',fit:'Vừa',
+  z4BtnOn:'Bật Khu 400',z4BtnOff:'Tắt Khu 400',z4Done:on=>on?'Đã bật Khu 400':'Đã tắt Khu 400',z4Closed:'Khu 400 đang tắt',lZ4:on=>on?'Bật Khu 400 — tính vào hệ thống':'Tắt Khu 400 — không tính vào hệ thống',search:'Tìm bàn…',secAll:'Chọn cả khu',qtTold:'đã báo',smT:(tb,s,n)=>`Không hợp lý: bàn ${tb} chỉ có ${s} chỗ, nhóm ${n} khách`,smMax:s=>`Bàn ${s} chỗ: tối đa ${s} khách`,pnote:'Khách chưa đến (tên, ghi chú – không bắt buộc)',arrBtn:'Đã đến',nsBtn:'Không đến',nsQ:'Khách còn lại không đến?',nsTxt:(n,a,g)=>`${n} khách chưa đến sẽ được đóng. Lượt chuyển sang Đã phục vụ với ${a}/${g} khách.`,nsOk:'Xác nhận không đến',nsNote:n=>`${n} khách không đến`,nsUndone:'Đã hoàn tác: khách quay lại danh sách chờ',lNoShow:'khách còn lại không đến',arrT:n=>`Đã đến · ${n}`,arrAt:'Nhóm đang ngồi',arrSame:tb=>`Ngồi cùng bàn ${tb}`,arrOther:'Khác bàn',arrPick:'Chọn bàn cho khách đến sau',arrMode:'Chọn Ngồi cùng bàn hoặc Khác bàn',arrNeedTb:'Chọn 1 bàn trong danh sách',arrGone:'Bàn của nhóm không còn mở, chỉ chọn được bàn khác',arrNow:(g,s)=>`đang ${g}/${s} chỗ`,qfl:l=>`Đang lọc: ${l} khách ✕`,qfEmpty:'Không có lượt chờ nào thuộc nhóm này.',pnLbl:i=>`Tên khách ${i}`,pnHint:'Tên khách chưa đến (không bắt buộc)',pfBtn:n=>`Chờ thêm người (${n})`,pfEmpty:'Không có lượt nào đang chờ thêm người.',pfTag:'Chờ thêm người',pfBy:'Người đặt',pfTb:'Bàn',pfQ:'SL waiting',pfIn:'Đã ngồi bàn',pfLeft:'Còn đợi',pfNm:'Khách cần đợi',pfSt:'Bắt đầu phục vụ',swDel:'Xoá',swGone:n=>`Đã xoá hẳn ${n}`,qtRo:'Chỉ xem · bấm nút phía trên để sửa',none:'Không',sgT:(tb,n)=>`Bàn ${tb} · ${n}`,sgQ:'Số khách đến thực tế',sgInfo:(g,s)=>`Đăng ký ${g} khách · đã vào ${s}`,sgLeft:n=>`Còn ${n} người sẽ đến: lượt này vẫn ở Waiting list.`,sgFull:'Đủ khách: lượt này sẽ chuyển sang Đã phục vụ khi bàn Start.',sgOk:'Xác nhận',ptB:(a,g,tb)=>`Đã vào ${a}/${g} · Bàn ${tb}`,ptWait:n=>`Còn ${n} người sẽ đến`,ptHere:(nm,n,ph)=>`${nm} (${ph}): còn ${n} người sẽ đến`,ptAdd:(tb,n)=>`Thêm vào bàn ${tb} (còn ${n})`,ptStop:'Không đến nữa',ptOr:'Hoặc chọn bàn khác cho người đến sau:',ptDone:(n,tb)=>`${n}: đã đón thêm vào bàn ${tb}`,ptStopped:n=>`${n}: chuyển sang Đã phục vụ`,ptRm:'Nhóm này đã có người vào bàn nên sẽ chuyển sang Đã phục vụ, không chuyển sang Đã remove.',srtOld:'Cũ nhất trước',cWait:'Đã chờ',eTitle:'Sửa thông tin khách',eSave:'Lưu',eDone:n=>`Đã cập nhật ${n}`,eGone:'Khách này không còn trong danh sách chờ.',lEdit:'sửa thông tin',pfOpen:'Chọn bàn',srtLbl:'Sắp xếp',srtNew:'Mới tạo trước',srtCall:'Giờ gọi khách',wlSub2:(n,g)=>`${n} lượt chờ · ${g} khách`,ntEmpty:'Chưa có ghi chú',ntEdit:'Sửa',ntT:n=>`Ghi chú: ${n}`,ntSave:'Lưu',ntSaved:n=>`Đã lưu ghi chú cho ${n}`,lNoteEd:'sửa ghi chú',pfLbl:'Chọn bàn yêu thích',pfSel:a=>a.length?`Đã chọn: ${a.join(', ')}`:'Chưa chọn bàn nào',pfHint:'Chọn 1 hoặc nhiều bàn. Thời gian chờ dự kiến sẽ chỉ tính theo các bàn này.',pfShort:'Bàn yêu thích',pfMark:'Bàn khách yêu thích',nNote:'Ghi chú',nNoteOpt:'không bắt buộc',nNotePh:'Ví dụ: ghe em be, ngoi gan cua so',lNote:'Ghi chú',qbNow:'Ngay',qbJoin:'Ghép bàn',qbCnt:n=>`${n} nhóm đang chờ`,qbTip:(l,r,n)=>`Thời gian chờ dự kiến cho nhóm ${l} khách: ${r}. ${n} nhóm cỡ này đang chờ.`,tdBtn:'Data test',tdT:'Data test: tình huống hết bàn',tdTxt:'Nạp tình huống: 0 bàn Clean. 2 bàn Closed, 3 bàn Dirty, 3 bàn Reserved (book), các bàn còn lại đang ngồi với thời gian khác nhau (có bàn quá giờ). Waiting list có 6 nhóm TEST (2, 3, 4, 4, 6 và 8 khách), có nhóm đã quá giờ gọi.',tdWarn:'Thay thế trạng thái bàn và Waiting list trên máy này. Dữ liệu hiện tại được lưu lại để Khôi phục. Khi đang đồng bộ (bản GitHub), dữ liệu test cũng lan sang các máy khác.',tdLoad:'Nạp tình huống hết bàn',tdRestore:'Khôi phục dữ liệu trước test',tdLoaded:'Đã nạp data test: hết bàn + 6 nhóm chờ.',tdRestored:'Đã khôi phục dữ liệu trước test.',tdNoZ:'Khách TEST: không gửi Zalo, chỉ ghi nhận.',qtNeedG:'Nhập số khách để xem thời gian chờ dự kiến.',qtLbl:'Thời gian chờ dự kiến',qtNow:'Có bàn ngay',qtNone:'Không có bàn đủ chỗ (cần ghép bàn)',qtCap:n=>`Trên ${n} phút`,minU:'phút',qtAhead:n=>n?`đứng sau ${n} nhóm đang chờ`:'không có nhóm nào chờ trước',qtTb:(id,s)=>`bàn dự kiến ${id} (${s} chỗ)`,qtFill:'Đã điền sẵn ô "Quay lại sau", bạn sửa được.',cQt:'Quote',cEta:'Dự kiến có bàn',qtLate:n=>`Trễ ${n}'`,qtEarly:n=>`Sớm ${n}'`,qtOn:'Đúng hẹn',qtSum:'Chờ hiện tại',qtGrp:a=>a+' khách',qtFreeAt:'Dự kiến trống',qtBtn:'Thời gian chờ (Quote)',qtT:'Cài đặt ước tính thời gian chờ',qtNote:'Áp dụng cho mọi máy (đồng bộ). Giá trị tính bằng phút.',qtD2:'Thời gian dùng bữa nhóm 1–2 khách',qtD4:'Thời gian dùng bữa nhóm 3–4 khách',qtD6:'Thời gian dùng bữa nhóm 5–6 khách',qtCl:'Thời gian dọn và set lại bàn',qtFl:'Bàn ngồi quá giờ: coi như còn',qtWd:'Độ rộng khoảng hiển thị',qtCapL:'Trần thời gian chờ',qtErr:'Nhập số nguyên từ 1 đến 300.',qtSaved:'Đã lưu cài đặt thời gian chờ.',qtFit:'Ghép nhóm–bàn: 1–2 khách → bàn 2 hoặc 4 · 3–4 khách → bàn 4 hoặc 6 · 5–6 khách → bàn 6 · trên 6 khách cần ghép bàn (chưa hỗ trợ).',qtPwT:'Nhập mật khẩu quản lý',qtV:q=>`${q.d2}/${q.d4}/${q.d6}' · dọn ${q.cl}'`,sendNoteZ:'Tin sẽ được gửi qua Zalo (ZNS) tới SĐT của khách.',zPinLbl:'Mã PIN gửi tin',zNeedPin:'Nhập mã PIN để gửi',zUnknown:'Không nhận được phản hồi. Chưa rõ tin đã gửi hay chưa, kiểm tra trước khi gửi lại.',zSending:'Đang gửi Zalo…',zOk:n=>`Đã gửi Zalo cho ${n}`,zFail:m=>`Gửi Zalo thất bại: ${m}`,zNoTpl:'Mẫu này chưa cấu hình ZNS, chỉ ghi nhận.',syBase:'Đẩy dữ liệu máy này lên (làm gốc)',syBaseQ:'Đẩy bàn, waiting list và phân công của MÁY NÀY lên làm dữ liệu chung? Các máy khác sẽ bị ghi đè khi Refresh.',syBaseOk:'Đã đẩy dữ liệu máy này lên.',syFail:'Không kết nối được máy chủ đồng bộ.',syNone:'Đã là dữ liệu mới nhất.',syGot:n=>`Đã cập nhật ${n} mục từ máy khác`,syOpen:id=>`Bàn ${id} vừa được máy khác cập nhật`,syOff:'Mất kết nối',syNote:'Đồng bộ trạng thái bàn giữa các máy (tự động mỗi 5 giây).',mvLbl:'Đổi bàn',mvHint:'Chọn bàn Clean, hoặc bàn đang dùng còn đủ ghế (ô vàng, ghi số khách/số ghế). Khi gộp, giờ ngồi và tên của bàn nhận được giữ.',mvNone:'Không còn bàn Clean.',mvOk:'Xác nhận đổi bàn',mvDone:(a,b)=>`Đã đổi bàn ${a} → ${b}`,lMv:'Đổi bàn',lMg:n=>`Gộp bàn (tổng ${n} khách)`,mvSum:(a,b,s)=>`gộp ${a} + ${b} = ${a+b}/${s} khách`,mvSel:'Đã chọn',quick:'Chạm nhanh',quickT:'Chạm bàn để chuyển nhanh: Sẵn sàng → Đang dùng (mở popup nhập khách) → Bàn dơ → Sẵn sàng',undo:'Hoàn tác',zoomIn:'Phóng to',zoomOut:'Thu nhỏ',fit:'Vừa',
   walk:'Kho lạnh',kit:'Bếp',bar:'Quầy bar',zone:'Khu',plan:'Mặt bằng nhà hàng với vị trí các bàn',allz:'← Toàn bộ mặt bằng',zoneT:z=>`Bấm để chỉ xem khu ${z}00`,
   note:'Bấm nhãn “Khu” trên mặt bằng để chỉ xem khu đó. Vị trí bàn vẽ lại theo bản vẽ, không đúng tỉ lệ kiến trúc. Trạng thái lưu trên trình duyệt này, không đồng bộ sang máy khác.',
   occ:'Tỉ lệ bàn dùng',guests:'Khách đang ngồi',guestUnit:'khách',tableUnit:'bàn',filterT:n=>`Bấm để làm nổi các bàn ${n}`,
@@ -384,16 +516,17 @@ const L={
   tabSv:n=>`Đã phục vụ (${n})`,svEmpty:'Chưa có khách nào được xếp bàn.',cSvAt:'Xếp bàn lúc',cTbl:'Bàn',
   tabWait:n=>`Đang chờ (${n})`,tabRm:n=>`Đã remove (${n})`,rmEmpty:'Chưa có khách nào bị remove.',remove:'Remove',send:'Send',
   rmQ:'Remove khách khỏi waiting list?',rmTxt:'Khách sẽ được chuyển sang tab “Đã remove”.',rmOk:'Xác nhận remove',rmFree:id=>`Bàn ${id} đang giữ sẽ về Clean.`,
-  tblBtn:'Bàn',tblNone:'Không có bàn trống',tblHead:g=>`Chọn bàn trống cho khách (${g} khách)`,tblBadge:id=>`Bàn ${id}`,tblSeat:'chỗ',tblDone:(id,n)=>`Đã giữ bàn ${id} cho ${n}`,
+  tblBtn:'Bàn',tblNone:'Không có bàn trống',tblHead:g=>`Chọn bàn trống cho khách (${g} khách)`,tblBadge:id=>`Bàn ${id}`,tblSeat:'chỗ',tblDone:(tb,n)=>`${n} đã vào bàn ${tb}`,
   sendTitle:'Gửi tin cho khách',sendPick:'Chọn 1 nội dung',sendBtn:'Gửi',sendNote:'Bản mẫu: chưa kết nối kênh SMS/Zalo, hệ thống chỉ ghi nhận nội dung đã chọn và thời điểm bấm Gửi.',
   sentLbl:(m,x)=>`Đã gửi: ${m} · ${x}`,wSent:n=>`Đã ghi nhận gửi tin cho ${n}`,wRemoved:n=>`Đã remove ${n}`,
   actQ:'Tìm trong log: bàn, tên khách, trạng thái, giờ…',actSort:'Mới nhất ở trên cùng · tìm gần đúng, không cần gõ dấu',actNone:'Không tìm thấy kết quả phù hợp.',
   msgs:{ready:['Có bàn trống','Đã có bàn trống, xin mời Quý khách đến nhà hàng Texas Roadhouse để dùng bữa ạ.'],wait:['Chưa có bàn trống','Hiện tại vẫn chưa có bàn trống, nhà hàng Texas Roadhouse xin Quý khách thông cảm, nhà hàng sẽ báo có bàn trống ngay khi có.']},
+  gcTitle:'Khách từ Waiting list',
   st:{clean:['Sẵn sàng','Clean'],start:['Đang dùng','Start'],dirty:['Bàn dơ','Dirty'],reserved:['Đặt trước','Reserved'],closed:['Đóng bàn','Closed']}},
  en:{title:'LM81 · Table board',sub:(n,c,on)=>on?`${n} tables · ${c} seats · per drawing Vietnam Seating Counts 8-6-26`:`${n} tables · ${c} seats in use · Zone 400 switched off`,
   z4On:'On',z4Off:'Off',z4Sw:'Switch zone 400 on/off',z4Note:'Zone 400 is not in use yet',z4Note2:'Switch it on once the zone is handed over',
   z4QOn:'Switch on zone 400?',z4TOn:n=>`${n} tables in zone 400 will count in the board (totals, occupancy, CLEAN/START/DIRTY/RESERVED).`,z4QOff:'Switch off zone 400?',z4TOff:n=>`${n} tables in zone 400 will no longer count in the board.`,z4Reset:n=>`${n} tables not in CLEAN will be set back to CLEAN.`,
-  z4BtnOn:'Switch on',z4BtnOff:'Switch off',z4Done:on=>on?'Zone 400 switched on':'Zone 400 switched off',z4Closed:'Zone 400 is switched off',lZ4:on=>on?'Zone 400 switched on — counted':'Zone 400 switched off — not counted',search:'Find table…',syBase:'Push this device to shared data (set as base)',syBaseQ:'Push tables, waiting list and staff sections of THIS device as the shared data? Other devices will be overwritten on Refresh.',syBaseOk:'Pushed this device to shared data.',syFail:'Cannot reach the sync server.',syNone:'Already up to date.',syGot:n=>`Updated ${n} item(s) from another device`,syOpen:id=>`Table ${id} was just updated by another device`,syOff:'Offline',syNote:'Table status sync between devices (auto every 5 s).',mvLbl:'Move table',mvHint:'Pick a Clean table to move the party to. Seated time, guests and name are kept.',mvNone:'No Clean tables left.',mvOk:'Confirm move',mvDone:(a,b)=>`Moved table ${a} → ${b}`,lMv:'Move table',mvSel:'Selected',quick:'Quick tap',quickT:'Tap a table to cycle: Clean → Start (opens guest entry) → Dirty → Clean',undo:'Undo',zoomIn:'Zoom in',zoomOut:'Zoom out',fit:'Fit',
+  z4BtnOn:'Switch on',z4BtnOff:'Switch off',z4Done:on=>on?'Zone 400 switched on':'Zone 400 switched off',z4Closed:'Zone 400 is switched off',lZ4:on=>on?'Zone 400 switched on — counted':'Zone 400 switched off — not counted',search:'Find table…',secAll:'Select zone',qtTold:'told',smT:(tb,s,n)=>`Not suitable: table ${tb} has only ${s} seats for ${n} guests`,smMax:s=>`${s}-seat table: ${s} guests maximum`,pnote:'Guests not here yet (names, notes – optional)',arrBtn:'Arrived',nsBtn:'Not Arrived',nsQ:'Remaining guests not coming?',nsTxt:(n,a,g)=>`${n} missing guest(s) will be closed. The entry moves to Served with ${a}/${g} guests.`,nsOk:'Confirm not arrived',nsNote:n=>`${n} did not arrive`,nsUndone:'Undone: back on the waiting list',lNoShow:'remaining guests did not arrive',arrT:n=>`Arrived · ${n}`,arrAt:'Party is seated at',arrSame:tb=>`Join table ${tb}`,arrOther:'Another table',arrPick:'Pick a table for the late guests',arrMode:'Choose Join table or Another table',arrNeedTb:'Pick a table from the list',arrGone:'Their table is no longer open, pick another one',arrNow:(g,s)=>`now ${g}/${s} seats`,qfl:l=>`Showing: ${l} guests ✕`,qfEmpty:'No party of this size is waiting.',pnLbl:i=>`Guest name ${i}`,pnHint:'Names of guests not here yet (optional)',pfBtn:n=>`Awaiting guests (${n})`,pfEmpty:'No party is waiting for more guests.',pfTag:'Awaiting guests',pfBy:'Booked by',pfTb:'Table',pfQ:'Booked',pfIn:'Seated',pfLeft:'Still to come',pfNm:'Waiting for',pfSt:'Seated since',swDel:'Delete',swGone:n=>`Permanently deleted ${n}`,qtRo:'Read only · use the button above to edit',none:'None',sgT:(tb,n)=>`Table ${tb} · ${n}`,sgQ:'Guests actually arrived',sgInfo:(g,s)=>`Booked ${g} guests · seated ${s}`,sgLeft:n=>`${n} still to arrive: the party stays on the waiting list.`,sgFull:'Everyone is here: the party moves to Served once the table starts.',sgOk:'Confirm',ptB:(a,g,tb)=>`Seated ${a}/${g} · Table ${tb}`,ptWait:n=>`${n} more to arrive`,ptHere:(nm,n,ph)=>`${nm} (${ph}): ${n} more to arrive`,ptAdd:(tb,n)=>`Add to table ${tb} (${n} left)`,ptStop:'Not coming',ptOr:'Or pick another table for the late guests:',ptDone:(n,tb)=>`${n}: added to table ${tb}`,ptStopped:n=>`${n}: moved to Served`,ptRm:'Part of this party is seated, so it moves to Served instead of Removed.',srtOld:'Oldest first',cWait:'Waited',eTitle:'Edit guest',eSave:'Save',eDone:n=>`Updated ${n}`,eGone:'This guest is no longer on the waiting list.',lEdit:'details edited',pfOpen:'Choose tables',srtLbl:'Sort',srtNew:'Newest first',srtCall:'Call time',wlSub2:(n,g)=>`${n} parties · ${g} guests`,ntEmpty:'No note',ntEdit:'Edit',ntT:n=>`Note: ${n}`,ntSave:'Save',ntSaved:n=>`Note saved for ${n}`,lNoteEd:'note edited',pfLbl:'Choose preferred tables',pfSel:a=>a.length?`Selected: ${a.join(', ')}`:'No table selected',pfHint:'Pick one or more tables. The estimated wait is then based on these tables only.',pfShort:'Preferred tables',pfMark:'Guest preferred table',nNote:'Note',nNoteOpt:'optional',nNotePh:'E.g. baby chair, window seat',lNote:'Note',qbNow:'Now',qbJoin:'Combine',qbCnt:n=>`${n} parties waiting`,qbTip:(l,r,n)=>`Estimated wait for a party of ${l}: ${r}. ${n} parties of this size waiting.`,tdBtn:'Test data',tdT:'Test data: no tables left',tdTxt:'Loads a scenario: 0 Clean tables. 2 Closed, 3 Dirty, 3 Reserved (booked), all other tables seated for different lengths (some over time). The waiting list gets 6 TEST parties (2, 3, 4, 4, 6 and 8 guests), some past their call time.',tdWarn:'Replaces table status and the waiting list on this device. Current data is kept so you can Restore it. While syncing (GitHub version), the test data also reaches other devices.',tdLoad:'Load no-tables scenario',tdRestore:'Restore data from before the test',tdLoaded:'Test data loaded: no tables + 6 waiting parties.',tdRestored:'Data from before the test restored.',tdNoZ:'TEST guest: no Zalo sent, recorded only.',qtNeedG:'Enter the party size to see the estimated wait.',qtLbl:'Estimated wait',qtNow:'Table available now',qtNone:'No table big enough (tables must be combined)',qtCap:n=>`Over ${n} min`,minU:'min',qtAhead:n=>n?`behind ${n} waiting parties`:'no parties ahead',qtTb:(id,s)=>`likely table ${id} (${s} seats)`,qtFill:'"Return in" was pre-filled; you can change it.',cQt:'Quote',cEta:'Expected table',qtLate:n=>`Late ${n}'`,qtEarly:n=>`Early ${n}'`,qtOn:'On time',qtSum:'Current wait',qtGrp:a=>a+' guests',qtFreeAt:'Expected free',qtBtn:'Wait time (Quote)',qtT:'Wait time estimate settings',qtNote:'Applies to all devices (synced). Values in minutes.',qtD2:'Dining time, parties of 1–2',qtD4:'Dining time, parties of 3–4',qtD6:'Dining time, parties of 5–6',qtCl:'Clean and reset time',qtFl:'Table over time: assume still',qtWd:'Range width',qtCapL:'Maximum quote',qtErr:'Enter a whole number from 1 to 300.',qtSaved:'Wait time settings saved.',qtFit:'Party-table fit: 1–2 guests → 2- or 4-seat table · 3–4 → 4 or 6 · 5–6 → 6 · over 6 needs combined tables (not supported).',qtPwT:'Enter the manager password',qtV:q=>`${q.d2}/${q.d4}/${q.d6}' · clean ${q.cl}'`,sendNoteZ:'The message is sent through Zalo (ZNS) to the guest phone.',zPinLbl:'Sending PIN',zNeedPin:'Enter the PIN to send',zUnknown:'No response. The message may or may not have been sent; check before resending.',zSending:'Sending Zalo…',zOk:n=>`Zalo sent to ${n}`,zFail:m=>`Zalo send failed: ${m}`,zNoTpl:'This message has no ZNS template yet; recorded only.',syBase:'Push this device to shared data (set as base)',syBaseQ:'Push tables, waiting list and staff sections of THIS device as the shared data? Other devices will be overwritten on Refresh.',syBaseOk:'Pushed this device to shared data.',syFail:'Cannot reach the sync server.',syNone:'Already up to date.',syGot:n=>`Updated ${n} item(s) from another device`,syOpen:id=>`Table ${id} was just updated by another device`,syOff:'Offline',syNote:'Table status sync between devices (auto every 5 s).',mvLbl:'Move table',mvHint:'Pick a Clean table, or a table in use with enough free seats (yellow, guests/seats). When merging, the receiving table keeps its seated time and name.',mvNone:'No Clean tables left.',mvOk:'Confirm move',mvDone:(a,b)=>`Moved table ${a} → ${b}`,lMv:'Move table',lMg:n=>`Merged tables (${n} guests)`,mvSum:(a,b,s)=>`merge ${a} + ${b} = ${a+b}/${s} guests`,mvSel:'Selected',quick:'Quick tap',quickT:'Tap a table to cycle: Clean → Start (opens guest entry) → Dirty → Clean',undo:'Undo',zoomIn:'Zoom in',zoomOut:'Zoom out',fit:'Fit',
   walk:'Walk-in',kit:'Kitchen',bar:'Bar',zone:'Zone',plan:'Restaurant floor plan with table positions',allz:'← Full floor plan',zoneT:z=>`Tap to show only zone ${z}00`,
   note:'Tap a “Zone” label on the plan to show only that zone. Table positions redrawn from the drawing, not to architectural scale. Status is saved in this browser only and does not sync to other devices.',
   occ:'Tables in use',guests:'Guests seated',guestUnit:'guests',tableUnit:'tables',filterT:n=>`Tap to highlight ${n} tables`,
@@ -417,11 +550,12 @@ const L={
   tabSv:n=>`Served (${n})`,svEmpty:'No guests have been seated yet.',cSvAt:'Seated at',cTbl:'Table',
   tabWait:n=>`Waiting (${n})`,tabRm:n=>`Removed (${n})`,rmEmpty:'No removed guests yet.',remove:'Remove',send:'Send',
   rmQ:'Remove guest from the waiting list?',rmTxt:'The guest moves to the “Removed” tab.',rmOk:'Confirm remove',rmFree:id=>`Held table ${id} goes back to Clean.`,
-  tblBtn:'Table',tblNone:'No clean tables',tblHead:g=>`Pick a clean table for this guest (${g} guests)`,tblBadge:id=>`Table ${id}`,tblSeat:'seats',tblDone:(id,n)=>`Table ${id} held for ${n}`,
+  tblBtn:'Table',tblNone:'No clean tables',tblHead:g=>`Pick a clean table for this guest (${g} guests)`,tblBadge:id=>`Table ${id}`,tblSeat:'seats',tblDone:(tb,n)=>`${n} seated at table ${tb}`,
   sendTitle:'Send message to guest',sendPick:'Choose one message',sendBtn:'Send',sendNote:'Prototype: no SMS/Zalo channel is connected; the board only records the chosen message and when Send was tapped.',
   sentLbl:(m,x)=>`Sent: ${m} · ${x}`,wSent:n=>`Recorded message to ${n}`,wRemoved:n=>`Removed ${n}`,
   actQ:'Search log: table, guest, status, time…',actSort:'Newest first · fuzzy search, accents ignored',actNone:'No matching results.',
   msgs:{ready:['Table ready','Đã có bàn trống, xin mời Quý khách đến nhà hàng Texas Roadhouse để dùng bữa ạ.'],wait:['No table yet','Hiện tại vẫn chưa có bàn trống, nhà hàng Texas Roadhouse xin Quý khách thông cảm, nhà hàng sẽ báo có bàn trống ngay khi có.']},
+  gcTitle:'Guest from waiting list',
   st:{clean:['Clean','Available'],start:['Start','In use'],dirty:['Dirty','Needs bussing'],reserved:['Reserved','Booked'],closed:['Closed','Unavailable']}}
 };
 const ST={clean:{c:'var(--g)',k:'1',dark:true,code:'CLEAN'},dirty:{c:'var(--r)',k:'2',dark:true,code:'DIRTY'},start:{c:'var(--y)',k:'3',dark:false,code:'START'},reserved:{c:'var(--b)',k:'4',dark:true,code:'RESERVED'},closed:{c:'var(--x)',k:'5',dark:true,code:'CLOSED'}};
@@ -501,10 +635,10 @@ function logPlain(l){
   const t=L.vi,g=l.g?`${l.g} khách`:'',S=k=>t.st[k]?t.st[k][0]:'';
   if(l.k==='rs')return ['','','','Reset',t.rsLog(l.n,l.m)];
   if(l.k==='z4')return ['','','',t.lZ4(l.on),''];
-  if(l.k==='mv')return [l.n||'',l.ph||'',l.fr+' → '+l.id,t.lMv+' ('+S(l.s)+')',[g,l.t0?'Ngồi từ '+hm(l.t0):''].filter(Boolean).join(' · ')];
+  if(l.k==='mv')return [l.n||'',l.ph||'',l.fr+' → '+l.id,(l.mg?t.lMg(l.mg):t.lMv+' ('+S(l.s)+')'),[g,l.t0?'Ngồi từ '+hm(l.t0):''].filter(Boolean).join(' · ')];
   if(l.k==='wl'){
-    const w=l.a==='add'?t.lAdd:l.a==='seat'?t.lSeat:l.a==='send'?t.lSend(t.msgs[l.m]?.[0]||''):l.a==='remove'?t.lRemove:t.lCancel;
-    return [l.name||'',l.ph||'',l.tb||'',w,[g,l.a==='add'&&l.min?'Hẹn quay lại: '+l.min+' phút':''].filter(Boolean).join(' · ')];
+    const w=l.a==='add'?t.lAdd:l.a==='seat'?t.lSeat:l.a==='noshow'?t.lNoShow:l.a==='send'?t.lSend(t.msgs[l.m]?.[0]||''):l.a==='remove'?t.lRemove:l.a==='note'?t.lNoteEd:l.a==='edit'?t.lEdit:t.lCancel;
+    return [l.name||'',l.ph||'',l.tb||'',w,[g,(l.a==='add'||l.a==='edit')&&l.min?'Hẹn quay lại: '+l.min+' phút':'',l.q?'Quote: '+l.q+' phút':'',l.nt?'Ghi chú: '+l.nt:'',l.pf?'Bàn yêu thích: '+l.pf:'',l.a==='seat'&&l.wt!=null?'Chờ thực tế: '+l.wt+' phút':''].filter(Boolean).join(' · ')];
   }
   return [l.n||'',l.ph||'',l.id,S(l.f)+' → '+S(l.to),g];
 }
@@ -532,8 +666,39 @@ function logFlush(){
 }
 setInterval(logFlush,15000);window.addEventListener('online',logFlush);setTimeout(logEnq,1500);
 
+/* ---------- Ước tính thời gian chờ (Quote time) ---------- */
+const QT0={d2:60,d4:90,d6:105,cl:5,fl:5,wd:10,cap:120};
+D.qt=Object.assign({},QT0,(D.qt&&typeof D.qt==='object')?D.qt:{});
+const qtDur=g=>g<=2?D.qt.d2:g<=4?D.qt.d4:D.qt.d6;
+const qtFit=g=>g<=2?[2,4]:g<=4?[4,6]:g<=6?[6]:[];
+function rtMs(rt,t0){const m=String(rt||'').trim().match(/^(\d{1,2})\s*[:hH.]\s*(\d{2})?$/);if(!m)return null;const d=new Date(t0||Date.now());d.setHours(+m[1],+(m[2]||0),0,0);return d.getTime()}
+function qtFree(){
+  const n=Date.now(),cl=D.qt.cl*6e4,fl=D.qt.fl*6e4,L=[];
+  TB.forEach(t=>{if(t.id[0]==='4'&&!D.z4)return;const x=D.st[t.id];if(!x)return;let at;
+    if(x.s==='clean')at=n;
+    else if(x.s==='dirty')at=Math.max(n,x.t+cl);
+    else if(x.s==='start')at=Math.max(n+fl,x.t+qtDur(x.g||t.s)*6e4+cl);
+    else if(x.s==='reserved')at=Math.max(n,rtMs(x.rt,x.t)||n)+qtDur(x.g||t.s)*6e4+cl;
+    else return;
+    L.push({id:t.id,s:t.s,at})});
+  return L;
+}
+function qtSim(extra,xpf,ovr){
+  const n=Date.now(),F=qtFree(),res={};
+  const Q=[...(D.wl||[])].filter(w=>!wlSeated(w)).sort((a,b)=>a.at-b.at).map(w=>ovr&&w.id===ovr.id?{id:w.id,g:ovr.g,pf:ovr.pf}:{id:w.id,g:w.g,pf:w.pf});
+  if(extra)Q.push({id:'_new',g:extra,pf:xpf});
+  Q.forEach(p=>{const fit=qtFit(p.g),hp=p.pf&&p.pf.length;let b=null;
+    F.forEach(f=>{if(hp?!p.pf.includes(f.id):!fit.includes(f.s))return;if(!b||f.at<b.at||(f.at===b.at&&!hp&&fit.indexOf(f.s)<fit.indexOf(b.s)))b=f});
+    if(!b){res[p.id]={none:true};return}
+    res[p.id]={at:b.at,tb:b.id,s:b.s,w:Math.max(0,Math.round((b.at-n)/6e4))};
+    b.at+=(qtDur(p.g)+D.qt.cl)*6e4});
+  return res;
+}
+function qtRange(w){if(!(w>0))return{lo:0,hi:0};const lo=Math.ceil(w/5)*5;return{lo,hi:lo+D.qt.wd}}
+function qtTxt(r,t){t=t||T();if(!r)return '—';if(r.none)return t.qtNone;if(!r.hi)return t.qtNow;if(r.lo>=D.qt.cap)return t.qtCap(D.qt.cap);return r.lo+'–'+r.hi+' '+t.minU}
+
 /* ---------- Đồng bộ trạng thái bàn giữa các máy (Apps Script "State"). Để trống SY_URL = tắt ---------- */
-const SY_URL='https://script.google.com/macros/s/AKfycbw88Rs9nTLlzU_ceFYme15uuF2Zfv-_TXPunHuVmSDJ4fbJVQ01gqvVOfaxX5-ohP6Xfg/exec',SY_KEY=LOG_KEY;
+const SY_URL=(!location.hostname||/github\.io$|localhost/.test(location.hostname))?'https://script.google.com/macros/s/AKfycbw88Rs9nTLlzU_ceFYme15uuF2Zfv-_TXPunHuVmSDJ4fbJVQ01gqvVOfaxX5-ohP6Xfg/exec':'',SY_KEY=LOG_KEY;
 var SYK='lm81-syq',syR=false,syS={},syQ={},syBusy=false,syPushing=false,syLast=0,syErr='';
 try{syQ=JSON.parse(localStorage.getItem(SYK)||'{}')||{}}catch(e){syQ={}}
 function syStore(){try{localStorage.setItem(SYK,JSON.stringify(syQ))}catch(e){}}
@@ -545,6 +710,7 @@ function syDocs(){
   [['wl',D.wl],['wlSv',D.wlSv],['wlRm',D.wlRm||[]]].forEach(([L,a])=>(a||[]).forEach(w=>{m['w:'+w.id]={L,w}}));
   (D.sec||[]).forEach(s=>{m['s:'+s.id]={s}});
   (D.svEv||[]).forEach(e=>{m['e:'+e.tb+'|'+e.at]={e}});
+  m['c:qt']={q:D.qt};
   return m;
 }
 function syCap(){
@@ -596,6 +762,8 @@ function syApply(res,manual){
       const id=k.slice(2);D.sec=(D.sec||[]).filter(x=>x.id!==id);
       if(!o.del&&o.s)D.sec.push(o.s);
       D.sec.sort((x,y)=>(x.ct||0)-(y.ct||0));other=true;
+    }else if(p==='c:'){
+      if(k==='c:qt'&&o.q){D.qt=Object.assign({},QT0,o.q);other=true}else return;
     }else if(p==='e:'){
       const kk=k.slice(2);D.svEv=(D.svEv||[]).filter(e=>(e.tb+'|'+e.at)!==kk);
       if(!o.del&&o.e)D.svEv.push(o.e);
@@ -606,7 +774,7 @@ function syApply(res,manual){
   if(hit.length){
     const cur=syDocs();hit.forEach(k=>{syS[k]=cur[k]?JSON.stringify(cur[k]):'DEL'});
     try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}
-    drawAll();if(sheet)try{renderSheet()}catch(e){}
+    drawAll();try{updQt()}catch(e){}if(sheet)try{renderSheet()}catch(e){}
     if(sel&&hit.includes(sel))toast(T().syOpen(sel),true);else if(manual)toast(T().syGot(hit.length),true);
   }else if(manual)toast(T().syNone,true);
   syStat();
@@ -716,7 +884,9 @@ function srvPill(t){
   const rad=(t.r||0)*Math.PI/180,half=Math.abs(Math.sin(rad))*t.w/2+Math.abs(Math.cos(rad))*t.h/2,y=t.cy+half;
   return `<g pointer-events="none"><rect x="${t.cx-w/2}" y="${y-13}" width="${w}" height="26" rx="13" fill="${svCol(s)}" stroke="#fff" stroke-width="1.5"/><text x="${t.cx}" y="${y+1}" text-anchor="middle" dominant-baseline="central" style="font:700 18px Inter,system-ui,sans-serif;fill:#fff">${esc(lab)}</text></g>`;
 }
-function srvLine(id){const s=srvOf(id);if(!s)return '';return `<div class="cur" style="margin-top:6px"><i style="background:${svCol(s)}"></i>${T().srvLbl}: <b>${esc(s.name)}</b></div>`}
+function ptLine(id){const w=wlPend(id);return w?`<div class="ptline">${esc(T().ptHere(w.name,wlLeft(w),w.phone))}${pendTxt(w)?`<br>${esc(T().pfNm+': '+pendTxt(w))}`:''}</div>`:''}
+function srvLine(id){const p=ptLine(id);return p+srvLine0(id)}
+function srvLine0(id){const s=srvOf(id);if(!s)return '';return `<div class="cur" style="margin-top:6px"><i style="background:${svCol(s)}"></i>${T().srvLbl}: <b>${esc(s.name)}</b></div>`}
 function drawTables(){
   $('tables').innerHTML=TB.map(t=>{
     if(!isAct(t))return '';
@@ -735,7 +905,7 @@ function drawTables(){
     const lines=(pc.c?`<text class="sub ${tc}" x="${t.cx}" y="${cyy}" style="font-size:${cs}px;font-weight:700">${esc(pc.c)}</text>`:'')+(pc.b?`<text class="sub ${tc}" x="${t.cx}" y="${by}" style="font-size:${ps}px;font-weight:700">${esc(pc.b)}</text>`:'');
     const off=fZone&&t.id[0]!==fZone,dim=!off&&((fStatus&&x.s!==fStatus)||(fSrv&&(srvOf(t.id)||{}).id!==fSrv));
     const cls='t'+(sel===t.id?' sel':'')+(off?' off':'')+(dim?' dim':'')+(justId===t.id?' just':'')+(D.long>0&&x.s==='start'&&now()-x.t>=D.long*60000?' long':'');
-    return `<g class="${cls}" data-id="${t.id}" tabindex="${off?-1:0}" role="button" aria-haspopup="dialog" aria-label="${T().table} ${t.id}, ${kindTxt(t)}, ${sn(x.s)[0]}">${shape}<text class="num ${tc}" x="${t.cx}" y="${ny}" style="font-size:${fs}px">${t.id}</text>${lines}${srvPill(t)}</g>`;
+    return `<g class="${cls}" data-id="${t.id}" tabindex="${off?-1:0}" role="button" aria-haspopup="dialog" aria-label="${T().table} ${t.id}, ${kindTxt(t)}, ${sn(x.s)[0]}">${shape}<text class="num ${tc}" x="${t.cx}" y="${ny}" style="font-size:${fs}px">${t.id}</text>${lines}${srvPill(t)}${(p=>p?`<g class="ptbadge" transform="translate(${t.cx+Math.min(t.w,t.h)*0.48} ${Y0-3})"><circle r="14"/><text y="5">+${wlLeft(p)}</text></g>`:'')(wlPend(t.id))}</g>`;
   }).join('');
   justId=null;
 }
@@ -746,41 +916,62 @@ function drawOv(){
   const open=A.length-c.closed,occ=open?Math.round(c.start/open*100):0;
   $('ov').innerHTML=`<div><span>${t.occ}</span><b>${occ}%<small>${c.start}/${open}</small></b></div>
   <div><span>${t.guests}</span><b>${guests}<small>${t.guestUnit}</small></b></div>
-  ${ORD.map(k=>`<button data-st="${k}" aria-pressed="${fStatus===k}" title="${esc(t.filterT(sn(k)[0]))}"><span><i style="background:${ST[k].c}"></i>${ST[k].code}</span><b>${c[k]}<small>${t.tableUnit}</small></b></button>`).join('')}`;
+  ${ORD.map(k=>`<button data-st="${k}" aria-pressed="${fStatus===k}" title="${esc(t.filterT(sn(k)[0]))}"><span><i style="background:${ST[k].c}"></i>${ST[k].code}</span><b>${c[k]}</b></button>`).join('')}`;
+}
+/* small floor plan used by every table picker */
+function miniMap(cell){
+  let [x0,y0,w,h]=VB0f().split(' ').map(Number);if(!D.z4){y0+=62*SY;h-=62*SY}const vb=`${x0} ${y0} ${w} ${h}`,pc=(v,a)=>(v/a*100).toFixed(2)+'%';
+  const bg=$('stat').outerHTML.replace(/ id="[^"]*"/g,'');
+  const lab=[...document.querySelectorAll('#svg text.al')].map(e=>e.outerHTML).join('');
+  const hs=`<g class="host"><rect x="${HOST.x}" y="${HOST.y}" width="${HOST.w}" height="${HOST.h}" rx="8"/><text x="${HOST.x+HOST.w/2}" y="${HOST.y+HOST.h/2+1}">HOST</text></g>`;
+  const btns=TB.filter(isAct).map(b=>{
+    const c=cell(b)||{off:true},side=Math.min(b.w,b.h),bw=b.k==='booth'?b.w-10:side,bh=b.k==='booth'?b.h-10:side;
+    const st=`left:${pc(b.cx-bw/2-x0,w)};top:${pc(b.cy-bh/2-y0,h)};width:${pc(bw,w)};height:${pc(bh,h)}${c.style?';'+c.style:''}`;
+    return c.off?`<span class="mt off" style="${st}">${b.id}</span>`:`<button type="button" class="mt ${c.cls||''}" style="${st}" ${c.attr} aria-label="${esc(T().table)} ${b.id}, ${b.s} ${esc(T().tblSeat)}">${c.heart?'<i class="hb" aria-hidden="true">♥</i>':''}${b.id}${c.sub!=null?`<small class="nm">${esc(c.sub.slice(0,7))}</small>`:''}</button>`;
+  }).join('');
+  return `<div class="mmap" style="aspect-ratio:${w}/${h};--r:${(w/h).toFixed(3)}"><svg viewBox="${vb}" aria-hidden="true">${bg}${lab}${hs}</svg>${btns}</div>`;
 }
 const gNum=()=>{const v=parseInt(dp.g,10);return Number.isFinite(v)?v:0};
 const canSave=()=>NEEDG[dp.s]&&gNum()>=1;
+const mvFits=(fr,to)=>{const a=D.st[fr],b=D.st[to];return to!==fr&&!!a&&!!b&&isAct(byId[to])&&(b.s==='clean'||(a.s==='start'&&b.s==='start'&&(+b.g||0)+(+a.g||0)<=byId[to].s))};
 function drawMv(){
   const L0=T(),t=byId[sel],x=D.st[sel],S=ST[x.s],n=sn(x.s);
-  const zs=['1','2','3','4'].map(z=>{const off=z==='4'&&!D.z4,Lz=off?[]:TB.filter(y=>y.id[0]===z&&y.id!==sel&&D.st[y.id]&&D.st[y.id].s==='clean');
-    return `<div class="zbx${off?' dis':''}"><h4>${L0.zone} ${z}00<span>${off?'':Lz.length}</span></h4>${off?`<p class="empty">${L0.z4Closed}</p>`:Lz.length?`<div class="chips">${Lz.map(y=>`<button data-mvp="${y.id}" aria-pressed="${dp.mt===y.id}" aria-label="${L0.table} ${y.id}, ${y.s} ${L0.tblSeat}">${y.id}<small>${y.s}</small></button>`).join('')}</div>`:`<p class="empty">${L0.mvNone}</p>`}</div>`}).join('');
+  const zs=miniMap(y=>{if(!mvFits(sel,y.id))return false;const o=D.st[y.id].s==='start';return {cls:o?'occ':'',sub:o?(+D.st[y.id].g||0)+'/'+y.s:null,attr:`data-mvp="${y.id}" aria-pressed="${dp.mt===y.id}"`}});
+  const mg=dp.mt&&D.st[dp.mt]&&D.st[dp.mt].s==='start';
   $('dlg').innerHTML=`<div class="dh"><h2 id="dTitle">${L0.table} ${t.id}</h2><div class="dinf"><span><i style="background:${S.c}"></i>${L0.now}: <b>${n[0]}</b></span><span>Pax: <b>${x.g?x.g:'—'}</b></span><span>${L0.dSince}: <b>${hm(x.t)} · ${dur(x.t)}</b></span></div><button class="ib" id="close" aria-label="${L0.close}">✕</button></div>
   ${srvLine(t.id)}<label class="mvk"><input type="checkbox" id="mvc" checked><span>${L0.mvLbl}</span></label>
-  <p class="empty" style="margin:8px 0 10px;font-size:13px">${L0.mvHint}${dp.mt?` <b>${L0.mvSel}: ${t.id} → ${dp.mt}</b>`:''}</p>
-  <div class="zg mvz">${zs}</div>
+  <p class="empty" style="margin:8px 0 10px;font-size:13px">${L0.mvHint}${dp.mt?` <b>${L0.mvSel}: ${t.id} → ${dp.mt}${mg?' · '+L0.mvSum(+D.st[dp.mt].g||0,+x.g||0,byId[dp.mt].s):''}</b>`:''}</p>
+  ${zs}
   <div class="foot"><button id="dcancel">${L0.cancel}</button><button id="mvok" ${dp.mt?'':'disabled'}>${L0.mvOk}</button></div>`;
 }
 function doMove(){
   const fr=sel,to=dp&&dp.mt,px=D.st[fr],pt=to&&D.st[to];
-  if(!to||!px||!pt||pt.s!=='clean'||!isAct(byId[to])||(px.s!=='reserved'&&px.s!=='start'))return;
+  if(!to||!px||!pt||(px.s!=='reserved'&&px.s!=='start')||!mvFits(fr,to))return;
+  const mg=pt.s==='start',seats=[...D.wl,...D.wlSv].filter(v=>v.seat&&v.seat.some(e=>e.tb===fr||e.tb===to)).map(v=>({id:v.id,tb:v.tb,seat:v.seat.map(e=>({...e}))}));
   const at=now(),w=[...D.wl,...D.wlSv].find(x=>x.id===px.wl),wt=w?w.tb:undefined;
-  D.st[to]={...px};
+  if(mg){const m={...pt,g:(+pt.g||0)+(+px.g||0),n:pt.n||px.n||'',ph:pt.ph||px.ph||''};if(!m.wl&&px.wl)m.wl=px.wl;const gx=[...new Set([pt.wl,...(pt.wlx||[]),px.wl,...(px.wlx||[])])].filter(k=>k&&k!==m.wl);if(gx.length)m.wlx=gx;D.st[to]=m}else D.st[to]={...px};
+  seats.forEach(r=>{const v=[...D.wl,...D.wlSv].find(v=>v.id===r.id);v.seat.forEach(e=>{if(e.tb===fr)e.tb=to});v.tb=wlTbs(v).join(', ')});
   D.st[fr]={s:'clean',t:at,g:0,n:'',ph:'',rt:''};
   if(px.bk!==undefined&&D.bk&&D.bk[px.bk]&&D.bk[px.bk].tb===fr)D.bk[px.bk].tb=to;
-  if(w&&w.tb===fr)w.tb=to;
-  D.log.unshift({k:'mv',id:to,fr,s:px.s,at,g:px.g,n:px.n||(w&&w.name)||'',ph:px.ph||(w&&w.phone)||'',t0:px.t});
+  if(w&&!w.seat&&w.tb===fr)w.tb=to;
+  D.log.unshift({k:'mv',id:to,fr,s:px.s,at,g:px.g,n:px.n||(w&&w.name)||'',ph:px.ph||(w&&w.phone)||'',t0:px.t,mg:mg?D.st[to].g:0});
   D.log=D.log.slice(0,200);
-  undoS.push({mv:{fr,to,px:{...px},pt:{...pt},bk:px.bk,wl:px.wl,wt,at}});undoS=undoS.slice(-30);
+  undoS.push({mv:{fr,to,px:{...px},pt:{...pt},bk:px.bk,wl:px.wl,wt,at,seats}});undoS=undoS.slice(-30);
   D.sample=false;justId=to;
   closeDlg();save();drawAll();toast(T().mvDone(fr,to));
+}
+function guestCard(id){
+  const x=D.st[id];if(!x||!x.wl||(x.s!=='start'&&x.s!=='reserved'))return '';
+  const all=[...D.wl,...D.wlSv],names=[x.wl,...(x.wlx||[])].map(k=>all.find(w=>w.id===k)).filter(Boolean).map(w=>esc(w.name));
+  return names.length?`<p class="gc">${T().gcTitle}: <b>${names.join(', ')}</b></p>`:'';
 }
 function drawDlg(focus){
   if(!sel||!dp)return;
   if(dp.mv){drawMv();return}
   const L0=T(),t=byId[sel],x=D.st[sel],S=ST[x.s],n=sn(x.s),need=!!NEEDG[dp.s],g=gNum();
   const picks=Array.from({length:Math.max(8,t.s+2)},(_,i)=>i+1);
-  $('dlg').innerHTML=`<div class="dh"><h2 id="dTitle">${L0.table} ${t.id}</h2><div class="dinf"><span><i style="background:${S.c}"></i>${L0.now}: <b>${n[0]}</b></span><span>Pax: <b>${x.g&&NEEDG[x.s]?x.g:'—'}</b></span><span>${L0.dSince}: <b>${hm(x.t)} · ${dur(x.t)}</b></span></div><button class="ib" id="close" aria-label="${L0.close}">✕</button></div>
-  ${srvLine(t.id)}${(x.s==='reserved'||x.s==='start')?`<label class="mvk"><input type="checkbox" id="mvc"><span>${L0.mvLbl}</span></label>`:''}<div class="sts">${ORD.map(k=>`<button data-set="${k}" aria-pressed="${dp.s===k}" style="background:${ST[k].c};${ST[k].dark?'':'color:#14161c'}"><em>${ST[k].k}</em>${sn(k)[0]}</button>`).join('')}</div>
+  $('dlg').innerHTML=`<div class="dh"><h2 id="dTitle">${L0.table} ${t.id}</h2><div class="dinf"><span><i style="background:${S.c}"></i>${L0.now}: <b>${n[0]}</b></span><span>Pax: <b>${x.g&&NEEDG[x.s]?x.g:'—'}</b></span><span>${L0.dSince}: <b>${hm(x.t)} · ${dur(x.t)}</b></span>${(x.s==='start'||x.s==='dirty'||x.s==='reserved')?(f=>f?`<span>${L0.qtFreeAt}: <b>${hm(f.at)}</b></span>`:'')(qtFree().find(y=>y.id===t.id)):''}</div><button class="ib" id="close" aria-label="${L0.close}">✕</button></div>
+  ${srvLine(t.id)}${guestCard(t.id)}${(x.s==='reserved'||x.s==='start')?`<label class="mvk"><input type="checkbox" id="mvc"><span>${L0.mvLbl}</span></label>`:''}<div class="sts">${ORD.map(k=>`<button data-set="${k}" aria-pressed="${dp.s===k}" style="background:${ST[k].c};${ST[k].dark?'':'color:#14161c'}"><em>${ST[k].k}</em>${sn(k)[0]}</button>`).join('')}</div>
   <div class="gbox${need?'':' dis'}">
     <label for="gin"><span>${L0.gLbl}${need?' <span class="req">*</span>':''}</span><small>${need?L0.gReq:L0.gOff}</small></label>
     <div class="gline"><div class="step"><button class="ib" data-g="-1" aria-label="${L0.less}" ${need?'':'disabled'}>−</button><input id="gin" type="text" inputmode="none" readonly autocomplete="off" value="${need?esc(dp.g):''}" ${need?'required':'disabled'} aria-required="${need}"><button class="ib" data-g="1" aria-label="${L0.more}" ${need?'':'disabled'}>+</button></div>
@@ -846,40 +1037,59 @@ function setStatus(id,s,ex){
   D.sample=false;justId=id;save();drawAll();
   toast(`${T().table} ${id} → ${ST[s].code}`);
 }
+function unseat(id,tb){
+  const w=[...D.wl,...D.wlSv].find(x=>x.id===id);if(!w||!w.seat)return;
+  w.seat.filter(e=>e.tb===tb).forEach(e=>{const j=D.log.findIndex(l=>l.k==='wl'&&l.a==='seat'&&l.at===e.at);if(j>-1)D.log.splice(j,1)});
+  w.seat=w.seat.filter(e=>e.tb!==tb);delete w.closed;delete w.act;
+  if(!w.seat.length){delete w.seat;delete w.tb;delete w.tbAt;delete w.pend;const i=D.wlSv.findIndex(x=>x.id===id);if(i>-1){D.wlSv.splice(i,1);D.wl.push(w)}}
+}
 function undo(){
   const u=undoS.pop();if(!u)return;
-  if(u.mv){const m=u.mv;D.st[m.fr]=m.px;D.st[m.to]=m.pt;if(m.bk!==undefined&&D.bk&&D.bk[m.bk])D.bk[m.bk].tb=m.fr;const w=[...D.wl,...D.wlSv].find(x=>x.id===m.wl);if(w&&m.wt!==undefined)w.tb=m.wt;const i=D.log.findIndex(l=>l.k==='mv'&&l.at===m.at);if(i>-1)D.log.splice(i,1);justId=m.fr;save();drawAll();toast(T().undone(m.fr),true);return}
+  if(u.ns){const i=D.wlSv.findIndex(x=>x.id===u.ns.id);if(i>-1){const w=D.wlSv.splice(i,1)[0];delete w.closed;delete w.act;D.wl.push(w)}const j=D.log.findIndex(l=>l.k==='wl'&&l.a==='noshow'&&l.at===u.ns.at);if(j>-1)D.log.splice(j,1);save();drawAll();if($('scrim2').classList.contains('open'))renderSheet();toast(T().nsUndone,true);return}
+  if(u.mv){const m=u.mv;D.st[m.fr]=m.px;D.st[m.to]=m.pt;if(m.bk!==undefined&&D.bk&&D.bk[m.bk])D.bk[m.bk].tb=m.fr;const w=[...D.wl,...D.wlSv].find(x=>x.id===m.wl);if(w&&m.wt!==undefined)w.tb=m.wt;(m.seats||[]).forEach(r=>{const v=[...D.wl,...D.wlSv].find(v=>v.id===r.id);if(v){v.seat=r.seat;v.tb=r.tb}});const i=D.log.findIndex(l=>l.k==='mv'&&l.at===m.at);if(i>-1)D.log.splice(i,1);justId=m.fr;save();drawAll();toast(T().undone(m.fr),true);return}
   if(u.all){Object.assign(D.st,u.all);if(u.wl)['wl','wlSv','wlRm'].forEach(k=>{D[k]=u.wl[k].concat(D[k]||[])});if(u.wl&&u.wl.sec){D.sec=u.wl.sec.concat(D.sec||[]);D.svEv=(u.wl.ev||[]).concat(D.svEv||[])}if(u.wl&&u.wl.bk)D.bk=u.wl.bk;const i=D.log.findIndex(l=>l.k==='rs'&&l.at===u.at);if(i>-1)D.log.splice(i,1);if(D.svLog){const j=D.svLog.findIndex(l=>l.k==='rs'&&l.at===u.at);if(j>-1)D.svLog.splice(j,1)}save();drawAll();toast(T().rsUndone,true);return}
   const cur=D.st[u.id];
   D.st[u.id]=u.prev;
+  if(cur.wl&&u.prev.wl!==cur.wl)unseat(cur.wl,u.id);
   if(cur.s==='start'&&u.prev.s!=='start'&&D.svEv){for(let i=D.svEv.length-1;i>=0;i--)if(D.svEv[i].tb===u.id){D.svEv.splice(i,1);break}}
   if(cur.bk!==undefined&&u.prev.bk===undefined&&D.bk&&D.bk[cur.bk]&&D.bk[cur.bk].tb===u.id)delete D.bk[cur.bk];
   if(cur.s!==u.prev.s){const i=D.log.findIndex(l=>l.k!=='wl'&&l.id===u.id);if(i>-1)D.log.splice(i,1)}
   justId=u.id;save();drawAll();toast(T().undone(u.id),true);
 }
-// Đồng bộ waiting list theo trạng thái bàn: Reserved = còn chờ, Start = đã phục vụ
-function syncWl(){
+const pendTxt=w=>Array.isArray(w.pend)?w.pend.join(', '):(w.pend||'');
+const wlSum=w=>(w.seat||[]).reduce((a,x)=>a+x.n,0);
+const wlSeated=w=>!!(w.seat&&w.seat.length);
+const wlLeft=w=>Math.max(0,w.g-wlSum(w));
+const wlTbs=w=>[...new Set((w.seat||[]).map(x=>x.tb))];
+const wlPend=id=>{const x=D.st[id];if(!x||!x.wl||(x.s!=='start'&&x.s!=='reserved'))return null;const w=(D.wl||[]).find(y=>y.id===x.wl);return w&&wlSeated(w)&&wlLeft(w)>0?w:null};
+function wlClose(w){w.tb=wlTbs(w).join(', ');w.tbAt=w.seat[0].at;w.act=wlSum(w);const i=D.wl.findIndex(x=>x.id===w.id);if(i>-1){D.wl.splice(i,1);D.wlSv.push(w)}}
+function syncSeat(){
   let ch=false;
-  const link={};TB.forEach(t=>{const x=D.st[t.id];if(x.wl&&(x.s==='reserved'||x.s==='start'))link[x.wl]={id:t.id,s:x.s}});
-  for(let i=D.wlSv.length-1;i>=0;i--){
-    const w=D.wlSv[i],k=link[w.id];
-    if(k&&k.s==='reserved'){
-      D.wlSv.splice(i,1);D.wl.push(w);ch=true;
-      const j=D.log.findIndex(l=>l.k==='wl'&&l.a==='seat'&&l.at===w.tbAt);if(j>-1)D.log.splice(j,1);
-    }
+  const off=(w,e)=>{const x=D.st[e.tb];return !x||x.s==='clean'||x.s==='closed'||((x.s==='reserved'||x.s==='start')&&x.wl!==w.id)};
+  const fix=w=>{w.seat=w.seat.filter(e=>{
+    const x=D.st[e.tb];
+    if(x&&x.wl===w.id&&(x.s==='reserved'||x.s==='start')){if(x.s==='start'&&!e.st){e.st=1;ch=true}return true}
+    const mv=TB.find(t=>D.st[t.id].wl===w.id&&(D.st[t.id].s==='reserved'||D.st[t.id].s==='start')&&!w.seat.some(y=>y.tb===t.id));
+    if(mv){e.tb=mv.id;ch=true;return true}
+    if(e.st)return true;
+    if(x&&x.s==='dirty'){e.st=1;ch=true;return true}
+    if(!off(w,e))return true;
+    ch=true;
+    const j=D.log.findIndex(l=>l.k==='wl'&&l.a==='seat'&&l.at===e.at);if(j>-1)D.log.splice(j,1);return false;
+  })};
+  const drop=w=>{delete w.seat;delete w.tb;delete w.tbAt;delete w.act;delete w.closed;delete w.pend};
+  for(let i=D.wlSv.length-1;i>=0;i--){const w=D.wlSv[i];if(!wlSeated(w))continue;fix(w);
+    if(!w.seat.length){D.wlSv.splice(i,1);drop(w);D.wl.push(w);ch=true}
+    else if(!w.closed&&wlLeft(w)>0){D.wlSv.splice(i,1);delete w.act;D.wl.push(w);ch=true}
   }
-  for(let i=D.wl.length-1;i>=0;i--){
-    const w=D.wl[i],k=link[w.id];
-    if(!k){if(w.tb){delete w.tb;delete w.tbAt;ch=true}continue}
-    if(w.tb!==k.id){w.tb=k.id;ch=true}
-    if(k.s==='start'){
-      w.tbAt=now();D.wl.splice(i,1);D.wlSv.push(w);ch=true;
-      D.log.unshift({k:'wl',a:'seat',name:w.name,g:w.g,at:w.tbAt});
-    }
+  for(let i=D.wl.length-1;i>=0;i--){const w=D.wl[i];if(!wlSeated(w))continue;fix(w);
+    if(!w.seat.length){drop(w);ch=true;continue}
+    const tb=wlTbs(w).join(', ');if(w.tb!==tb){w.tb=tb;ch=true}
+    if(w.closed||wlLeft(w)===0){wlClose(w);ch=true}
   }
-  if(ch)save();
+  return ch;
 }
-function drawAll(){drawSub();drawTables();drawZones();drawOv();drawLog();drawWlBtn();$('undo').disabled=!undoS.length}
+function drawAll(){if(syncSeat()){save();if(sheet==='wl')renderSheet()}try{drawQb()}catch(e){}drawSub();drawTables();drawZones();drawOv();drawLog();drawWlBtn();updQt();$('undo').disabled=!undoS.length}
 let tt;
 function toast(m,noUndo){
   $('tmsg').textContent=m;$('tundo').hidden=!!noUndo;
@@ -957,38 +1167,120 @@ document.addEventListener('keydown',e=>{
 /* ---------- Waiting list ---------- */
 const p2=n=>String(n).padStart(2,'0');
 function cd(ms){const neg=ms<0;let x=Math.floor(Math.abs(ms)/1000);const h=Math.floor(x/3600);x%=3600;const m=Math.floor(x/60),sec=x%60;return (neg?'−':'')+(h?h+':'+p2(m):p2(m))+':'+p2(sec)}
-const MSG=['ready','wait'];
-const wlSorted=()=>[...D.wl].sort((a,b)=>a.callAt-b.callAt);
+const MSG=['ready'];
+/* ---------- Gửi ZNS (Apps Script "LM81 ZNS"). PIN nhập trên máy, không để trong source. Để trống ZNS_URL = chỉ ghi nhận ---------- */
+const ZNS_URL=(!location.hostname||/github\.io$|localhost/.test(location.hostname))?'https://script.google.com/macros/s/AKfycbzmsyDz_UVRuYg1TY_wBCxDk8imBWnsM9TmpcUNZztuW3evtoCxH2_52VgdClsgggaFwQ/exec':'',ZNS_LOAI={ready:'coban',wait:'cho'},ZNS_PIN='lm81-zns-pin';
+const znsPinGet=()=>{try{return localStorage.getItem(ZNS_PIN)||''}catch(e){return ''}};
+const znsPinSet=v=>{try{v?localStorage.setItem(ZNS_PIN,v):localStorage.removeItem(ZNS_PIN)}catch(e){}};
+let wlSort='old';
+let wlPartOnly=false,wlSize=null;
+const sizeOk=(g,k)=>k===1?g<=2:k===2?g===3||g===4:k===3?g===5||g===6:g>=7;
+const SZL={1:'1–2',2:'3–4',3:'5–6',4:'7+'};
+const wlHide=w=>wlPartOnly?!wlSeated(w):wlSize?wlSeated(w)||!sizeOk(w.g,wlSize):false;
+const partRow=(w,i)=>{const t=T(),f=(l,v,c='')=>`<div class="${c}"><small>${l}</small><b>${v}</b></div>`;
+  /* one line per seating: guests, table, time the service started */
+  const lines=[...(w.seat||[])].sort((a,b)=>a.at-b.at).map(e=>`<div class="pl"><b>${e.n}</b><b>${esc(e.tb)}</b><b>${hm(e.at)}</b></div>`).join('');
+  return `<tr class="part l1" data-sid="${esc(w.id)}"><td colspan="10" data-l=""><div class="pr">${f(t.cNo,i+1,'prno')}${f(t.pfBy,esc(w.name))}${f(t.pfQ,w.g)}<div class="pls"><div class="pl plh"><small>${t.pfIn}</small><small>${t.pfTb}</small><small>${t.pfSt}</small></div>${lines}</div>${f(t.pfLeft,wlLeft(w),'prl')}${f(t.pfNm,pendTxt(w)?esc(pendTxt(w)):t.none,'prn')}<div class="pacts"><button type="button" class="parr" data-arr="${esc(w.id)}">${t.arrBtn}</button><button type="button" class="pnoshow" data-ns="${esc(w.id)}">${t.nsBtn}</button></div></div></td></tr>`};
+const wlSorted=()=>[...D.wl].sort(wlSort==='call'?(a,b)=>a.callAt-b.callAt:wlSort==='new'?(a,b)=>b.at-a.at:(a,b)=>a.at-b.at);
 let wlTab='wait',actQ='',mini=null,tpOpen=null;
+const wlPf=w=>{const h=w.pf&&w.pf.length,v=h?w.pf.join(', '):T().none;return `<span class="pft${h?' on':''}" title="${esc(T().pfShort+': '+v)}" aria-label="${esc(T().pfShort+': '+v)}"><i aria-hidden="true">♥</i> ${esc(v)}</span>`};
+const wlNt=w=>`<div class="ntb${w.note?'':' e'}" title="${esc(w.note||'')}"><span>${w.note?esc(w.note):T().ntEmpty}</span></div>`;
+const wlQt=w=>w.q?w.q.lo+'–'+w.q.hi+"'"+(w.q.ov?' ✎':''):'—';
+function wlHist(L,at,ex){const t=T(),td=(l,v,c='n')=>`<td data-l="${l}" class="${c}">${v}</td>`;const sid=w=>at==='rmAt'?` data-sid="${esc(w.id)}"`:'';return L.map((w,i)=>`<tr class="l1"${sid(w)}>${td(t.cNo,i+1)}${td(t.cName,`<b>${esc(w.name)}</b> ${memBadge(w)}${at==='tbAt'&&!w.act&&wlSeated(w)&&wlLeft(w)?`<div class="ptb ptw">${T().ptWait(wlLeft(w))}</div>`:''}${at==='tbAt'&&w.closed&&wlLeft(w)?`<div class="ptns">${T().nsNote(wlLeft(w))}${pendTxt(w)?' · '+esc(pendTxt(w)):''}</div>`:''}${sentTxt(w)}`,'')}${td(t.cPhone,esc(w.phone))}${td(t.cG,w.act?(w.act!==w.g?w.act+'/'+w.g:w.g):wlSeated(w)&&wlLeft(w)?wlSum(w)+'/'+w.g:w.g)}${td(t.cCreated,hm(w.at))}${td(t.cMin,t.mins(w.min))}${td(t.cCall,hm(w.callAt))}${td(t.cQt,wlQt(w),'n nw')}${ex(w,td)}${td(t.cWait,w[at]?t.mins(Math.max(0,Math.round((w[at]-w.at)/60000))):'—')}</tr><tr class="l2"${sid(w)}><td colspan="5" data-l=""><div class="wl2">${wlNt(w)}</div></td><td colspan="${at==='tbAt'?6:5}" data-l=""><div class="wl2">${wlPf(w)}</div></td></tr>`).join('')}
+const wlHead=ex=>{const t=T();return `<table class="wlt"><thead><tr>${[t.cNo,t.cName,t.cPhone,t.cG,t.cCreated,t.cMin,t.cCall,t.cQt,...ex,t.cWait].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`};
 const tblBadge=w=>w.tb?`<div class="tbb">${T().tblBadge(w.tb)}</div>`:'';
 function tblPanel(w){
   const t=T();
-  return `<tr class="pick"><td colspan="9"><p class="empty" style="margin:0 0 8px;font-size:13px">${t.tblHead(w.g)}</p><div class="zg">${['1','2','3','4'].map(z=>{
-    const off=z==='4'&&!D.z4,L=off?[]:TB.filter(x=>x.id[0]===z&&D.st[x.id]&&D.st[x.id].s==='clean');
-    return `<div class="zbx${off?' dis':''}"><h4>${t.zone} ${z}00<span>${off?'':L.length}</span></h4>${off?`<p class="empty">${t.z4Closed}</p>`:L.length?`<div class="chips">${L.map(x=>`<button data-pick="${x.id}" data-w="${esc(w.id)}" aria-label="${t.table} ${x.id}, ${x.s} ${t.tblSeat}">${x.id}<small>${x.s}</small></button>`).join('')}</div>`:`<p class="empty">${t.tblNone}</p>`}</div>`}).join('')}</div></td></tr>`;
+  return `<tr class="pick"><td colspan="10"><p class="empty" style="margin:0 0 8px;font-size:13px">${t.tblHead(wlSeated(w)?wlLeft(w)||w.g:w.g)}</p>${miniMap(x=>{const pf=(w.pf||[]).includes(x.id);return D.st[x.id]&&D.st[x.id].s==='clean'&&{cls:pf?'pfm':'',heart:pf,attr:`data-pick="${x.id}" data-w="${esc(w.id)}"${pf?` title="${esc(t.pfMark)}"`:''}`}})}</td></tr>`;
 }
-function pickTable(wid,tid){
-  const w=D.wl.find(x=>x.id===wid),st=D.st[tid];if(!w||!st||st.s!=='clean'||!isAct(byId[tid]))return;
-  const old=w.tb;
-  tpOpen=null;closeSheet();
-  if(old&&old!==tid&&D.st[old]&&D.st[old].s==='reserved'&&D.st[old].wl===w.id)setStatus(old,'clean',{});
-  setStatus(tid,'reserved',{g:w.g,n:w.name,rt:hm(w.callAt),ph:w.phone});
-  D.st[tid].wl=w.id;w.tb=tid;w.tbAt=now();
-  const wi=D.wl.findIndex(x=>x.id===w.id);if(wi>-1){D.wl.splice(wi,1);D.wlSv.push(w)}
-  D.log.unshift({k:'wl',a:'seat',name:w.name,ph:w.phone,tb:tid,g:w.g,at:w.tbAt});
-  save();drawAll();
-  toast(T().tblDone(tid,w.name),true);
+function openMiniBox(m,sel){mini=m;renderMini();$('scrim3').classList.add('open');$('scrim3').setAttribute('aria-hidden','false');setTimeout(()=>$('mini').querySelector(sel)?.focus(),40)}
+function openSeat(wid,tid){
+  const w=D.wl.find(x=>x.id===wid),st=D.st[tid];if(!w||!st||wlSeated(w)||st.s!=='clean'||!isAct(byId[tid]))return;
+  openMiniBox({kind:'sg',id:wid,tb:tid,n:Math.min(w.g,byId[tid].s),note:'',focus:document.activeElement},'[data-sgok]');
+}
+function startTable(w,tid,n){
+  setStatus(tid,'start',{g:n,n:w.name,ph:w.phone});D.st[tid].wl=w.id;
+}
+function addSeat(w,tid,n,at,left){
+  w.seat=w.seat||[];w.seat.push({tb:tid,n,at,st:1});
+  w.tb=wlTbs(w).join(', ');w.tbAt=w.seat[0].at;
+  const note=String(mini&&mini.note||'').trim().slice(0,80);if(left>0&&note)w.pend=note;else delete w.pend;
+  D.log.unshift({k:'wl',a:'seat',name:w.name,ph:w.phone,tb:tid,g:n,at,wt:Math.round((at-w.at)/6e4),q:w.q?w.q.lo+'–'+w.q.hi:''});
+}
+function seatConfirm(){
+  const w=D.wl.find(x=>x.id===mini.id),tid=mini.tb,n=mini.n,st=D.st[tid];
+  if(!w||!st||st.s!=='clean'){closeMini();renderSheet();return}
+  if(w.tb&&w.tb!==tid&&D.st[w.tb]&&D.st[w.tb].s==='reserved'&&D.st[w.tb].wl===w.id)setStatus(w.tb,'clean',{});
+  w.nt=true;startTable(w,tid,n);addSeat(w,tid,n,now(),w.g-n);
+  closeMini();tpOpen=null;closeSheet();
+  syncSeat();save();drawAll();toast(T().tblDone(tid,w.name),true);
+}
+/* ---------- Khách còn lại đã đến ---------- */
+const wlLinked=w=>wlTbs(w).filter(id=>D.st[id]&&D.st[id].wl===w.id&&D.st[id].s==='start');
+function openArrive(wid){
+  const w=D.wl.find(x=>x.id===wid);if(!w||!wlSeated(w))return;
+  openMiniBox({kind:'arr',id:wid,n:wlLeft(w)||1,mode:null,tb:null,note:pendTxt(w),focus:document.activeElement},'[data-mno]');
+}
+function arrErr(w){
+  const t=T();
+  if(!mini.mode)return t.arrMode;
+  const tb=mini.mode==='other'?mini.tb:mini.mode;
+  if(!tb)return t.arrNeedTb;
+  const s=byId[tb].s;
+  if(mini.mode==='other'){if(D.st[tb].s!=='clean')return t.arrNeedTb;if(mini.n>s)return t.smT(tb,s,mini.n)}
+  else if((+D.st[tb].g||0)+mini.n>s)return t.smT(tb,s,(+D.st[tb].g||0)+mini.n);
+  return '';
+}
+function arriveConfirm(){
+  const w=D.wl.find(x=>x.id===mini.id);if(!w){closeMini();renderSheet();return}
+  if(arrErr(w))return;
+  const other=mini.mode==='other',tb=other?mini.tb:mini.mode,n=mini.n,at=now(),left=Math.max(0,wlLeft(w)-n);
+  if(other)startTable(w,tb,n);else D.st[tb]={...D.st[tb],g:(+D.st[tb].g||0)+n};
+  addSeat(w,tb,n,at,left);closeMini();syncSeat();save();drawAll();renderSheet();toast(T().ptDone(w.name,tb),true);
+}
+function arrRender(){
+  const t=T(),w=D.wl.find(x=>x.id===mini.id);if(!w){closeMini();return}
+  const linked=wlLinked(w),left=wlLeft(w),sb='min-width:56px;min-height:56px;font:700 26px Inter,system-ui,sans-serif;border:1px solid var(--line);border-radius:12px;background:var(--paper)';
+  if(mini.mode&&mini.mode!=='other'&&!linked.includes(mini.mode))mini.mode=null;
+  const tbSel=mini.mode==='other'?mini.tb:mini.mode,max=tbSel?Math.max(1,byId[tbSel].s-(mini.mode==='other'?0:+D.st[tbSel].g||0)):30;
+  if(mini.n>max)mini.n=max;
+  const err=arrErr(w);
+  const box=(v,l,sub)=>`<label class="acb"><input type="checkbox" data-amode="${v}" ${mini.mode===v?'checked':''}><span>${l}${sub?`<small>${sub}</small>`:''}</span></label>`;
+  const picker=mini.mode==='other'?`<p class="apl">${t.arrPick}</p>${miniMap(x=>{const pf=(w.pf||[]).includes(x.id);return D.st[x.id]&&D.st[x.id].s==='clean'&&{cls:pf?'pfm':'',heart:pf,attr:`data-atb="${x.id}" aria-pressed="${mini.tb===x.id}"`}})}`:'';
+  $('mini').innerHTML=`<h3 id="mTitle">${esc(t.arrT(w.name))}</h3><p class="empty" style="margin:6px 0 0">${t.sgInfo(w.g,wlSum(w))}${pendTxt(w)?' · '+esc(pendTxt(w)):''}</p><p class="apl">${t.arrAt}: <b>${wlTbs(w).map(id=>`${t.table} ${id} (${w.seat.filter(e=>e.tb===id).reduce((a,e)=>a+e.n,0)})`).join(', ')}</b></p><p class="apl" style="text-align:center">${t.sgQ}</p><div style="display:flex;gap:16px;align-items:center;justify-content:center"><button data-and="-1" style="${sb}" ${mini.n<=1?'disabled':''} aria-label="-1">−</button><b style="font:700 40px var(--hd);min-width:64px;text-align:center">${mini.n}</b><button data-and="1" style="${sb}" ${mini.n>=max?'disabled':''} aria-label="+1">+</button></div>${tbSel&&mini.n>=max?`<p class="empty" style="text-align:center;margin:8px 0 0">${t.smMax(byId[tbSel].s)}</p>`:''}
+  <div class="acbs">${linked.map(id=>box(id,t.arrSame(id),t.arrNow(+D.st[id].g||0,byId[id].s))).join('')}${box('other',t.arrOther,'')}</div>${linked.length?'':`<p class="empty">${t.arrGone}</p>`}${picker}${left>mini.n?`<label class="pnote">${t.pnote}<input data-pnote type="text" maxlength="80" autocomplete="off" value="${esc(mini.note)}"></label>`:''}<p role="status" class="aerr">${err?esc(err):''}</p><div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px"><button class="pb" data-mno style="min-height:48px">${t.cancel}</button><button class="pb pri" data-arrok style="min-height:48px;padding:0 24px" ${err?'disabled':''}>${t.sgOk}</button></div>`;
+}
+
+function wlStop(id){
+  const w=D.wl.find(x=>x.id===id);if(!w||!wlSeated(w))return;
+  const at=now(),n=wlLeft(w);w.closed=1;D.log.unshift({k:'wl',a:'noshow',name:w.name,ph:w.phone,tb:wlTbs(w).join(', '),g:n,at});D.log=D.log.slice(0,200);wlClose(w);undoS.push({ns:{id,at}});undoS=undoS.slice(-30);D.sample=false;tpOpen=null;save();drawAll();renderSheet();toast(T().ptStopped(w.name),true);
+}
+
+function qbHtml(sel){
+  const t=T(),wl=(D.wl||[]).filter(w=>!wlSeated(w)),B=[['1–2',2,w=>w.g<=2],['3–4',4,w=>w.g>=3&&w.g<=4],['5–6',6,w=>w.g>=5&&w.g<=6]];
+  const n7=wl.filter(w=>w.g>=7).length;
+  let h=B.map(([l,g,f])=>{
+    const r=qtSim(g)._new,n=wl.filter(f).length;let txt,cls='';
+    if(!r||r.none){txt='—';cls='na'}else{const q=qtRange(r.w);if(!q.hi){txt=t.qbNow;cls='now'}else if(q.lo>=D.qt.cap){txt='>'+D.qt.cap;cls='hi'}else{txt=q.lo+'–'+q.hi;if(q.lo>=60)cls='hi'}}
+    return `<button class="qb g${g/2}${sel===g/2?' on':''}" data-qb="${g/2}" aria-pressed="${sel===g/2}" title="${esc(t.qbTip(l,txt,n))}" aria-label="${esc(t.qbTip(l,txt,n))}"><span class="qh">${t.qtGrp(l)}</span><b class="${cls}">${txt}</b><span class="qc${n?'':' z'}" title="${esc(t.qbCnt(n))}">${n}</span></button>`}).join('');
+  if(n7||sel===4)h+=`<button class="qb g4${sel===4?' on':''}" data-qb="4" aria-pressed="${sel===4}" title="${esc(t.qtNone)}"><span class="qh">${t.qtGrp('7+')}</span><b class="na">${t.qbJoin}</b><span class="qc">${n7}</span></button>`;
+  return h;
+}
+function drawQb(){
+  const el=document.getElementById('qbx');if(!el)return;
+  const h=qbHtml();if(el._h!==h){el._h=h;el.innerHTML=h}
 }
 function drawWlBtn(){
-  const n=D.wl.length,over=D.wl.some(w=>w.callAt<=now());
+  try{drawQb()}catch(e){}
+  const n=D.wl.length,over=D.wl.some(w=>!wlSeated(w)&&w.callAt<=now());
   $('wlb').innerHTML=`${T().wl} <b>(${n})</b>`;
   $('wlb').classList.toggle('alert',over);
 }
-function rowCls(w){const left=w.callAt-now();return left<=0?'over':left<=5*60000?'soon':''}
+function rowCls(w){if(wlSeated(w))return 'part';const left=w.callAt-now();return left<=0?'over':left<=5*60000?'soon':''}
 function openSheet(kind,from){
   sheet=kind;sheetFrom=from||null;sheetFocus=document.activeElement;
   if(kind==='new')nf={phone:'',name:'',g:'',min:'',err:{}};
-  if(kind==='wl')wlTab='wait';
+  if(kind==='wl'){wlTab='wait';wlSize=null}
   if(kind==='sec'){secForm={eid:null,name:'',sec:null,zone:'1',tb:[]};secDel=null;secTab='new'}
   renderSheet();
   $('scrim2').classList.add('open');$('scrim2').setAttribute('aria-hidden','false');
@@ -1032,7 +1324,7 @@ function logLines(){
     if(l.k==='rs')h=`<li><time>${hm(l.at)}</time><span><b>${t.rsLog(l.n,l.m)}</b></span></li>`;
     else if(l.k==='z4')h=`<li><time>${hm(l.at)}</time><span><b>${t.lZ4(l.on)}</b></span></li>`;
     else if(l.k==='wl'){
-      const what=l.a==='add'?t.lAdd:l.a==='seat'?t.lSeat:l.a==='send'?t.lSend(t.msgs[l.m]?.[0]||''):l.a==='remove'?t.lRemove:t.lCancel;
+      const what=l.a==='add'?t.lAdd:l.a==='seat'?t.lSeat:l.a==='noshow'?t.lNoShow:l.a==='send'?t.lSend(t.msgs[l.m]?.[0]||''):l.a==='remove'?t.lRemove:l.a==='note'?t.lNoteEd:l.a==='edit'?t.lEdit:t.lCancel;
       h=`<li><time>${hm(l.at)}</time><span><b>${esc(l.name)}</b> (${l.g} ${t.guestUnit}) — ${what}</span></li>`;
     }else h=`<li><time>${hm(l.at)}</time><span>${t.table} <b>${esc(l.id)}</b>: ${sn(l.f)?.[0]||''} → ${sn(l.to)?.[0]||''}${l.g?` · ${l.g} ${t.guestUnit}`:''}</span></li>`;
     return {l,h};
@@ -1048,10 +1340,10 @@ function logRows(){
     let h;
     if(l.k==='rs')h=row(l,'','','',`<b>${t.rsBtn}</b>`,t.rsLog(l.n,l.m));
     else if(l.k==='z4')h=row(l,'','','',`<b>${t.lZ4(l.on)}</b>`,'');
-    else if(l.k==='mv')h=row(l,l.n,l.ph,l.fr+' → '+l.id,`<b>${t.lMv}</b> (${sn(l.s)?.[0]||''})`,[g,l.t0?t.dSince+' '+hm(l.t0):''].filter(Boolean).join(' · '));
+    else if(l.k==='mv')h=row(l,l.n,l.ph,l.fr+' → '+l.id,(l.mg?`<b>${t.lMg(l.mg)}</b>`:`<b>${t.lMv}</b> (${sn(l.s)?.[0]||''})`),[g,l.t0?t.dSince+' '+hm(l.t0):''].filter(Boolean).join(' · '));
     else if(l.k==='wl'){
-      const what=l.a==='add'?t.lAdd:l.a==='seat'?t.lSeat:l.a==='send'?t.lSend(t.msgs[l.m]?.[0]||''):l.a==='remove'?t.lRemove:t.lCancel;
-      h=row(l,l.name,l.ph,l.tb,what,[g,l.a==='add'&&l.min?t.cMin+': '+t.mins(l.min):''].filter(Boolean).join(' · '));
+      const what=l.a==='add'?t.lAdd:l.a==='seat'?t.lSeat:l.a==='noshow'?t.lNoShow:l.a==='send'?t.lSend(t.msgs[l.m]?.[0]||''):l.a==='remove'?t.lRemove:l.a==='note'?t.lNoteEd:l.a==='edit'?t.lEdit:t.lCancel;
+      h=row(l,l.name,l.ph,l.tb,what,[g,(l.a==='add'||l.a==='edit')&&l.min?t.cMin+': '+t.mins(l.min):'',l.q?t.cQt+': '+l.q+' '+t.minU:'',l.nt?t.lNote+': '+esc(l.nt):'',l.pf?t.pfShort+': '+esc(l.pf):'',l.a==='seat'&&l.wt!=null?t.mins(l.wt):''].filter(Boolean).join(' · '));
     }else h=row(l,l.n,l.ph,l.id,`${sn(l.f)?.[0]||''} → ${sn(l.to)?.[0]||''}`,g);
     return {l,h};
   });
@@ -1061,8 +1353,11 @@ function drawLog(){if(sheet==='act'&&$('logl'))$('logl').innerHTML=logRows()}
 
 function sentTxt(w){const s=w.sent&&w.sent[w.sent.length-1];return s?`<div class="sent">${T().sentLbl(T().msgs[s.m][0],hm(s.at))}</div>`:''}
 function renderSheet(){
+  renderSheet0();swApply();
+}
+function renderSheet0(){
   const t=T(),el=$('sheet');
-  el.className='sheet'+(sheet==='new'?' nw':'');
+  el.className='sheet'+(sheet==='new'?' nw':'')+(sheet==='wl'?' wll':'');
   if(sheet==='bk'){renderBk();return}
   if(sheet==='sec'){renderSec();return}
   if(sheet==='act'){
@@ -1073,49 +1368,53 @@ function renderSheet(){
     drawLog();return;
   }
   if(sheet==='wl'){
-    const L0=wlSorted(),g=L0.reduce((a,w)=>a+w.g,0),R0=[...(D.wlRm||[])].sort((a,b)=>b.rmAt-a.rmAt),S0=[...(D.wlSv||[])].sort((a,b)=>b.tbAt-a.tbAt);
-    const head=`<div class="shd"><h2 id="sTitle">${t.wl}</h2><span class="sp"></span><button class="pb pri" data-new>${t.newBtn}</button><button class="ib" data-close aria-label="${t.close}">✕</button></div>
-    <div class="tabs" role="tablist"><button role="tab" data-tab="wait" aria-selected="${wlTab==='wait'}">${t.tabWait(L0.length)}</button><button role="tab" data-tab="sv" aria-selected="${wlTab==='sv'}">${t.tabSv(S0.length)}</button><button role="tab" data-tab="rm" aria-selected="${wlTab==='rm'}">${t.tabRm(R0.length)}</button></div>`;
+    const L0=wlSorted(),g=L0.reduce((a,w)=>a+w.g,0),R0=[...(D.wlRm||[])].sort((a,b)=>b.rmAt-a.rmAt),S0=[...(D.wlSv||[]),...D.wl.filter(wlSeated)].sort((a,b)=>b.tbAt-a.tbAt);
+    const head=`<div class="shd"><h2 id="sTitle">${t.wl}</h2><span class="sp"></span><div class="qbx qbs" id="qtSum">${qtSumHtml()}</div><button class="pb pri" data-new>${t.newBtn}</button><button class="ib" data-close aria-label="${t.close}">✕</button></div>
+    <div class="wtabs"><div class="tabs" role="tablist"><button role="tab" data-tab="wait" aria-selected="${wlTab==='wait'}">${t.tabWait(L0.length)}</button><button role="tab" data-tab="sv" aria-selected="${wlTab==='sv'}">${t.tabSv(S0.length)}</button><button role="tab" data-tab="rm" aria-selected="${wlTab==='rm'}">${t.tabRm(R0.length)}</button></div>${wlTab==='wait'?`<div class="wsrt" role="group" aria-label="${t.srtLbl}"><button data-srt="old" aria-pressed="${wlSort==='old'}">${t.srtOld}</button><button data-srt="new" aria-pressed="${wlSort==='new'}">${t.srtNew}</button><button data-srt="call" aria-pressed="${wlSort==='call'}">${t.srtCall}</button></div>`:''}</div>`;
     if(wlTab==='wait'){
-      el.innerHTML=head+`<p class="empty" style="margin:0 0 8px">${t.wlSub(L0.length,g)}</p>`+(L0.length?`<table class="wlt"><thead><tr><th>${t.cNo}</th><th>${t.cName}</th><th>${t.cPhone}</th><th>${t.cG}</th><th>${t.cCreated}</th><th>${t.cMin}</th><th>${t.cCall}</th><th>${t.cLeft}</th><th><span class="sr">${t.cAct}</span></th></tr></thead><tbody>
-      ${L0.map((w,i)=>`<tr class="${rowCls(w)}"><td data-l="${t.cNo}" class="n">${i+1}</td><td data-l="${t.cName}"><b>${esc(w.name)}</b> ${memBadge(w)}</td><td data-l="${t.cPhone}" class="n">${esc(w.phone)}</td><td data-l="${t.cG}" class="n">${w.g}</td><td data-l="${t.cCreated}" class="n">${hm(w.at)}</td><td data-l="${t.cMin}" class="n">${t.mins(w.min)}</td><td data-l="${t.cCall}" class="n"><b>${hm(w.callAt)}</b></td><td data-l="${t.cLeft}"><span class="cdn" data-cd="${esc(w.id)}">${cd(w.callAt-now())}</span></td><td data-l=""><div class="act"><button class="ok" data-send="${esc(w.id)}">${t.send}</button><button class="tbl" data-tbl="${esc(w.id)}" aria-expanded="${tpOpen===w.id}">${t.tblBtn}</button><button class="rm" data-rm="${esc(w.id)}">${t.remove}</button></div>${tblBadge(w)}${sentTxt(w)}</td></tr>${tpOpen===w.id?tblPanel(w):''}`).join('')}
+      const QS=qtSim();
+      el.innerHTML=head+`<div class="wsub2"><p class="empty wsub">${t.wlSub2(L0.length,g)}</p>${wlSize?`<button type="button" class="qfl" data-qfl>${t.qfl(SZL[wlSize])}</button>`:''}<span class="sp"></span>${L0.some(wlSeated)||wlPartOnly?`<button type="button" class="pfil" data-pfil aria-pressed="${wlPartOnly}">${t.pfBtn(L0.filter(wlSeated).length)}</button>`:''}</div>`+(wlPartOnly&&!L0.some(wlSeated)?`<p class="empty">${t.pfEmpty}</p>`:wlSize&&L0.every(wlHide)?`<p class="empty">${t.qfEmpty}</p>`:L0.length?`<table class="wlt wlw${wlPartOnly?' ponly':''}"><colgroup>${[5,13,12,7,9,9,9,10,10,16].map(x=>`<col style="width:${x}%">`).join('')}</colgroup><thead><tr><th>${t.cNo}</th><th>${t.cName}</th><th>${t.cPhone}</th><th>${t.cG}</th><th>${t.cCreated}</th><th>${t.cMin}</th><th>${t.cCall}</th><th>${t.cLeft}</th><th>${t.cQt}</th><th>${t.cEta}</th></tr></thead><tbody>
+      ${L0.map((w,i)=>wlHide(w)?'':wlSeated(w)?partRow(w,i):`<tr class="${rowCls(w)} l1" data-sid="${esc(w.id)}"><td data-l="${t.cNo}" class="n">${i+1}</td><td data-l="${t.cName}"><b>${esc(w.name)}</b> ${memBadge(w)}${wlSeated(w)?`<div class="ptb">${t.ptB(wlSum(w),w.g,wlTbs(w).join(', '))}</div>`:tblBadge(w)}${sentTxt(w)}</td><td data-l="${t.cPhone}" class="n">${esc(w.phone)}</td><td data-l="${t.cG}" class="n">${wlSeated(w)?wlSum(w)+'/'+w.g:w.g}</td><td data-l="${t.cCreated}" class="n">${hm(w.at)}</td><td data-l="${t.cMin}" class="n">${t.mins(w.min)}</td><td data-l="${t.cCall}" class="n"><b>${hm(w.callAt)}</b></td><td data-l="${t.cLeft}">${wlSeated(w)?'—':`<span class="cdn" data-cd="${esc(w.id)}">${cd(w.callAt-now())}</span>`}</td><td data-l="${t.cQt}" class="n" data-qlive="${esc(w.id)}" style="white-space:nowrap">${qtLiveCell(w,QS)}</td><td data-l="${t.cEta}" data-eta="${esc(w.id)}">${qtEtaCell(w,QS)}</td></tr><tr class="${rowCls(w)} l2" data-sid="${esc(w.id)}"><td colspan="5" data-l=""><div class="wl2">${wlNt(w)}</div></td><td colspan="3" data-l=""><div class="wl2">${wlPf(w)}</div></td><td colspan="2" data-l=""><div class="act"><button class="ned" data-ned="${esc(w.id)}">Edit</button><button class="ok" data-send="${esc(w.id)}">Send</button><button class="tbl" data-tbl="${esc(w.id)}" aria-expanded="${tpOpen===w.id}">Table</button></div></td></tr>${tpOpen===w.id?tblPanel(w):''}`).join('')}
       </tbody></table>`:`<p class="empty">${t.wlEmpty}</p>`);
     }else if(wlTab==='sv'){
-      el.innerHTML=head+(S0.length?`<table class="wlt"><thead><tr><th>${t.cNo}</th><th>${t.cName}</th><th>${t.cPhone}</th><th>${t.cG}</th><th>${t.cCreated}</th><th>${t.cMin}</th><th>${t.cTbl}</th><th>${t.cSvAt}</th></tr></thead><tbody>
-      ${S0.map((w,i)=>`<tr><td data-l="${t.cNo}" class="n">${i+1}</td><td data-l="${t.cName}"><b>${esc(w.name)}</b> ${memBadge(w)}${sentTxt(w)}</td><td data-l="${t.cPhone}" class="n">${esc(w.phone)}</td><td data-l="${t.cG}" class="n">${w.g}</td><td data-l="${t.cCreated}" class="n">${hm(w.at)}</td><td data-l="${t.cMin}" class="n">${t.mins(w.min)}</td><td data-l="${t.cTbl}" class="n"><b>${esc(w.tb)}</b></td><td data-l="${t.cSvAt}" class="n"><b>${hm(w.tbAt)}</b></td></tr>`).join('')}
-      </tbody></table>`:`<p class="empty">${t.svEmpty}</p>`);
+      el.innerHTML=head+(S0.length?wlHead([t.cTbl,t.cSvAt])+wlHist(S0,'tbAt',(w,td)=>td(t.cTbl,`<b>${esc(w.tb)}</b>`)+td(t.cSvAt,`<b>${hm(w.tbAt)}</b>`))+'</tbody></table>':`<p class="empty">${t.svEmpty}</p>`);
     }else{
-      el.innerHTML=head+(R0.length?`<table class="wlt"><thead><tr><th>${t.cNo}</th><th>${t.cName}</th><th>${t.cPhone}</th><th>${t.cG}</th><th>${t.cCreated}</th><th>${t.cMin}</th><th>${t.cCall}</th><th>${t.cRmAt}</th></tr></thead><tbody>
-      ${R0.map((w,i)=>`<tr><td data-l="${t.cNo}" class="n">${i+1}</td><td data-l="${t.cName}"><b>${esc(w.name)}</b> ${memBadge(w)}${sentTxt(w)}</td><td data-l="${t.cPhone}" class="n">${esc(w.phone)}</td><td data-l="${t.cG}" class="n">${w.g}</td><td data-l="${t.cCreated}" class="n">${hm(w.at)}</td><td data-l="${t.cMin}" class="n">${t.mins(w.min)}</td><td data-l="${t.cCall}" class="n">${hm(w.callAt)}</td><td data-l="${t.cRmAt}" class="n"><b>${hm(w.rmAt)}</b></td></tr>`).join('')}
-      </tbody></table>`:`<p class="empty">${t.rmEmpty}</p>`);
+      el.innerHTML=head+(R0.length?wlHead([t.cRmAt])+wlHist(R0,'rmAt',(w,td)=>td(t.cRmAt,`<b>${hm(w.rmAt)}</b>`))+'</tbody></table>':`<p class="empty">${t.rmEmpty}</p>`);
     }
     return;
   }
   if(sheet==='new'){
     const e=nf.err,m=parseInt(nf.min,10),callAt=Number.isFinite(m)&&m>0?now()+m*60000:null,gv=parseInt(nf.g,10);
     const act=nf.act||'phone',AL='abcdefghijklmnopqrstuvwxyz'.split('');
-    el.innerHTML=`<div class="shd"><h2 id="sTitle">${t.nTitle}</h2><span class="sp"></span><button class="ib" data-back aria-label="${t.close}">✕</button></div>
-    <div class="nwrap">
-      <div class="lf frm">
-        <label class="fld w"><span>${t.nPhone} <span class="req">*</span></span><input id="nPhone" type="text" inputmode="none" readonly autocomplete="off" value="${esc(nf.phone)}"><span class="err">${e.phone?t.ePhone:''}</span><span class="mem" id="nMem" aria-live="polite"></span></label>
-        <label class="fld w"><span>${t.nName} <span class="req">*</span></span><input id="nName" inputmode="none" readonly autocomplete="off" value="${esc(nf.name)}"><span class="err">${e.name?t.eName:''}</span></label>
-        <div class="w two">
-          <label class="fld"><span>${t.nG} <span class="req">*</span></span><input id="nG" type="text" inputmode="none" readonly autocomplete="off" value="${esc(nf.g)}"><span class="err">${e.g?t.eG:''}</span></label>
-          <label class="fld"><span>${t.nMinS} <span class="req">*</span></span><input id="nMin" type="text" inputmode="none" readonly autocomplete="off" value="${esc(nf.min)}"><span class="err">${e.min?t.eMin:''}</span></label>
-        </div>
-        <div class="prev w">${t.nPrev}: <b id="nPrev">${callAt?hm(callAt):'--:--'}</b><br><span class="empty" style="font-size:12px">${t.nPrevNote}</span></div>
+    el.innerHTML=`<div class="shd"><h2 id="sTitle">${nf.eid?t.eTitle:t.nTitle}</h2><span class="sp"></span><button class="ib" data-back aria-label="${t.close}">✕</button></div>
+    <div class="nf2">
+      <div class="nrow">
+        <label class="fld"><span>${t.nPhone} <span class="req">*</span></span><input id="nPhone" type="text" inputmode="none" readonly autocomplete="off" value="${esc(nf.phone)}"><span class="err">${e.phone?t.ePhone:''}</span><span class="mem" id="nMem" aria-live="polite"></span></label>
+        <label class="fld"><span>${t.nName} <span class="req">*</span></span><input id="nName" type="text" inputmode="none" readonly autocomplete="off" value="${esc(nf.name)}"><span class="err">${e.name?t.eName:''}</span></label>
       </div>
-      <div class="rf" id="kb">
-        <div class="kl">${qwKb('k')}</div>
-        <div class="kr"><button class="k" data-k=" ">${t.kSp}</button><button class="k" data-k="del">⌫ ${t.kDl}</button></div>
-        <div class="kbot">
-          <div class="kn">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button class="k kd${n===0?' z':''}" data-k="${n}">${n}</button>`).join('')}<button class="k z2" data-k="del">⌫ ${t.kDl}</button></div>
-          <div class="kcol">
-            <button class="k" data-k="back"${act==='phone'?' disabled':''}>← ${t.kBk}</button>
-            <button class="k" data-k="next"${act==='min'?' disabled':''}>${t.kNx} →</button>
-            <button class="k ok" id="save" data-submit>${t.confirmBtn}</button>
-            <button class="k" data-back>${t.cancel}</button>
-          </div>
+      <div class="nrow">
+        <label class="fld"><span>${t.nG} <span class="req">*</span></span><input id="nG" type="text" inputmode="none" readonly autocomplete="off" value="${esc(nf.g)}"><span class="err">${e.g?t.eG:''}</span></label>
+        <label class="fld"><span>${t.nMinS} <span class="req">*</span></span><input id="nMin" type="text" inputmode="none" readonly autocomplete="off" value="${esc(nf.min)}"><span class="err">${e.min?t.eMin:''}</span></label>
+      </div>
+      <div class="nrow ninfo">
+        <div class="prev" id="nQt" aria-live="polite">${qtFormHtml()}</div>
+        <div class="prev">${t.nPrev}: <b id="nPrev">${callAt?hm(callAt):'--:--'}</b><br><span class="empty" style="font-size:12px">${t.nPrevNote}</span></div>
+      </div>
+      <label class="fld"><span>${t.nNote} <small style="font-weight:500;color:var(--mut)">(${t.nNoteOpt})</small></span><input id="nNote" type="text" inputmode="none" readonly autocomplete="off" placeholder="${esc(t.nNotePh)}" value="${esc(nf.note||'')}"></label>
+      <label class="pfk"><input type="checkbox" id="pfc"${nf.pfOn?' checked':''}><span>${t.pfLbl}</span><small id="pfs">${nf.pfOn?esc(t.pfSel(nf.pf||[])):''}</small><button type="button" class="pfo" data-pfv hidden>${t.pfOpen}</button></label>
+      <div class="pfg" id="pfBox" hidden>${pfHtml()}</div>
+      <div class="nkb" id="kb">
+        <div class="kL" id="kbL">
+          <div class="kq">${'qwertyuiop'.split('').map(c=>`<button class="k kc" data-k="${c}">${c}</button>`).join('')}</div>
+          <div class="kq r2">${'asdfghjkl'.split('').map(c=>`<button class="k kc" data-k="${c}">${c}</button>`).join('')}</div>
+          <div class="kq r3x">${'zxc'.split('').map(c=>`<button class="k kc" data-k="${c}">${c}</button>`).join('')}<button class="k ksp" data-k=" ">${t.kSp}</button>${'vbnm'.split('').map(c=>`<button class="k kc" data-k="${c}">${c}</button>`).join('')}<button class="k kdl" data-k="del">⌫ ${t.kDl}</button></div>
+        </div>
+        <div class="kN" id="kbN">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button class="k kd" data-k="${n}">${n}</button>`).join('')}<button class="k kdl" data-k="del">⌫ ${t.kDl}</button></div>
+        <div class="kfix">
+          <button class="k" data-k="back"${act==='phone'?' disabled':''}>← ${t.kBk}</button>
+          <button class="k" data-k="next"${act==='note'?' disabled':''}>${t.kNx} →</button>
+          <button class="k ok" id="save" data-submit>${nf.eid?t.eSave:t.confirmBtn}</button>
+          <button class="k kcn" data-back>${t.cancel}</button>
         </div>
       </div>
     </div>`;
@@ -1155,39 +1454,119 @@ function memCheck(){
 }
 const memBadge=w=>w.mem?`<span class="mb">★${w.mem.tier?' '+esc(w.mem.tier):''}</span>`:'';
 const QW=['qwertyuiop','asdfghjkl','zxcvbnm'],qwKb=a=>QW.map((r,i)=>`<div class="kq r${i+1}">${r.split('').map(c=>`<button class="k kc" data-${a}="${c}">${c}</button>`).join('')}</div>`).join('');
-const NF=['phone','name','g','min'],NID={phone:'nPhone',name:'nName',g:'nG',min:'nMin'},NMAX={phone:11,name:40,g:2,min:3};
+const NF=['phone','name','g','min','note'],NID={phone:'nPhone',name:'nName',g:'nG',min:'nMin',note:'nNote'},NMAX={phone:11,name:40,g:2,min:3,note:60};
 function syncKeys(){
-  const kb=$('kb');if(!kb||!nf)return;const a=nf.act||'phone',nm=a==='name';
-  kb.querySelectorAll('.kc').forEach(b=>b.disabled=!nm);
-  kb.querySelectorAll('[data-k=" "]').forEach(b=>b.disabled=!nm);
-  kb.querySelectorAll('.kd').forEach(b=>b.disabled=nm);
+  const kb=$('kb');if(!kb||!nf)return;const a=nf.act||'phone',txt=a==='name'||a==='note';
+  const pv=!!(nf.pfOn&&nf.pfView),L=$('kbL'),N=$('kbN'),B=$('pfBox'),O=$('sheet').querySelector('[data-pfv]');
+  if(L)L.hidden=pv||!txt;if(N)N.hidden=pv||txt;if(B)B.hidden=!pv;if(O)O.hidden=!(nf.pfOn&&!nf.pfView);
   kb.querySelector('[data-k=back]').disabled=a==='phone';
-  kb.querySelector('[data-k=next]').disabled=a==='min';
+  kb.querySelector('[data-k=next]').disabled=a==='note';
   NF.forEach(f=>{const i=$(NID[f]);if(i)i.classList.toggle('cur',f===a)});
 }
 function keyPress(k){
   const a=nf.act||'phone',inp=$(NID[a]);
-  if(k==='next'||k==='back'){const i=NF.indexOf(a)+(k==='next'?1:-1);if(i>=0&&i<NF.length){nf.act=NF[i];$(NID[NF[i]]).focus();syncKeys()}return}
+  if(k==='next'||k==='back'){nf.pfView=false;const i=NF.indexOf(a)+(k==='next'?1:-1);if(i>=0&&i<NF.length){nf.act=NF[i];$(NID[NF[i]]).focus();syncKeys()}return}
   let v=nf[a]||'';
   if(k==='del')v=v.slice(0,-1);
-  else if(a==='name'){
+  else if(a==='name'||a==='note'){
     if(k===' '){if(!v||v.endsWith(' '))return;v+=' '}
-    else if(/[a-z]/.test(k))v+=(!v||v.endsWith(' '))?k.toUpperCase():k;
+    else if(/[a-z]/.test(k))v+=(a==='name'?(!v||v.endsWith(' ')):!v)?k.toUpperCase():k;
     else return;
   }else{if(!/\d/.test(k))return;v+=k}
   v=v.slice(0,NMAX[a]);
-  nf[a]=v;inp.value=v;nf.err[a]=false;if(a==='phone')memCheck();if(a==='name')nf.autoName=false;
+  nf[a]=v;inp.value=v;if(nf.err)nf.err[a]=false;if(a==='phone')memCheck();if(a==='name')nf.autoName=false;
   const er=inp.closest('.fld')?.querySelector('.err');if(er)er.textContent='';
-  if(a==='min')updPrev();
+  if(a==='min'){nf.minAuto=false;updPrev()}
+  if(a==='g')qtUpd();
+}
+
+
+function pfHtml(){
+  const t=T(),S=nf&&nf.pf||[];
+  return `<p class="empty" style="margin:0 0 8px;font-size:12px">${t.pfHint}</p>${miniMap(x=>({cls:'free',attr:`data-pf="${x.id}" aria-pressed="${S.includes(x.id)}"`}))}`;
+}
+function pfPaint(){const s=$('pfs');if(s)s.textContent=nf.pfOn?T().pfSel(nf.pf||[]):''}
+function openEdit(id){
+  const w=D.wl.find(x=>x.id===id);if(!w)return;
+  tpOpen=null;sheet='new';sheetFrom='wl';
+  nf={eid:w.id,phone:w.phone,name:w.name,g:String(w.g),min:String(w.min),note:w.note||'',pfOn:!!(w.pf&&w.pf.length),pfView:false,pf:[...(w.pf||[])],err:{},minAuto:false,autoName:false};
+  renderSheet();$('nPhone')?.focus();
+}
+function openNote(id){
+  const w=D.wl.find(x=>x.id===id);if(!w)return;
+  mini={kind:'nt',id,v:w.note||'',focus:document.activeElement};renderMini();
+  $('scrim3').classList.add('open');$('scrim3').setAttribute('aria-hidden','false');
+}
+function ntKey(k){
+  let v=mini.v||'';
+  if(k==='del')v=v.slice(0,-1);
+  else if(k===' '){if(!v||v.endsWith(' '))return;v+=' '}
+  else if(/^[a-z]$/.test(k))v+=v?k:k.toUpperCase();
+  else return;
+  mini.v=v.slice(0,60);const i=$('ntv');if(i)i.value=mini.v;
+}
+function ntSave(){
+  const w=D.wl.find(x=>x.id===mini.id);if(!w){closeMini();return}
+  const v=(mini.v||'').trim(),old=w.note||'';
+  if(v)w.note=v;else delete w.note;
+  if(v!==old)D.log.unshift({k:'wl',a:'note',name:w.name,ph:w.phone,g:w.g,nt:v,at:now()});
+  save();closeMini();renderSheet();toast(T().ntSaved(w.name),true);
+}
+function qtNew(){const g=parseInt(nf&&nf.g,10);if(!(g>=1))return null;const xp=nf.pfOn&&nf.pf&&nf.pf.length?nf.pf:null,r=nf.eid?qtSim(0,null,{id:nf.eid,g,pf:xp})[nf.eid]:qtSim(g,xp)._new;if(!r)return null;if(r.none)return{none:true};return Object.assign({},r,qtRange(r.w))}
+function qtFormHtml(){
+  const t=T(),r=qtNew();if(!r)return `<span class="empty" style="font-size:13px">${t.qtNeedG}</span>`;
+  if(r.none)return `${t.qtLbl}: <b style="color:var(--r)">${t.qtNone}</b>`;
+  return `${t.qtLbl}: <b>${qtTxt(r)}</b><br><span class="empty" style="font-size:12px">${t.qtAhead(nf.eid?(D.wl||[]).filter(x=>{const me=D.wl.find(y=>y.id===nf.eid);return me&&x.at<me.at}).length:(D.wl||[]).length)}${r.tb?' · '+t.qtTb(r.tb,r.s):''}${nf.minAuto?' · '+t.qtFill:''}</span>`;
+}
+function qtUpd(){
+  if(!nf)return;const r=qtNew();
+  if(r&&!r.none&&r.lo>0&&(nf.minAuto||!nf.min)){nf.min=String(Math.min(999,r.lo));nf.minAuto=true;nf.err.min=false;const i=$('nMin');if(i)i.value=nf.min;$('sheet').querySelectorAll('[data-nm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.nm===nf.min));updPrev()}
+  nf.qs=r&&!r.none?{lo:r.lo,hi:r.hi}:null;
+  const el=$('nQt');if(el)el.innerHTML=qtFormHtml();
+}
+
+function qtLiveCell(w,S){
+  const t=T(),r=S[w.id],told=w.q?`<small class="qtold">${t.qtTold} ${w.q.lo}–${w.q.hi}'${w.q.ov?' ✎':''}</small>`:'';
+  if(!r)return '—'+told;
+  if(r.none)return `<b class="qlive na">${t.qbJoin}</b>`+told;
+  const q=qtRange(r.w);
+  return `<b class="qlive${q.hi?(q.lo>=60?' hi':''):' now'}">${!q.hi?t.qbNow:q.lo>=D.qt.cap?'>'+D.qt.cap+"'":q.lo+'–'+q.hi+"'"}</b>`+told;
+}
+function qtEtaCell(w,S){
+  const t=T();if(wlSeated(w))return wlLeft(w)?`<b class="ptl">${t.ptWait(wlLeft(w))}</b>`:'—';
+  const r=S[w.id];if(!r)return '—';if(r.none)return `<span style="color:var(--r)">${t.qtNone}</span>`;
+  const d=Math.round((r.at-w.callAt)/6e4),tag=d>=5?`<span class="qtl">${t.qtLate(d)}</span>`:d<=-5?`<span class="qte">${t.qtEarly(-d)}</span>`:`<span class="qto">${t.qtOn}</span>`;
+  return `<b>~${hm(r.at)}</b> · ${r.tb}<br>${tag}`;
+}
+function qtSumHtml(){return qbHtml(wlSize)}
+function updQt(){
+  const v=$('qtv'),t=T();if(v)v.textContent=t.qtV(D.qt);
+  const el=$('qtinfo');if(!el)return;
+  const F=[['d2',t.qtD2],['d4',t.qtD4],['d6',t.qtD6],['cl',t.qtCl],['fl',t.qtFl],['wd',t.qtWd],['cap',t.qtCapL]];
+  const h=`<h3>${t.qtT}<span>${t.qtRo}</span></h3><div class="qtg">${F.map(([k,l])=>`<div><small>${l}</small><b>${t.mins(D.qt[k])}</b></div>`).join('')}</div><p>${t.qtFit}</p><p>${t.qtNote}</p>`;
+  if(el._h!==h){el._h=h;el.innerHTML=h}
 }
 function updPrev(){const m=parseInt(nf.min,10);const el=$('nPrev');if(el)el.textContent=Number.isFinite(m)&&m>0?hm(now()+m*60000):'--:--'}
 function submitNew(){
   const ph=nf.phone.replace(/\D/g,''),g=parseInt(nf.g,10),m=parseInt(nf.min,10);
   nf.err={phone:ph.length<9||ph.length>11,name:!nf.name.trim(),g:!(g>=1),min:!(m>=1)};
   if(Object.values(nf.err).some(Boolean)){renderSheet();const k=['phone','name','g','min'].find(k=>nf.err[k]);$({phone:'nPhone',name:'nName',g:'nG',min:'nMin'}[k])?.focus();return}
+  if(nf.eid){
+    const w=D.wl.find(x=>x.id===nf.eid);if(!w){toast(T().eGone,true);sheet='wl';nf=null;renderSheet();return}
+    const old=JSON.stringify([w.phone,w.name,w.g,w.min,w.note||'',w.pf||[]]);
+    const phOld=w.phone;w.phone=nf.phone.trim();w.name=nf.name.trim();w.g=g;
+    if(w.phone!==phOld){if(nf.mem&&nf.mem.st==='found')w.mem={id:nf.mem.id,tier:nf.mem.tier||null};else delete w.mem}
+    const nt=(nf.note||'').trim();if(nt)w.note=nt;else delete w.note;
+    if(nf.pfOn&&nf.pf&&nf.pf.length)w.pf=[...nf.pf];else delete w.pf;
+    if(m!==w.min){w.min=m;w.callAt=w.at+m*60000;w.nt=w.callAt<=now();const q=qtRange(m);w.q={lo:q.lo,hi:q.hi,ov:1,sg:w.q&&w.q.sg||''}}
+    if(JSON.stringify([w.phone,w.name,w.g,w.min,w.note||'',w.pf||[]])!==old)D.log.unshift({k:'wl',a:'edit',name:w.name,ph:w.phone,g:w.g,min:w.min,nt:w.note||'',pf:(w.pf||[]).join(', '),at:now()});
+    syncSeat();save();drawAll();toast(T().eDone(w.name),true);sheet='wl';wlTab='wait';nf=null;renderSheet();return;
+  }
   const at=now(),w={id:at.toString(36)+Math.random().toString(36).slice(2,6),phone:nf.phone.trim(),name:nf.name.trim(),g,min:m,at,callAt:at+m*60000,nt:false,sent:[]};
   if(nf.mem&&nf.mem.st==='found')w.mem={id:nf.mem.id,tier:nf.mem.tier||null};
-  D.wl.push(w);D.log.unshift({k:'wl',a:'add',name:w.name,ph:w.phone,min:w.min,g:w.g,at});D.sample=false;save();drawWlBtn();
+  {const nt=(nf.note||'').trim();if(nt)w.note=nt;if(nf.pfOn&&nf.pf&&nf.pf.length)w.pf=[...nf.pf]}
+  {const r=qtNew(),sg=r&&!r.none?{lo:r.lo,hi:r.hi}:null,ov=!sg||!sg.lo||m!==sg.lo;const q=ov?qtRange(m):sg;w.q={lo:q.lo,hi:q.hi,ov:ov?1:0,sg:sg?sg.lo+'–'+sg.hi:''}}
+  D.wl.push(w);D.log.unshift({k:'wl',a:'add',name:w.name,ph:w.phone,min:w.min,g:w.g,at,nt:w.note||'',pf:(w.pf||[]).join(', '),q:w.q.lo+'–'+w.q.hi+(w.q.ov&&w.q.sg?' (đề xuất '+w.q.sg+')':'')});D.sample=false;save();drawWlBtn();
   toast(T().wAdded(w.name),true);
   if(sheetFrom==='wl'){sheet='wl';wlTab='wait';nf=null;renderSheet()}else closeSheet();
 }
@@ -1195,7 +1574,7 @@ function submitNew(){
 /* mini dialog: remove confirm / send */
 function openMini(kind,id){
   const w=D.wl.find(x=>x.id===id);if(!w)return;
-  mini={kind,id,m:null,focus:document.activeElement};renderMini();
+  mini={kind,id,m:kind==='send'?MSG[0]:null,focus:document.activeElement};renderMini();
   $('scrim3').classList.add('open');$('scrim3').setAttribute('aria-hidden','false');
   setTimeout(()=>$('mini').querySelector(kind==='rm'?'[data-mno]':'input[name=msg]')?.focus(),40);
 }
@@ -1224,6 +1603,42 @@ function doReset(){
 }
 function renderMini(){
   if(mini.kind==='bkg'){renderBkg();return}
+  if(mini.kind==='arr'){arrRender();return}
+  if(mini.kind==='sg'){
+    const t=T(),w=D.wl.find(x=>x.id===mini.id);if(!w){closeMini();return}
+    const max=byId[mini.tb].s,left=Math.max(0,w.g-mini.n),sb='min-width:64px;min-height:64px;font:700 30px Inter,system-ui,sans-serif;border:1px solid var(--line);border-radius:12px;background:var(--paper)';
+    $('mini').innerHTML=`<h3 id="mTitle">${esc(t.sgT(mini.tb,w.name))}</h3><p class="empty" style="margin:6px 0 0">${t.sgInfo(w.g,0)}</p><p style="margin:14px 0 8px;font-weight:700;text-align:center">${t.sgQ}</p><div style="display:flex;gap:16px;align-items:center;justify-content:center"><button data-sgd="-1" style="${sb}" ${mini.n<=1?'disabled':''} aria-label="-1">−</button><b id="sgn" style="font:700 44px var(--hd);min-width:70px;text-align:center">${mini.n}</b><button data-sgd="1" style="${sb}" ${mini.n>=max?'disabled':''} aria-label="+1">+</button></div>${mini.n>=max?`<p class="empty" style="text-align:center;margin:8px 0 0">${t.smMax(max)}</p>`:''}<p role="status" style="margin:12px 0 0;text-align:center;font-weight:600;color:${left?'var(--r)':'var(--g)'}">${left?t.sgLeft(left):t.sgFull}</p>${left?`<label class="pnote">${t.pnote}<input data-pnote type="text" maxlength="80" autocomplete="off" value="${esc(mini.note)}"></label>`:''}<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px"><button class="pb" data-mno style="min-height:48px">${t.cancel}</button><button class="pb pri" data-sgok style="min-height:48px;padding:0 24px">${t.sgOk}</button></div>`;
+    return;
+  }
+  if(mini.kind==='nt'){
+    const t=T(),w=D.wl.find(x=>x.id===mini.id),K=s=>s.split('').map(c=>`<button class="k kc" data-nk="${c}">${c}</button>`).join('');
+    $('mini').innerHTML=`<h3 id="mTitle">${esc(t.ntT(w?w.name:''))}</h3><input id="ntv" type="text" inputmode="none" readonly autocomplete="off" value="${esc(mini.v)}" placeholder="${esc(t.nNotePh)}" style="display:block;width:100%;box-sizing:border-box;margin-top:10px;min-height:46px;padding:0 12px;font:500 17px Inter,system-ui,sans-serif;border:2px solid var(--ink);border-radius:10px;background:var(--paper)"><div class="kL" style="margin-top:10px"><div class="kq">${K('qwertyuiop')}</div><div class="kq r2">${K('asdfghjkl')}</div><div class="kq">${K('zxc')}<button class="k ksp" data-nk=" ">${t.kSp}</button>${K('vbnm')}<button class="k kdl" data-nk="del">⌫ ${t.kDl}</button></div></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;justify-content:flex-end"><button class="pb" data-mno style="min-height:48px">${t.cancel}</button><button class="pb pri" data-ntsave style="min-height:48px;padding:0 22px">${t.ntSave}</button></div>`;
+    return;
+  }
+  if(mini.kind==='td'){
+    const t=T(),inp='display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px;font:700 22px Inter,system-ui,sans-serif;border:1px solid var(--line);border-radius:10px;background:var(--paper)';
+    if(mini.step==='pw'){
+      $('mini').innerHTML=`<h3 id="mTitle">${t.qtPwT}</h3><label style="display:block;margin-top:12px;font-weight:700">${t.dvPwL}<input id="tdp" type="password" inputmode="numeric" maxlength="12" autocomplete="off" style="${inp}"></label><p id="tderr" hidden style="color:var(--r);font-weight:600;margin:8px 0 0">${t.dvPwErr}</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="pb pri" data-tdpw style="min-height:48px;padding:0 22px">${t.dvOk}</button><button class="pb" data-mno style="min-height:48px">${t.cancel}</button></div>`;
+    }else{
+      $('mini').innerHTML=`<h3 id="mTitle">${t.tdT}</h3><p class="empty" style="font-size:14px;color:var(--ink)">${t.tdTxt}</p><p class="empty" style="font-size:13px;margin-top:8px;color:var(--r);font-weight:600">${t.tdWarn}</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="pb pri" data-tdload style="min-height:48px;padding:0 18px">${t.tdLoad}</button><button class="pb" data-tdrestore style="min-height:48px" ${tdBak()?'':'disabled'}>${t.tdRestore}</button><button class="pb" data-mno style="min-height:48px">${t.cancel}</button></div>`;
+    }
+    return;
+  }
+  if(mini.kind==='qt'){
+    const t=T(),inp='display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px;font:700 20px Inter,system-ui,sans-serif;border:1px solid var(--line);border-radius:10px;background:var(--paper)';
+    if(mini.step==='pw'){
+      $('mini').innerHTML=`<h3 id="mTitle">${t.qtPwT}</h3><label style="display:block;margin-top:12px;font-weight:700">${t.dvPwL}<input id="qtp" type="password" inputmode="numeric" maxlength="12" autocomplete="off" style="${inp}"></label><p id="qterr" hidden style="color:var(--r);font-weight:600;margin:8px 0 0">${t.dvPwErr}</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="pb pri" data-qtpw style="min-height:48px;padding:0 22px">${t.dvOk}</button><button class="pb" data-mno style="min-height:48px">${t.cancel}</button></div>`;
+    }else{
+      const F=[['d2',t.qtD2],['d4',t.qtD4],['d6',t.qtD6],['cl',t.qtCl],['fl',t.qtFl],['wd',t.qtWd],['cap',t.qtCapL]];
+      $('mini').innerHTML=`<h3 id="mTitle">${t.qtT}</h3><p class="empty" style="font-size:13px;color:var(--ink)">${t.qtNote}</p><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px 14px;margin-top:8px">${F.map(([k,l])=>`<label style="font-weight:600;font-size:13px">${l}<input data-qtf="${k}" type="text" inputmode="numeric" maxlength="3" value="${D.qt[k]}" style="${inp}"></label>`).join('')}</div><p class="empty" style="font-size:12px;margin-top:10px">${t.qtFit}</p><p id="qterr" hidden style="color:var(--r);font-weight:600;margin:8px 0 0">${t.qtErr}</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="pb pri" data-qtsave style="min-height:48px;padding:0 22px">${t.dvSave||t.dvOk}</button><button class="pb" data-mno style="min-height:48px">${t.cancel}</button></div>`;
+    }
+    return;
+  }
+  if(mini.kind==='ns'){
+    const t=T(),w=D.wl.find(x=>x.id===mini.id);if(!w){closeMini();return}
+    $('mini').innerHTML=`<h3 id="mTitle">${t.nsQ}</h3><p class="empty" style="font-size:16px;color:var(--ink)"><b>${esc(w.name)}</b> · ${esc(w.phone)}</p><p class="empty">${t.nsTxt(wlLeft(w),wlSum(w),w.g)}${pendTxt(w)?'<br>'+esc(pendTxt(w)):''}</p><div class="foot"><button data-mno>${t.cancel}</button><button class="danger2" data-nsok>${t.nsOk}</button></div>`;
+    return;
+  }
   if(mini.kind==='rs'){
     const t=T(),n=ACT().filter(x=>D.st[x.id].s!=='clean').length;
     $('mini').innerHTML=`<h3 id="mTitle">${t.rsQ}</h3><p class="empty" style="font-size:15px;color:var(--ink)">${t.rsTxt(n)}</p><p class="empty" style="margin-top:8px;color:var(--r);font-weight:600">${t.rsWl(D.wl.length,D.wlSv.length,(D.wlRm||[]).length,Object.keys(D.bk||{}).length)}${(D.sec||[]).length?`<br>${t.rsSec((D.sec||[]).length)}`:''}</p><div class="foot"><button data-mno>No</button><button class="danger2" data-mrs>Yes</button></div>`;
@@ -1251,30 +1666,108 @@ function renderMini(){
   const t=T(),w=D.wl.find(x=>x.id===mini.id);if(!w){closeMini();return}
   const who=`<p class="who"><b>${esc(w.name)}</b> · ${esc(w.phone)} · ${w.g} ${t.guestUnit}</p>`;
   if(mini.kind==='rm'){
-    $('mini').innerHTML=`<h3 id="mTitle">${t.rmQ}</h3>${who}<p class="empty">${t.rmTxt}${w.tb?' '+t.rmFree(w.tb):''}</p><div class="foot"><button data-mno>${t.cancel}</button><button class="danger2" data-mrm>${t.rmOk}</button></div>`;
+    $('mini').innerHTML=`<h3 id="mTitle">${t.rmQ}</h3>${who}<p class="empty">${wlSeated(w)?t.ptRm:t.rmTxt+(w.tb?' '+t.rmFree(w.tb):'')}</p><div class="foot"><button data-mno>${t.cancel}</button><button class="danger2" data-mrm>${t.rmOk}</button></div>`;
   }else{
-    $('mini').innerHTML=`<h3 id="mTitle">${t.sendTitle}</h3>${who}<fieldset class="msgs"><legend>${t.sendPick}</legend>${MSG.map(k=>`<label class="msg${mini.m===k?' on':''}"><input type="radio" name="msg" value="${k}" ${mini.m===k?'checked':''}><span><b>${t.msgs[k][0]}</b>${t.msgs[k][1]}</span></label>`).join('')}</fieldset><p class="empty" style="font-size:12px;margin-top:8px">${t.sendNote}</p><div class="foot"><button data-mno>${t.cancel}</button><button id="msend" class="pri2" data-msend ${mini.m?'':'disabled'}>${t.sendBtn}</button></div>`;
+    $('mini').innerHTML=`<h3 id="mTitle">${t.sendTitle}</h3>${who}<fieldset class="msgs"><legend>${t.sendPick}</legend>${MSG.map(k=>`<label class="msg${mini.m===k?' on':''}"><input type="radio" name="msg" value="${k}" ${mini.m===k?'checked':''}><span><b>${t.msgs[k][0]}</b>${t.msgs[k][1]}</span></label>`).join('')}</fieldset><p class="empty" style="font-size:12px;margin-top:8px">${ZNS_URL?(w.test?t.tdNoZ:t.sendNoteZ):t.sendNote}</p>${ZNS_URL&&!w.test?`<label class="zpin">${t.zPinLbl}<input id="zpin" type="password" autocomplete="off" value="${esc(mini.pin!=null?mini.pin:znsPinGet())}"></label>`:''}<div class="foot"><button data-mno>${t.cancel}</button><button id="msend" class="pri2" data-msend ${mini.m&&!mini.busy?'':'disabled'}>${t.sendBtn}</button></div>`;
   }
 }
+/* ---------- Vuốt trái để xoá (tab Đang chờ, Đã remove) ---------- */
+let swId=null,swG=null,swEat=0;
+const TRASH='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg>';
+function swApply(){
+  const el=$('sheet');el.querySelectorAll('.swdel').forEach(x=>x.remove());el.querySelectorAll('tr[data-sw]').forEach(x=>x.removeAttribute('data-sw'));
+  if(!swId||sheet!=='wl'||wlTab==='sv')return;
+  const rows=[...el.querySelectorAll('tr[data-sid]')].filter(r=>r.dataset.sid===swId);if(!rows.length){swId=null;return}
+  const h=rows.reduce((a,r)=>a+r.offsetHeight,0),last=rows[rows.length-1];rows.forEach(r=>r.setAttribute('data-sw',''));
+  const b=document.createElement('button');b.type='button';b.className='swdel';b.dataset.swdel=swId;b.setAttribute('aria-label',T().swDel);b.title=T().swDel;b.style.height=(h-10)+'px';b.innerHTML=TRASH;
+  b.style.top=(5-(h-last.offsetHeight))+'px';last.lastElementChild.appendChild(b);
+}
+function swDelete(id){
+  swId=null;
+  if(wlTab==='rm'){
+    const i=(D.wlRm||[]).findIndex(w=>w.id===id);if(i<0)return;
+    const w=D.wlRm.splice(i,1)[0];save();renderSheet();toast(T().swGone(w.name),true);return;
+  }
+  mini={kind:'rm',id};doRemove();
+}
+$('sheet').addEventListener('pointerdown',e=>{
+  swG=null;swEat=0;const r=e.target.closest('tr[data-sid]');
+  if(!r||e.target.closest('button,input,select')||(e.pointerType==='mouse'&&e.button!==0))return;
+  swG={id:r.dataset.sid,x:e.clientX,y:e.clientY};
+});
+$('sheet').addEventListener('pointermove',e=>{
+  if(!swG)return;const dx=e.clientX-swG.x,dy=e.clientY-swG.y;
+  if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy)*1.5)return;
+  const id=swG.id;swG=null;swEat=Date.now();
+  if(dx<0){swId=id;swApply()}else if(swId===id){swId=null;swApply()}
+});
+['pointerup','pointercancel'].forEach(n=>$('sheet').addEventListener(n,()=>{swG=null}));
+$('sheet').addEventListener('click',e=>{
+  const d=e.target.closest('[data-swdel]');if(d){e.stopImmediatePropagation();swDelete(d.dataset.swdel);return}
+  if(swEat&&Date.now()-swEat<400){e.stopImmediatePropagation();swEat=0;return}
+  if(swId&&!e.target.closest('button')){swId=null;swApply();e.stopImmediatePropagation()}
+},true);
+
 function doRemove(){
   const i=D.wl.findIndex(w=>w.id===mini.id);if(i<0){closeMini();return}
+  if(wlSeated(D.wl[i])){const id=mini.id;closeMini();wlStop(id);return}
   const w=D.wl.splice(i,1)[0];w.rmAt=now();
   if(w.tb&&D.st[w.tb]&&D.st[w.tb].s==='reserved'&&D.st[w.tb].wl===w.id){setStatus(w.tb,'clean',{});undoS.pop();$('undo').disabled=!undoS.length}
   if(!Array.isArray(D.wlRm))D.wlRm=[];D.wlRm.unshift(w);D.wlRm=D.wlRm.slice(0,300);
   D.log.unshift({k:'wl',a:'remove',name:w.name,ph:w.phone,tb:w.tb||'',g:w.g,at:w.rmAt});save();drawWlBtn();
   closeMini();renderSheet();toast(T().wRemoved(w.name),true);
 }
-function doSend(){
-  if(!mini.m)return;
-  const w=D.wl.find(x=>x.id===mini.id);if(!w){closeMini();return}
-  const at=now();(w.sent=w.sent||[]).push({m:mini.m,at});
-  D.log.unshift({k:'wl',a:'send',m:mini.m,name:w.name,ph:w.phone,tb:w.tb||'',g:w.g,at});save();
-  closeMini();renderSheet();toast(T().wSent(w.name),true);
+async function znsCall(w,tpl,pin){
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);
+  try{
+    const res=await fetch(ZNS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({pin,loai:ZNS_LOAI[tpl],phone:w.phone,name:w.name,guests:w.g}),signal:ac.signal});
+    const r=await res.json();
+    if(r&&r.error===0)return {ok:true,msgId:r.data&&r.data.msg_id};
+    const msg=(r&&r.message)||('error '+(r&&r.error));
+    return {ok:false,code:/pin/i.test(msg)?'pin':'zalo',msg};
+  }catch(e){return {ok:false,code:'unknown'}}
+  finally{clearTimeout(tm)}
+}
+async function doSend(){
+  if(!mini||!mini.m||mini.busy)return;
+  const me=mini,w=D.wl.find(x=>x.id===me.id);if(!w){closeMini();return}
+  const k=me.m;let rec={m:k,at:now()},tt=T();
+  if(ZNS_URL&&!w.test){
+    const pin=($('zpin')?$('zpin').value:'').trim();
+    if(!pin){toast(tt.zNeedPin,true);if($('zpin'))$('zpin').focus();return}
+    me.busy=true;me.pin=pin;if($('msend'))$('msend').disabled=true;toast(tt.zSending,true);
+    const r=await znsCall(w,k,pin);
+    me.busy=false;
+    if(r.ok){rec.z=1;if(r.msgId)rec.mid=r.msgId;znsPinSet(pin)}
+    else{
+      if(r.code==='pin'){znsPinSet('');me.pin=''}
+      toast(r.code==='unknown'?tt.zUnknown:tt.zFail(r.msg),true);
+      if(mini===me)renderMini();
+      return
+    }
+  }
+  const cur=D.wl.find(x=>x.id===w.id);if(!cur){closeMini();return}
+  const at=now();rec.at=at;(cur.sent=cur.sent||[]).push(rec);
+  D.log.unshift({k:'wl',a:'send',m:k,name:cur.name,ph:cur.phone,tb:cur.tb||'',g:cur.g,at,z:rec.z?1:0});save();
+  if(mini===me)closeMini();renderSheet();toast(rec.z?tt.zOk(cur.name):(cur.test&&ZNS_URL?tt.tdNoZ:tt.wSent(cur.name)),true);
 }
 $('scrim3').addEventListener('click',e=>{
   if(e.target===$('scrim3')||e.target.closest('[data-mno]')){closeMini();return}
+  if(e.target.closest('[data-nsok]')){const id=mini.id;closeMini();wlStop(id);return}
   if(e.target.closest('[data-mz4]')){doZ4();return}
   if(e.target.closest('[data-mlsave]')){doLong(false);return}
+  {const nk=e.target.closest('[data-nk]');if(nk&&mini&&mini.kind==='nt'){ntKey(nk.dataset.nk);return}}
+  if(e.target.closest('[data-ntsave]')){ntSave();return}
+  {const sd=e.target.closest('[data-sgd]');if(sd&&mini&&mini.kind==='sg'){mini.n=Math.min(byId[mini.tb].s,Math.max(1,mini.n+ +sd.dataset.sgd));renderMini();return}}
+  {const ad=e.target.closest('[data-and]');if(ad&&mini&&mini.kind==='arr'){mini.n=Math.min(30,Math.max(1,mini.n+ +ad.dataset.and));renderMini();return}}
+  {const at=e.target.closest('[data-atb]');if(at&&mini&&mini.kind==='arr'){mini.tb=at.dataset.atb;renderMini();return}}
+  if(e.target.closest('[data-arrok]')){arriveConfirm();return}
+  if(e.target.closest('[data-sgok]')){seatConfirm();return}
+  if(e.target.closest('[data-tdpw]')){tdPw();return}
+  if(e.target.closest('[data-tdload]')){tdLoad();return}
+  if(e.target.closest('[data-tdrestore]')){tdRestore();return}
+  if(e.target.closest('[data-qtpw]')){qtPw();return}
+  if(e.target.closest('[data-qtsave]')){qtSave();return}
   if(e.target.closest('[data-dvpw]')){dvPw();return}
   if(e.target.closest('[data-dvsave]')){dvSave();return}
   if(e.target.closest('[data-mlclr]')){doLong(true);return}
@@ -1287,6 +1780,10 @@ $('scrim3').addEventListener('change',e=>{if(e.target.name==='msg'&&mini){mini.m
 
 $('rsb').addEventListener('click',openReset);
 $('scrim3').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mlv'){e.preventDefault();doLong(false)}});
+$('scrim3').addEventListener('input',e=>{if(e.target.dataset&&'pnote' in e.target.dataset&&mini)mini.note=e.target.value});
+$('scrim3').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&'pnote' in e.target.dataset){e.preventDefault();mini.kind==='arr'?arriveConfirm():seatConfirm()}});
+$('scrim3').addEventListener('change',e=>{const m=e.target.dataset&&e.target.dataset.amode;if(m&&mini&&mini.kind==='arr'){mini.mode=e.target.checked?m:null;mini.tb=null;renderMini()}});
+$('scrim3').addEventListener('input',e=>{if(e.target.id==='zpin'&&mini)mini.pin=e.target.value});
 $('scrim3').addEventListener('input',e=>{if(e.target.id==='mlv'){e.target.value=e.target.value.replace(/\D/g,'').slice(0,3);$('mlerr').hidden=true}});
 /* ---------- Đặt trước Day 1 (20/12), nguồn: sheet VIETNAM_Friend_and_Family, cột A/D/I/E ---------- */
 const LONGK='Trần Hoàng Long - chồng; Trần Ngọc Tuệ Nhi - con; Lê Thị Dung - mẹ; Võ Thị Mỹ Nhung - chị; Nguyễn Quốc Dũng - anh; Nguyễn Võ Hoàng Đăng - cháu; Nguyễn Võ Trọng Kiên - cháu; Võ Thị Bích Phượng - em gái',TVKL='Đặng Dương Khánh Vân (phòng training); Huỳnh Thị Minh Loan (vợ); Tống Huỳnh Như Quân (con); Tống Văn Khánh Quân (con)',ERIC='Nguyễn Thành Kỳ; Nguyễn Phước Hiếu; Trần Khánh Đạt; Phó Đức Hoàng';
@@ -1417,9 +1914,7 @@ let bkOpen=null;
 const bkOk=i=>{const k=D.bk[i];return k&&D.st[k.tb]&&D.st[k.tb].bk===i&&(D.st[k.tb].s==='reserved'||D.st[k.tb].s==='start')?k:null};
 function bkPanel(i){
   const t=T(),b=BK[i];
-  return `<tr class="pick"><td colspan="5"><p class="empty" style="margin:0 0 8px;font-size:13px">${t.tblHead(b[2])}</p><div class="zg">${['1','2','3','4'].map(z=>{
-    const off=z==='4'&&!D.z4,Lz=off?[]:TB.filter(x=>x.id[0]===z&&D.st[x.id]&&D.st[x.id].s==='clean');
-    return `<div class="zbx${off?' dis':''}"><h4>${t.zone} ${z}00<span>${off?'':Lz.length}</span></h4>${off?`<p class="empty">${t.z4Closed}</p>`:Lz.length?`<div class="chips">${Lz.map(x=>`<button data-bpick="${x.id}" data-bi="${i}" aria-label="${t.table} ${x.id}, ${x.s} ${t.tblSeat}">${x.id}<small>${x.s}</small></button>`).join('')}</div>`:`<p class="empty">${t.tblNone}</p>`}</div>`}).join('')}</div></td></tr>`;
+  return `<tr class="pick"><td colspan="5"><p class="empty" style="margin:0 0 8px;font-size:13px">${t.tblHead(b[2])}</p>${miniMap(x=>D.st[x.id]&&D.st[x.id].s==='clean'&&{attr:`data-bpick="${x.id}" data-bi="${i}"`})}</td></tr>`;
 }
 function bkPickOld(i,tid){
   const b=BK[i],st=D.st[tid];if(!st||st.s!=='clean'||!isAct(byId[tid]))return;
@@ -1530,7 +2025,7 @@ function setRTab(k){
 function setMainTab(n){
   inlOff();tipOpen(false);
   document.querySelectorAll('[data-mt]').forEach(b=>b.setAttribute('aria-selected',+b.dataset.mt===n));
-  $('pane1').hidden=n!==1;$('pane2').hidden=n!==2;$('pane3').hidden=n!==3;$('pane4').hidden=n!==4;$('tools').hidden=n!==1;
+  $('pane1').hidden=n!==1;$('pane2').hidden=n!==2;$('pane3').hidden=n!==3;$('pane4').hidden=n!==4;$('tools').hidden=n!==1;$('q').hidden=n!==1;
   if(n===1)relayout(true);
   if(n===2)inlOpen($('pane2'),'sec');
   if(n===3)setRTab(rtab);
@@ -1547,6 +2042,49 @@ $('tipb').addEventListener('click',e=>{e.stopPropagation();tipOpen($('tipp').hid
 document.addEventListener('click',e=>{if(!e.target.closest('#tipp'))tipOpen(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tipOpen(false)});
 const DVPW='lm81-devpw',devPw=()=>{try{return localStorage.getItem(DVPW)||'271209'}catch(e){return '271209'}};
+
+const TDK='lm81-testbak';
+function tdBak(){try{return localStorage.getItem(TDK)}catch(e){return null}}
+function openTd(){
+  mini={kind:'td',step:'pw',focus:document.activeElement};renderMini();
+  $('scrim3').classList.add('open');$('scrim3').setAttribute('aria-hidden','false');
+  setTimeout(()=>{const i=$('tdp');i&&i.focus()},40);
+}
+function tdPw(){if(($('tdp').value||'')===devPw()){mini.step='m';renderMini()}else{$('tderr').hidden=false;$('tdp').value='';$('tdp').focus()}}
+function tdLoad(){
+  const n=Date.now(),M=6e4,cp=o=>JSON.parse(JSON.stringify(o||null));
+  if(!tdBak()){try{localStorage.setItem(TDK,JSON.stringify({st:D.st,wl:D.wl,wlSv:D.wlSv,wlRm:D.wlRm||[],bk:D.bk||{}}))}catch(e){}}
+  const A=ACT(),used=new Set(),pick=(sz,k)=>{const r=[];A.forEach(t=>{if(r.length<k&&t.s===sz&&!used.has(t.id)){r.push(t);used.add(t.id)}});return r};
+  const st={};TB.forEach(t=>{st[t.id]=cp(D.st[t.id])||{s:'clean',t:n,g:0,n:'',ph:'',rt:''}});
+  pick(2,2).forEach(t=>{st[t.id]={s:'closed',t:n-40*M,g:0,n:'',ph:'',rt:''}});
+  [[2,1],[4,3],[6,6]].forEach(([sz,m])=>pick(sz,1).forEach(t=>{st[t.id]={s:'dirty',t:n-m*M,g:0,n:'',ph:'',rt:''}}));
+  [[2,10,'TEST Book Lan'],[4,15,'TEST Book Hung'],[6,25,'TEST Book Cty ABC']].forEach(([sz,m,nm])=>pick(sz,1).forEach(t=>{st[t.id]={s:'reserved',t:n-5*M,g:sz,n:nm,ph:'',rt:hm(n+m*M)}}));
+  const OFF=[10,20,30,40,50,60,70,25,35,95];let i=0;
+  A.forEach(t=>{if(used.has(t.id))return;const o=OFF[i++%OFF.length];st[t.id]={s:'start',t:n-o*M,g:Math.max(1,t.s-(i%2)),n:'',ph:'',rt:''}});
+  D.st=st;
+  const P=[['TEST Anh Nam',2,25,15],['TEST Chi Mai',4,20,25],['TEST Gia Dinh Minh',4,12,30],['TEST Nhom Tuan',6,8,40],['TEST Ban Linh',3,5,35],['TEST Cong Ty XYZ',8,2,45]];
+  const NT=['Ghe em be','','Sinh nhat be','Ngoi gan cua so','',''],PF=[[],['311','312'],[],[],[],[]];
+  D.wl=P.map((p,k)=>{const at=n-p[2]*M,q=qtRange(p[3]);return{...(NT[k]?{note:NT[k]}:{}),...(PF[k].length?{pf:PF[k]}:{}),id:'test'+k+n.toString(36),phone:'09000001'+String(k+1).padStart(2,'0'),name:p[0],g:p[1],min:p[3],at,callAt:at+p[3]*M,nt:at+p[3]*M<=n,sent:[],test:1,q:{lo:q.lo,hi:q.hi,ov:0,sg:q.lo+'–'+q.hi}}});
+  D.wlSv=[];D.wlRm=[];D.sample=false;
+  save();closeMini();drawAll();if(sheet)renderSheet();toast(T().tdLoaded,true);
+}
+function tdRestore(){
+  const b=tdBak();if(!b)return;let o;try{o=JSON.parse(b)}catch(e){return}
+  D.st=o.st;D.wl=o.wl||[];D.wlSv=o.wlSv||[];D.wlRm=o.wlRm||[];D.bk=o.bk||{};
+  try{localStorage.removeItem(TDK)}catch(e){}
+  save();closeMini();drawAll();if(sheet)renderSheet();toast(T().tdRestored,true);
+}
+function openQt(){
+  mini={kind:'qt',step:'pw',focus:document.activeElement};renderMini();
+  $('scrim3').classList.add('open');$('scrim3').setAttribute('aria-hidden','false');
+  setTimeout(()=>{const i=$('qtp');i&&i.focus()},40);
+}
+function qtPw(){if(($('qtp').value||'')===devPw()){mini.step='f';renderMini();setTimeout(()=>{$('mini').querySelector('[data-qtf]')?.focus()},40)}else{$('qterr').hidden=false;$('qtp').value='';$('qtp').focus()}}
+function qtSave(){
+  const q={},bad=[...$('mini').querySelectorAll('[data-qtf]')].some(i=>{const v=parseInt(i.value,10);if(!(v>=1&&v<=300)||!/^\d+$/.test(i.value.trim()))return true;q[i.dataset.qtf]=v;return false});
+  if(bad){$('qterr').hidden=false;return}
+  D.qt=Object.assign({},QT0,q);save();closeMini();updQt();drawAll();if(sheet)renderSheet();toast(T().qtSaved,true);
+}
 function openDev(){
   mini={kind:'dv',step:'pw',focus:document.activeElement};renderMini();
   $('scrim3').classList.add('open');$('scrim3').setAttribute('aria-hidden','false');
@@ -1562,11 +2100,11 @@ function dvSave(){
   try{localStorage.setItem('lm81-dev',nm);if(np)localStorage.setItem(DVPW,np)}catch(e){}
   closeMini();updLs();toast(t.dvSaved(nm||'—'),true);
 }
-$('dvb').addEventListener('click',openDev);
-$('scrim3').addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='dvp'){e.preventDefault();dvPw()}else if(e.target.id==='dvn'||e.target.id==='dvq'){e.preventDefault();dvSave()}});
+$('dvb').addEventListener('click',openDev);$('qtb').addEventListener('click',openQt);$('tdb').addEventListener('click',openTd);
+$('scrim3').addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='qtp'){e.preventDefault();qtPw();return}if(e.target.id==='tdp'){e.preventDefault();tdPw();return}if(e.target.dataset&&e.target.dataset.qtf){e.preventDefault();qtSave();return}if(e.target.id==='dvp'){e.preventDefault();dvPw()}else if(e.target.id==='dvn'||e.target.id==='dvq'){e.preventDefault();dvSave()}});
 $('scrim3').addEventListener('input',e=>{if(e.target.id==='dvp'||e.target.id==='dvq'){e.target.value=e.target.value.replace(/\D/g,'').slice(0,12);const er=$('dverr');if(er)er.hidden=true}});
 function updLs(){
-  const t=T();$('dvv').textContent=logDev()||'—';$('lsw').setAttribute('aria-checked',logOn);$('lsv').textContent=logOn?t.lsOn:t.lgOff;
+  const t=T();updQt();$('dvv').textContent=logDev()||'—';$('lsw').setAttribute('aria-checked',logOn);$('lsv').textContent=logOn?t.lsOn:t.lgOff;
   $('lsn').textContent=t.lsNote+(LOG_URL?'':' '+t.lsNoUrl);
 }
 $('lsw').addEventListener('click',()=>{
@@ -1625,11 +2163,9 @@ function renderSec(){
     body=`<div style="display:grid;gap:14px;margin-bottom:8px">
      <div><b>${t.secName}</b> <span class="req">*</span><input id="scn" type="text" inputmode="none" readonly autocomplete="off" value="${esc(f.name)}" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;font:600 18px Inter,system-ui,sans-serif;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)"></div>
      <div class="rf"><div class="kl">${qwKb('sk')}</div><div class="kr"><button class="k" data-sk=" ">${t.kSp}</button><button class="k" data-sk="del">⌫ ${t.kDl}</button></div></div>
-     <div><b>${t.secTbl}</b>${zones.map(z=>`<div style="display:flex;align-items:center;gap:10px;margin-top:12px"><span style="font-weight:700;color:var(--mut)">${t.secZone} ${z}00</span><button class="pb" data-scza="${z}" style="min-height:36px;padding:0 12px;font-size:13px">${t.secAll||'Chọn cả khu'}</button></div><div class="scc">${secSorted(ACT().filter(x=>x.id[0]===z).map(x=>x.id)).map(id=>{const o=srvOf(id),mine=f.tb.includes(id);const oc=o&&o.id!==f.eid&&!mine?svCol(o):'';return `<button data-sctb="${id}" aria-pressed="${mine}" class="${oc?'oth':''}"${oc?` style="background:${oc}2e;border:2px solid ${oc};color:${oc}"`:''}>${id}${o&&o.id!==f.eid?`<small>${esc(shortN(o.name).slice(0,7))}</small>`:''}</button>`}).join('')}</div>`).join('')}
-      </div>
+     <div><div class="scbar"><b>${t.secTbl}</b>${zones.filter(z=>z!=='4'||D.z4).map(z=>`<button type="button" class="pb" data-scza="${z}">${t.secAll} ${z}00</button>`).join('')}<span class="scsv"><button class="pb pri" data-scsave>${f.eid?t.secUpd:t.secSave}</button>${f.eid?`<button class="pb" data-sccancel>${t.secCan}</button>`:''}</span></div>
      ${bad?`<p class="err" style="color:#dc2626;margin:0">${t.secErr}</p>`:''}${f.ok?`<p style="color:#15803d;font-weight:700;margin:0">${t.secSaved(esc(f.ok))}</p>`:''}
-     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="pb pri" data-scsave style="min-height:48px;padding:0 22px">${f.eid?t.secUpd:t.secSave}</button>${f.eid?`<button class="pb" data-sccancel style="min-height:48px">${t.secCan}</button>`:''}</div>
-    </div>`;
+     ${miniMap(x=>{const o=srvOf(x.id),mine=f.tb.includes(x.id),oc=o&&o.id!==f.eid&&!mine?svCol(o):'';return {cls:'free'+(oc?' oth':''),sub:mine?shortN(f.name):o&&o.id!==f.eid?shortN(o.name):null,style:oc?`background:${oc}2e;border-color:${oc};color:${oc}`:'',attr:`data-sctb="${x.id}" aria-pressed="${mine}"${o&&o.id!==f.eid?` title="${esc(o.name)}"`:''}`}})}</div>`;
   }else if(secTab==='list'){
     body=(D.sec||[]).length?`<div style="overflow-x:auto"><table class="wlt"><thead><tr><th>${t.secStHd}</th><th>${t.secLTb}</th><th>${t.secLCnt}</th><th><span class="sr">${t.cAct}</span></th></tr></thead><tbody>${D.sec.map(s=>`<tr><td data-l="${t.secStHd}"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:8px;background:${svCol(s)}"></i><b>${esc(s.name)}</b></td><td data-l="${t.secLTb}">${s.tb.length?secSorted(s.tb).join(', '):t.secNoTb}</td><td data-l="${t.secLCnt}" class="n"><b style="font-size:20px">${s.tb.length}</b></td><td data-l=""><div class="act" style="display:flex;gap:8px"><button class="pb" data-scedit="${s.id}">${t.secEdit}</button><button class="pb" data-scdel="${s.id}" style="${secDel===s.id?'background:#dc2626;color:#fff;border-color:#dc2626':''}">${secDel===s.id?t.secDel2:t.secDel}</button></div></td></tr>`).join('')}</tbody></table></div>`:`<p class="empty">${t.secNone}</p>`;
   }else{
@@ -1652,7 +2188,7 @@ function secSave(){
 $('scrim2').addEventListener('click',e=>{
   if(sheet!=='sec'||!secForm)return;const f=secForm,c=s=>e.target.closest(s);let b;
   if(b=c('[data-sct]')){secTab=b.dataset.sct;secDel=null;renderSec();return}
-  if(b=c('[data-sk]')){const k=b.dataset.sk;let v=f.name;if(k==='del')v=v.slice(0,-1);else if(k===' '){if(!v||v.endsWith(' '))return;v+=' '}else v+=(!v||v.endsWith(' '))?k.toUpperCase():k;f.name=v.slice(0,30);$('scn').value=f.name;return}
+  if(b=c('[data-sk]')){const k=b.dataset.sk;let v=f.name;if(k==='del')v=v.slice(0,-1);else if(k===' '){if(!v||v.endsWith(' '))return;v+=' '}else v+=(!v||v.endsWith(' '))?k.toUpperCase():k;f.name=v.slice(0,30);$('scn').value=f.name;$('sheet').querySelectorAll('.mmap [aria-pressed=true] .nm').forEach(e=>e.textContent=shortN(f.name).slice(0,7));return}
   if(b=c('[data-scs]')){f.sec=+b.dataset.scs;renderSec();return}
   if(b=c('[data-scza]')){const ids=ACT().filter(x=>x.id[0]===b.dataset.scza).map(x=>x.id),all=ids.every(x=>f.tb.includes(x));f.tb=all?f.tb.filter(x=>!ids.includes(x)):[...new Set([...f.tb,...ids])];renderSec();return}
   if(b=c('[data-sctb]')){const id=b.dataset.sctb,i=f.tb.indexOf(id);if(i<0)f.tb.push(id);else f.tb.splice(i,1);renderSec();return}
@@ -1664,10 +2200,9 @@ $('scrim2').addEventListener('click',e=>{
 
 let bkQ='';
 document.addEventListener('input',e=>{if(e.target.id!=='bkq')return;bkQ=e.target.value;const p=e.target.selectionStart;renderBk();const n=$('bkq');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(_){}}});
-$('bkb').addEventListener('click',()=>{bkDay=1;bkTab='all';bkQ='';openSheet('bk')});
-$('bkb2').addEventListener('click',()=>{bkDay=2;bkTab='s2';bkQ='';openSheet('bk')});
 $('scrim2').addEventListener('click',e=>{const b=e.target.closest('[data-bt]');if(b){bkTab=b.dataset.bt;renderBk();$('sheet').querySelector(`[data-bt="${bkTab}"]`)?.focus()}});
 $('wlb').addEventListener('click',()=>openSheet('wl'));
+$('qbx').addEventListener('click',e=>{const q=e.target.closest('[data-qb]');if(q){openSheet('wl');wlSize=+q.dataset.qb;wlPartOnly=false;renderSheet()}});
 $('newb').addEventListener('click',()=>openSheet('new'));
 $('scrim2').addEventListener('click',e=>{
   if(e.target===$('scrim2')){closeSheet();return}
@@ -1675,31 +2210,48 @@ $('scrim2').addEventListener('click',e=>{
   if(e.target.closest('[data-back]')){backSheet();return}
   const tb=e.target.closest('[data-tab]');if(tb){wlTab=tb.dataset.tab;tpOpen=null;renderSheet();$('sheet').querySelector(`[data-tab="${wlTab}"]`)?.focus();return}
   if(e.target.closest('[data-new]')){sheet='new';sheetFrom='wl';nf={phone:'',name:'',g:'',min:'',err:{}};renderSheet();$('nPhone')?.focus();return}
-  const pk=e.target.closest('[data-pick]');if(pk){pickTable(pk.dataset.w,pk.dataset.pick);return}
+  const pk=e.target.closest('[data-pick]');if(pk){openSeat(pk.dataset.w,pk.dataset.pick);return}
+  const ad=e.target.closest('[data-addtb]');if(ad){openSeat(ad.dataset.w,ad.dataset.addtb);return}
+  const sp=e.target.closest('[data-stop]');if(sp){wlStop(sp.dataset.stop);return}
   const tg=e.target.closest('[data-tbl]');if(tg){tpOpen=tpOpen===tg.dataset.tbl?null:tg.dataset.tbl;renderSheet();$('sheet').querySelector(`[data-tbl="${tg.dataset.tbl}"]`)?.focus();return}
   const sd=e.target.closest('[data-send]');if(sd){openMini('send',sd.dataset.send);return}
   const rm=e.target.closest('[data-rm]');if(rm){openMini('rm',rm.dataset.rm);return}
-  const ng=e.target.closest('[data-ng]');if(ng){nf.g=ng.dataset.ng;nf.err.g=false;$('nG').value=nf.g;$('sheet').querySelectorAll('[data-ng]').forEach(b=>b.setAttribute('aria-pressed',b===ng));return}
-  const nm=e.target.closest('[data-nm]');if(nm){nf.min=nm.dataset.nm;nf.err.min=false;$('nMin').value=nf.min;$('sheet').querySelectorAll('[data-nm]').forEach(b=>b.setAttribute('aria-pressed',b===nm));updPrev();return}
+  const ng=e.target.closest('[data-ng]');if(ng){nf.g=ng.dataset.ng;nf.err.g=false;$('nG').value=nf.g;$('sheet').querySelectorAll('[data-ng]').forEach(b=>b.setAttribute('aria-pressed',b===ng));qtUpd();return}
+  const nm=e.target.closest('[data-nm]');if(nm){nf.minAuto=false;nf.min=nm.dataset.nm;nf.err.min=false;$('nMin').value=nf.min;$('sheet').querySelectorAll('[data-nm]').forEach(b=>b.setAttribute('aria-pressed',b===nm));updPrev();return}
   if(e.target.closest('[data-submit]'))submitNew();
 });
 $('scrim2').addEventListener('mousedown',e=>{if(e.target.closest('#kb'))e.preventDefault()});
-$('scrim2').addEventListener('focusin',e=>{if(!nf)return;const f=NF.find(k=>NID[k]===e.target.id);if(f){nf.act=f;syncKeys()}});
+$('scrim2').addEventListener('focusin',e=>{if(!nf)return;const f=NF.find(k=>NID[k]===e.target.id);if(f){nf.act=f;nf.pfView=false;syncKeys()}});
 $('scrim2').addEventListener('click',e=>{const kk=e.target.closest('[data-k]');if(kk&&nf){keyPress(kk.dataset.k)}});
+$('scrim2').addEventListener('click',e=>{
+  const ne=e.target.closest('[data-ned]');if(ne){openEdit(ne.dataset.ned);return}
+  {const q=e.target.closest('[data-qb]');if(q){const k=+q.dataset.qb;wlSize=wlSize===k&&wlTab==='wait'?null:k;wlPartOnly=false;wlTab='wait';tpOpen=null;swId=null;renderSheet();return}}
+  if(e.target.closest('[data-qfl]')){wlSize=null;renderSheet();return}
+  {const a=e.target.closest('[data-arr]');if(a){openArrive(a.dataset.arr);return}}
+  {const a=e.target.closest('[data-ns]');if(a){openMiniBox({kind:'ns',id:a.dataset.ns,focus:a},'[data-mno]');return}}
+  if(e.target.closest('[data-pfil]')){wlSize=null;wlPartOnly=!wlPartOnly;tpOpen=null;swId=null;renderSheet();return}
+  const so=e.target.closest('[data-srt]');if(so){wlSort=so.dataset.srt;renderSheet();return}
+  const pv=e.target.closest('[data-pfv]');if(pv&&nf){e.preventDefault();nf.pfView=true;syncKeys();return}
+  const pb=e.target.closest('[data-pf]');if(pb&&nf){const id=pb.dataset.pf;nf.pf=nf.pf||[];const i=nf.pf.indexOf(id);if(i>-1)nf.pf.splice(i,1);else nf.pf.push(id);nf.pf.sort();pb.setAttribute('aria-pressed',i<0);pfPaint();qtUpd()}
+});
+$('scrim2').addEventListener('change',e=>{if(e.target.id==='pfc'&&nf){nf.pfOn=e.target.checked;nf.pfView=nf.pfOn;if(!nf.pfOn)nf.pf=[];const bx=$('pfBox');if(bx&&nf.pfOn)bx.innerHTML=pfHtml();syncKeys();pfPaint();qtUpd()}});
 $('scrim2').addEventListener('input',e=>{
   if(e.target.id==='actq'){actQ=e.target.value.slice(0,40);drawLog();return}
   if(!nf)return;const v=e.target.value;
   if(e.target.id==='nPhone'){nf.phone=v;memCheck()}
   if(e.target.id==='nName'){nf.name=v;nf.autoName=false}
-  if(e.target.id==='nG'){nf.g=v.replace(/\D/g,'').slice(0,2);$('sheet').querySelectorAll('[data-ng]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ng===nf.g))}
-  if(e.target.id==='nMin'){nf.min=v.replace(/\D/g,'').slice(0,3);$('sheet').querySelectorAll('[data-nm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.nm===nf.min));updPrev()}
+  if(e.target.id==='nG'){nf.g=v.replace(/\D/g,'').slice(0,2);$('sheet').querySelectorAll('[data-ng]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ng===nf.g));qtUpd()}
+  if(e.target.id==='nMin'){nf.minAuto=false;nf.min=v.replace(/\D/g,'').slice(0,3);$('sheet').querySelectorAll('[data-nm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.nm===nf.min));updPrev()}
 });
 setInterval(()=>{
   let ch=false;
-  D.wl.forEach(w=>{if(!w.nt&&w.callAt<=now()){w.nt=true;ch=true;toast(T().callNow(w.name),true)}});
+  D.wl.forEach(w=>{if(!w.nt&&!wlSeated(w)&&w.callAt<=now()){w.nt=true;ch=true;toast(T().callNow(w.name),true)}});
   if(ch){save()}
   drawWlBtn();
-  if(sheet==='wl'&&wlTab==='wait')$('sheet').querySelectorAll('[data-cd]').forEach(el=>{const w=D.wl.find(x=>x.id===el.dataset.cd);if(!w)return;el.textContent=cd(w.callAt-now());el.closest('tr').className=rowCls(w)});
+  if(sheet==='wl'&&wlTab==='wait'){const S=qtSim();$('sheet').querySelectorAll('[data-eta]').forEach(el=>{const w=D.wl.find(x=>x.id===el.dataset.eta);if(w)el.innerHTML=qtEtaCell(w,S)});$('sheet').querySelectorAll('[data-qlive]').forEach(el=>{const w=D.wl.find(x=>x.id===el.dataset.qlive);if(w)el.innerHTML=qtLiveCell(w,S)});}
+  if(sheet==='wl'){const sm=$('qtSum');if(sm){const h=qtSumHtml();if(sm._h!==h){sm._h=h;sm.innerHTML=h}}}
+  if(sheet==='new'&&nf)qtUpd();
+  if(sheet==='wl'&&wlTab==='wait')$('sheet').querySelectorAll('[data-cd]').forEach(el=>{const w=D.wl.find(x=>x.id===el.dataset.cd);if(!w)return;el.textContent=cd(w.callAt-now());const tr=el.closest('tr'),c=rowCls(w);tr.className=c+' l1';const n2=tr.nextElementSibling;if(n2&&n2.classList.contains('l2'))n2.className=c+' l2'});
   if(sheet==='new')updPrev();
 },1000);
 
