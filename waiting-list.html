@@ -76,6 +76,7 @@ header p{margin:0;color:#b8bfcc;font-size:13px}
     <span class="sp"></span>
     <div class="qbx" id="qbx" aria-live="polite"></div>
     <button class="pb" id="wlb">Waiting list <b>(0)</b></button>
+    <button class="pb" id="wlvb" type="button" hidden>Waiting list view</button>
     <button class="pb pri" id="newb" data-i="newBtn">+ New</button>
   </div>
 </div>
@@ -799,6 +800,8 @@ if(SY_URL){
 }
 
 
+/* Nút mở trang chỉ xem (file cùng thư mục) */
+if(SY_URL){const b=document.getElementById('wlvb');b.hidden=false;b.addEventListener('click',()=>window.open('waiting-view.html','_blank','noopener'))}
 if(!Array.isArray(D.wl))D.wl=[];
 if(!Array.isArray(D.wlSv))D.wlSv=[];
 let sel=null,fStatus=null,fZone=null,fSrv=null,quick=false,zoom=1,undoS=[],justId=null;
