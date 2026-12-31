@@ -875,13 +875,15 @@ function drawZones(){
   const L0=T(),on=D.z4;
   $('zbtns').innerHTML+=`
   <g class="sw${on?' on':''}" data-z4 tabindex="0" role="switch" aria-checked="${on}" aria-label="${L0.z4Sw}" transform="translate(${(FX-398)*SX-140} ${232*SY})"><title>LM81 – Sơ đồ bàn (chỉ xem)</title><rect class="hit" x="-6" y="-6" width="${on?150:150}" height="44" rx="10"/><rect class="trk" x="0" y="0" width="60" height="32" rx="16"/><circle class="knob" cx="${on?44:16}" cy="16" r="12"/><text x="72" y="17">${on?L0.z4On:L0.z4Off}</text></g>`;
-  {const tx=(FX-398)*SX-140,x0=30*SX,cy=232*SY+16,list=D.sec||[];let cx=x0,out='';
+  {const tx=(FX-398)*SX-140,x0=30*SX,cy=232*SY+16,list=D.sec||[],right=tx-14;let out='';
    if(fSrv&&!list.find(s=>s.id===fSrv))fSrv=null;
-   for(let i=0;i<list.length;i++){const s=list[i],lab=s.name.slice(0,14),w=lab.length*10.5+30;
-    if(cx+w>tx-14){out+=`<text x="${cx}" y="${cy}" style="font:700 16px Inter,sans-serif;fill:var(--mut);dominant-baseline:central">+${list.length-i}</text>`;break}
-    const o2=fSrv===s.id;
-    out+=`<g class="svtag${o2?' on':''}" data-sv="${s.id}" tabindex="0" role="button" aria-pressed="${o2}"><rect x="${cx}" y="${cy-18}" width="${w}" height="36" rx="18" fill="${svCol(s)}" ${o2?'stroke="var(--ink)" stroke-width="4"':'stroke="#fff" stroke-width="1.5"'}/><text x="${cx+w/2}" y="${cy+1}" text-anchor="middle" dominant-baseline="central" style="font:700 18px Inter,sans-serif;fill:#fff;pointer-events:none">${esc(lab)}</text></g>`;
-    cx+=w+8}
+   /* 2 hang ten; neu chua du cho thi thu nho dan, cuoi cung moi hien +N */
+   const lay=k=>{let cx=x0,row=0;const pos=[];for(const s of list){const lab=s.name.slice(0,14),w=(lab.length*10.5+24)*k;if(cx+w>right&&cx>x0){row++;cx=x0}if(row>1)break;pos.push({s,lab,w,cx,row});cx+=w+7*k}return pos};
+   let k=1,pos=lay(k);while(pos.length<list.length&&k>.6){k=Math.round((k-.05)*100)/100;pos=lay(k)}
+   const two=pos.some(p=>p.row===1);
+   pos.forEach(({s,lab,w,cx,row})=>{const o2=fSrv===s.id,y=two?cy+(row?28:-10):cy;
+    out+=`<g class="svtag${o2?' on':''}" data-sv="${s.id}" tabindex="0" role="button" aria-pressed="${o2}"><rect x="${cx}" y="${y-17}" width="${w}" height="34" rx="17" fill="${svCol(s)}" ${o2?'stroke="var(--ink)" stroke-width="4"':'stroke="#fff" stroke-width="1.5"'}/><text x="${cx+w/2}" y="${y+1}" text-anchor="middle" dominant-baseline="central" style="font:700 ${Math.round(18*k*10)/10}px Inter,sans-serif;fill:#fff;pointer-events:none">${esc(lab)}</text></g>`});
+   if(pos.length<list.length){const l=pos[pos.length-1];out+=`<text x="${l?l.cx+l.w+6:x0}" y="${cy+(two?28:0)}" style="font:700 16px Inter,sans-serif;fill:var(--mut);dominant-baseline:central">+${list.length-pos.length}</text>`}
    $('zbtns').innerHTML+=out}
   $('z4box').style.display=D.z4?'':'none';
   if(!fZone||fZone==='1'||fZone==='2'){const h=HOST;$('zbtns').innerHTML+=`<g class="host" pointer-events="none"><rect x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" rx="8"/><text x="${h.x+h.w/2}" y="${h.y+h.h/2+1}">HOST</text></g>`}
@@ -912,8 +914,16 @@ function subTxt(x){
   if(x.s==='closed')return ['Closed'];
   return [];
 }
-const SECC=['#7c3aed','#0891b2','#db2777','#ea580c','#4d7c0f','#475569','#0f766e','#a16207'];
-const svCol=s=>SECC[((s.col!=null?s.col:(s.sec||1)-1))%8];
+/* 16 mau; khong nhan vien nao trung mau (tinh lai khi ve, moi may ra cung ket qua) */
+const SECC=['#7c3aed','#0891b2','#db2777','#ea580c','#4d7c0f','#475569','#0f766e','#a16207','#1e3a8a','#b91c1c','#16a34a','#111827','#c026d3','#7f1d1d','#2563eb','#8d6e63'];
+function svIdxMap(){
+  const list=D.sec||[],m=new Map(),used=new Set(),n=SECC.length,pref=x=>(x.col!=null?x.col:(x.sec||1)-1)%n;
+  list.forEach(x=>{const c=pref(x);if(!used.has(c)){used.add(c);m.set(x.id,c)}});
+  let extra=0;
+  list.forEach(x=>{if(m.has(x.id))return;let c=0;while(c<n&&used.has(c))c++;if(c===n)c=extra++%n;used.add(c);m.set(x.id,c)});
+  return m;
+}
+const svCol=s=>{const c=svIdxMap().get(s.id);return SECC[c!=null?c:(s.col||0)%SECC.length]};
 const svCt=s=>{const n=parseInt(String(s.id).slice(2),36);return Number.isFinite(n)?n:0};
 const srvOf=id=>(D.sec||[]).find(s=>s.tb.includes(id));
 const shortN=n=>{const p=String(n).trim().split(/\s+/);return p[p.length-1]||''};
@@ -2285,7 +2295,7 @@ function secSave(){
   D.sec=D.sec||[];D.svLog=D.svLog||[];const at=now();
   D.sec.forEach(s=>{if(s.id!==f.eid){const n=s.tb.filter(x=>!f.tb.includes(x));if(n.length!==s.tb.length){D.svLog.unshift({k:'edit',name:s.name,tb:[...n],pv:[...s.tb],t0:s.ct||svCt(s),at});s.tb=n}}});
   if(f.eid){const s=D.sec.find(x=>x.id===f.eid);if(s){const pv=[...s.tb],ch=s.name!==name||JSON.stringify([...pv].sort())!==JSON.stringify([...f.tb].sort());s.name=name;s.tb=[...f.tb];if(ch)D.svLog.unshift({k:'edit',name,tb:[...f.tb],pv,t0:s.ct||svCt(s),at})}}
-  else{const used=D.sec.map(s=>s.col!=null?s.col:(s.sec||1)-1);let col=0;while(used.includes(col)&&col<8)col++;D.sec.push({id:'sv'+at.toString(36),name,col:col%8,ct:at,tb:[...f.tb]});D.svLog.unshift({k:'add',name,tb:[...f.tb],t0:at,at})}
+  else{const used=[...svIdxMap().values()];let col=0;while(used.includes(col)&&col<SECC.length)col++;D.sec.push({id:'sv'+at.toString(36),name,col:col%SECC.length,ct:at,tb:[...f.tb]});D.svLog.unshift({k:'add',name,tb:[...f.tb],t0:at,at})}
   D.svLog=D.svLog.slice(0,500);
   secForm={eid:null,name:'',sec:null,zone:f.zone,tb:[],ok:name};secDel=null;
   save();drawAll();renderSec();
