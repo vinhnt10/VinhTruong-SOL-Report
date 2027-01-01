@@ -135,6 +135,19 @@ body.split #side{display:flex;flex-direction:column;height:var(--sh,70vh);min-he
 .skp{display:inline-block;margin-inline-start:4px;font:700 12px Inter,system-ui,sans-serif;white-space:nowrap}
 .skp s{color:var(--r);text-decoration-thickness:2px}
 </style>
+<style>
+body.lean .orow{display:none}
+body.lean #tools #ov{flex:none;order:0;overflow:hidden;display:flex}
+body.lean #tools #ov>*:not(:first-child){display:none}
+body.lean #tools #ov>*{min-height:52px;padding:4px 12px}
+body.lean #tools .side{gap:2px;align-items:flex-start}
+body.lean #tools .lang button{min-height:30px;min-width:38px}
+body.lean #tools #clock{font-size:16px}
+body.lean #tools #sys{font-size:10px!important;text-align:start!important;line-height:1}
+body.lean #tools .side{display:grid;grid-template-columns:auto auto;column-gap:8px;row-gap:1px;align-items:center}
+body.lean #tools .side .lang{grid-row:span 2}
+@media(max-width:1300px){body.lean #tools{gap:6px}body.lean #tools .qb{min-width:82px}body.lean #tools .pb{padding:0 9px;font-size:13px}body.lean #tools .side{display:flex}}
+</style>
 <div class="topbar">
   <div class="orow">
     <div class="ov" id="ov" aria-live="polite"></div>
@@ -2243,7 +2256,7 @@ function setRTab(k){
 function setMainTab(n){
   inlOff();tipOpen(false);
   document.querySelectorAll('[data-mt]').forEach(b=>b.setAttribute('aria-selected',+b.dataset.mt===n));
-  $('pane1').hidden=n!==1;$('pane2').hidden=n!==2;$('pane3').hidden=n!==3;$('pane4').hidden=n!==4;$('tools').hidden=n!==1;$('q').hidden=n!==1;
+  $('pane1').hidden=n!==1;$('pane2').hidden=n!==2;$('pane3').hidden=n!==3;$('pane4').hidden=n!==4;$('tools').hidden=n!==1;$('q').hidden=n!==1;placeTop();
   if(n===1)relayout(true);
   if(n===2)inlOpen($('pane2'),'sec');
   if(n===3)setRTab(rtab);
@@ -2498,6 +2511,16 @@ function drawSide(){
   if(el._h!==h){const y=el.querySelector('.sdl')?.scrollTop||0;el._h=h;el.innerHTML=h;el.querySelector('.sdl').scrollTop=y}
   el.querySelectorAll('[data-scd]').forEach(x=>{const w=D.wl.find(v=>v.id===x.dataset.scd);if(!w)return;const d=w.callAt-now();x.textContent=cd(d);x.classList.toggle('neg',d<=0);const k=x.closest('.sdc');k.classList.toggle('over',!w.back&&!w.ret&&d<=0);k.classList.toggle('soon',!w.back&&!w.ret&&d>0&&d<=3e5)});
 }
+/* layout ngang: chi giu o Ti le ban dung, dua cung VI/EN va gio xuong hang cong cu de bot 1 dong */
+const LAND=matchMedia('(orientation:landscape)');
+function placeTop(){
+  const lean=split&&!$('pane1').hidden&&LAND.matches,ov=$('ov'),row=document.querySelector('.orow'),sd=document.querySelector('.topbar .side');
+  if(lean){if(ov.parentNode!==$('tools'))$('tools').prepend(ov,sd)}
+  else if(ov.parentNode!==row)row.append(ov,sd);
+  document.body.classList.toggle('lean',lean);
+  if(lean&&fStatus){fStatus=null;drawTables();drawOv()}
+}
+LAND.addEventListener('change',()=>{placeTop();sizeSplit()});
 function sizeSplit(){
   if(!split)return;const m=$('pane1');if(m.hidden)return;
   const top=m.getBoundingClientRect().top+window.scrollY;
@@ -2506,7 +2529,7 @@ function sizeSplit(){
 function setSplit(on){
   split=on;try{localStorage.setItem(LYK,on?'1':'0')}catch(e){}
   document.body.classList.toggle('split',on);$('side').hidden=!on;$('lyb').setAttribute('aria-pressed',on);
-  if(on){window.scrollTo(0,0);sizeSplit();drawSide()}
+  placeTop();if(on){window.scrollTo(0,0);sizeSplit();drawSide()}
   relayout(true);
 }
 function sideSeatKey(id){const w=[...D.wl,...(D.wlSv||[])].find(x=>x.id===id);return w?JSON.stringify(w.seat||[]):''}
